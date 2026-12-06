@@ -4,6 +4,14 @@
 
 > 📋 Product and build plan: [docs/PLAN.md](docs/PLAN.md)
 
+| Home | Compress images |
+|---|---|
+| ![Home](docs/screenshots/home.jpg) | ![Compress](docs/screenshots/compress-images.jpg) |
+| **Merge PDFs** | **Crop** |
+| ![Merge](docs/screenshots/merge-pdf.jpg) | ![Crop](docs/screenshots/crop.jpg) |
+
+*Screenshots are captured automatically by CI from the real app running on macOS.*
+
 ## Tools (Phase 1)
 
 | Images | PDF | Video & Audio | Files |

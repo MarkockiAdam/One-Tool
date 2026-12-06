@@ -202,11 +202,11 @@ final class FileJobModel: ObservableObject {
                 }
                 for _ in 0..<min(max(concurrency, 1), jobs.count) { enqueue() }
                 while let result = await group.next() {
-                    await self?.finish(result)
+                    self?.finish(result)
                     if next < jobs.count && !Task.isCancelled { enqueue() }
                 }
             }
-            await self?.stop()
+            self?.stop()
         }
     }
 
