@@ -12,11 +12,11 @@
 
 *Screenshots are captured automatically by CI from the real app running on macOS.*
 
-## Tools (Phase 1)
+## Tools
 
-| Images | PDF | Video & Audio | Files |
-|---|---|---|---|
-| Compress · Convert · Resize · Crop | Merge · Images→PDF · Split · Compress · PDF→Images | Compress video · Extract audio | Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
+| Screenshots | Images | PDF | Video & Audio | Files |
+|---|---|---|---|---|
+| Library with text search · Auto-naming · Mark Up & Redact · Copy Text · Clean Up Desktop · Menu bar capture | Compress · Convert · Resize · Crop | Merge · Images→PDF · Split · Compress · PDF→Images | Compress video · Extract audio | Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
 
 ## Run it on your Mac
 

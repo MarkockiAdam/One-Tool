@@ -36,11 +36,13 @@ final class ScreenshotService: ObservableObject {
     private let startedAt = Date()
 
     private init() {
+        let defaults = UserDefaults.standard
         // Overridable for the automated UI test.
         folder = defaults.string(forKey: "OneToolScreenshotFolder").map { URL(fileURLWithPath: $0, isDirectory: true) }
             ?? ScreenshotFolder.systemLocation
-        store = defaults.string(forKey: "OneToolScreenshotIndex").map { ScreenshotIndexStore(fileURL: URL(fileURLWithPath: $0)) }
+        let store = defaults.string(forKey: "OneToolScreenshotIndex").map { ScreenshotIndexStore(fileURL: URL(fileURLWithPath: $0)) }
             ?? .standard
+        self.store = store
         autoName = defaults.object(forKey: Keys.autoName) as? Bool ?? true
         useSmartNames = defaults.object(forKey: Keys.smartNames) as? Bool ?? true
         autoTidy = defaults.object(forKey: Keys.autoTidy) as? Bool ?? false

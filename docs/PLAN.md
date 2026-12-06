@@ -79,9 +79,23 @@ All logic lives in the **engine**, which keeps future features cheap. The Finder
 | Resize (px or %) + crop to ratio | Split (every page / every N / ranges) | | Split large file (.001, .002…) |
 | Crop (drag editor, aspect presets) | Extract pages, compress (3 levels), PDF → images | | Join split files |
 
+### Phase 1b: Screenshots 🟡 *(engine, tests and app written — not yet compiled: CI is blocked, see §6)*
+
+A screenshot manager built into One Tool, in the spirit of Clevershot:
+
+| Feature | How it works (all on-device) |
+|---|---|
+| **Screenshot Library** | Watches your screenshot folder and shows every screenshot in a searchable grid. Search finds words *inside* the images. |
+| **Auto-naming** | New screenshots become `Quarterly Report Q4 (2026-12-06 19.52.05).png`. Uses Apple Intelligence (macOS 26, Apple silicon) when available, otherwise picks the headline from the text on screen and ignores menu bar text. |
+| **Mark Up & Redact** | Arrows, boxes, highlights, text, black-box or pixelate redaction. **Find Sensitive Info** hides emails, phone and card numbers (Luhn-checked), IBANs (checksum-checked), IP addresses and API keys automatically. |
+| **Copy Text from Image** | OCR in many languages; the text goes straight to the clipboard. |
+| **Clean Up Desktop** | Moves screenshots into `Pictures/Screenshots/2026-12/…`, with Undo. Optional: do it automatically for every new screenshot. |
+| **Menu bar** | Capture area, window or full screen, see recent screenshots, open the library. Works with ⇧⌘4 too. Keeps running after the window closes; optional launch at login. |
+
 Also in Phase 1: the home screen with "drop anything → suggested tools", tool search, batch processing (4 images at once), progress bars, "Show in Finder", and choosing an output folder.
 
 ### Phase 2: "Everywhere" (makes it a daily habit)
+- **Screenshots, round 2:** scrolling capture (stitch a long page into one image), pin a screenshot on top of all windows, global hotkeys, "AI bug report" (Apple Intelligence describes what's on screen), screen recording to GIF/MP4.
 - **Finder right-click menu** (Quick Actions): "Compress with One Tool", "Convert to JPG", "Merge into PDF".
 - **Shortcuts + Spotlight (App Intents):** on macOS 26, users can run "Compress PDF" straight from Spotlight.
 - **Menu bar mini-window:** a drop target that's always one click away.
@@ -124,7 +138,7 @@ Built on Apple's Foundation Models framework (macOS 26, free, private): summaris
 
 Every push to GitHub runs on a **real Mac in the cloud** (free for public repos):
 
-1. **Engine tests:** 36+ automated tests that create real images, PDFs, videos and archives, run every tool, and check the results. For example: "after an EXIF rotation, the red corner is in the right place"; "GPS data is removed"; "split then join gives identical bytes".
+1. **Engine tests:** 50+ automated tests that create real images, PDFs, videos and archives, run every tool, and check the results. For example: "after an EXIF rotation, the red corner is in the right place"; "GPS data is removed"; "split then join gives identical bytes".
 2. **App build:** a universal (Apple Silicon + Intel) Release build.
 3. **UI smoke test:** launches the actual app, loads sample files into tools, presses Run automatically, confirms the output files exist, and takes screenshots.
 4. **Downloadable app:** the built `OneTool.zip` is attached to every CI run.
@@ -132,6 +146,8 @@ Every push to GitHub runs on a **real Mac in the cloud** (free for public repos)
 To run it on your Mac: `brew install xcodegen && xcodegen generate && open OneTool.xcodeproj`, then press ⌘R.
 
 ---
+
+> ⚠️ **Status (6 Dec 2026):** GitHub refuses to start Actions jobs with *"your account is locked due to a billing issue."* Fix it under GitHub → Settings → Billing and plans, then re-run the latest CI run. Until then, the Screenshots app code has not been compiled.
 
 ## 7. Decisions needed from you
 

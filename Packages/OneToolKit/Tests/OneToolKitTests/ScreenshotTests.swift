@@ -108,7 +108,7 @@ final class ScreenshotTests: XCTestCase {
 
     func testFindsSensitiveText() {
         let text = "Mail jane.doe@example.com, card 4242 4242 4242 4242, IBAN GB82 WEST 1234 5698 7654 32, key sk-abcdefghijklmnop1234, server 192.168.1.10, call +1 415 555 2671"
-        let kinds = Set(SensitiveDataDetector.matches(in: text).map(\.kind))
+        let kinds = Set(SensitiveDataDetector.matches(in: text).map { $0.kind })
         XCTAssertEqual(kinds, Set(SensitiveKind.allCases), "Found: \(SensitiveDataDetector.matches(in: text).map { "\($0.kind): \(text[$0.range])" })")
         let card = SensitiveDataDetector.matches(in: text).first { $0.kind == .card }.map { String(text[$0.range]) }
         XCTAssertEqual(card, "4242 4242 4242 4242")
@@ -119,7 +119,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(SensitiveDataDetector.passesLuhn("4242424242424242"))
         XCTAssertTrue(SensitiveDataDetector.isValidIBAN("GB82 WEST 1234 5698 7654 32"))
         XCTAssertFalse(SensitiveDataDetector.isValidIBAN("GB00 WEST 1234 5698 7654 32"))
-        let kinds = SensitiveDataDetector.matches(in: "Order 1234 5678 9012 3456").map(\.kind)
+        let kinds = SensitiveDataDetector.matches(in: "Order 1234 5678 9012 3456").map { $0.kind }
         XCTAssertFalse(kinds.contains(.card))
     }
 
