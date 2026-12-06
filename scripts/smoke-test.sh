@@ -23,7 +23,7 @@ run_case() {
   screencapture -x "$OUT/shots/$name.png" 2>/dev/null || echo "screencapture unavailable"
   kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
   if [ -n "$expect" ]; then
-    if ls "$FILES"/$expect >/dev/null 2>&1; then echo "✅ $name produced: $(cd "$FILES" && ls -d $expect)"
+    if [ -e "$FILES/$expect" ]; then echo "✅ $name produced: $expect"
     else echo "::error::$name — expected output '$expect' not found"; ls -la "$FILES"; failures=$((failures+1)); fi
   else
     echo "✅ $name opened"
