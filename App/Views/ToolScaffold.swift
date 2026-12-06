@@ -24,6 +24,7 @@ struct ToolScaffold<Options: View>: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 ToolHeader(tool: tool)
@@ -43,11 +44,18 @@ struct ToolScaffold<Options: View>: View {
                 }
                 if !model.results.isEmpty {
                     ResultsView(model: model)
+                        .id("results")
                 }
             }
             .padding(28)
             .frame(maxWidth: 780, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+        .onChange(of: model.isRunning) { _, running in
+            // Bring the results into view when a run finishes, so the outcome is never hidden below the fold.
+            guard !running, !model.results.isEmpty else { return }
+            withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo("results", anchor: .bottom) }
+        }
         }
         .navigationTitle(tool.title)
         .onAppear {

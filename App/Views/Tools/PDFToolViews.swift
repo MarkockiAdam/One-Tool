@@ -43,7 +43,7 @@ struct PDFCombineView: View {
                 try PDFTools.combine(inputs, pageSize: size, to: output)
                 let pages = PDFTools.pageCount(of: output) ?? 0
                 return JobOutput(files: [output],
-                                 detail: "\(output.lastPathComponent) · \(pages) page\(pages == 1 ? "" : "s") · \(FileInfo.formatted(FileInfo.size(of: output)))")
+                                 detail: "\(pages) page\(pages == 1 ? "" : "s") · \(FileInfo.formatted(FileInfo.size(of: output)))")
             }
         }
     }

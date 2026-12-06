@@ -45,7 +45,7 @@ jobs:
             -derivedDataPath build -destination 'generic/platform=macOS' \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" | sort -u
       - name: UI smoke test
-        run: scripts/smoke-test.sh build/Build/Products/Release/OneTool.app
+        run: scripts/smoke-test.sh "build/Build/Products/Release/One Tool.app"
       - name: Embed screenshots in log (for remote review)
         if: always()
         run: |
@@ -59,9 +59,9 @@ jobs:
       - name: Package app
         if: always()
         run: |
-          if [ -d build/Build/Products/Release/OneTool.app ]; then
-            ditto -c -k --keepParent build/Build/Products/Release/OneTool.app OneTool.zip
-            lipo -info build/Build/Products/Release/OneTool.app/Contents/MacOS/OneTool
+          if [ -d "build/Build/Products/Release/One Tool.app" ]; then
+            ditto -c -k --keepParent "build/Build/Products/Release/One Tool.app" OneTool.zip
+            lipo -info "build/Build/Products/Release/One Tool.app/Contents/MacOS/One Tool"
           fi
       - uses: actions/upload-artifact@v4
         if: always()

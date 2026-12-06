@@ -20,7 +20,7 @@ targets:
       gatherCoverageData: false
     settings:
       base:
-        PRODUCT_NAME: OneTool
+        PRODUCT_NAME: One Tool
         PRODUCT_BUNDLE_IDENTIFIER: app.onetool.OneTool
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"

@@ -20,7 +20,7 @@ xcodegen generate
 open OneTool.xcodeproj   # then press ⌘R
 ```
 
-Or download the built app: open the latest run under **Actions → CI** and download the **OneTool-app** artifact. It is ad-hoc signed, so the first time you open it, right-click → Open.
+Or download the built app: open the latest run under **Actions → CI** and download the **OneTool-app** artifact. It is ad-hoc signed, so the first time you open it, right-click → Open. The app is called **One Tool**.
 
 ## Project layout
 

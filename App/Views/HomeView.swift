@@ -117,7 +117,7 @@ struct ToolCard: View {
                     Text(tool.subtitle)
                         .font(.callout)
                         .foregroundStyle(.secondary)
-                        .lineLimit(2, reservesSpace: true)
+                        .lineLimit(3, reservesSpace: true)
                         .multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)

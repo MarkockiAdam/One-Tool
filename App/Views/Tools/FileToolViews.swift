@@ -26,7 +26,7 @@ struct ZipView: View {
                     : OutputNaming.uniqueURL(in: folder ?? inputs[0].deletingLastPathComponent(), baseName: name, pathExtension: "zip")
                 try await ArchiveTools.zip(inputs, to: output)
                 let before = inputs.reduce(Int64(0)) { $0 + FileInfo.size(of: $1) }
-                return JobOutput(files: [output], detail: "\(output.lastPathComponent) · \(FileInfo.comparison(from: before, to: FileInfo.size(of: output)))")
+                return JobOutput(files: [output], detail: FileInfo.comparison(from: before, to: FileInfo.size(of: output)))
             }
         }
     }
