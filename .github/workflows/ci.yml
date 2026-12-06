@@ -27,3 +27,47 @@ jobs:
         with:
           name: engine-test-log
           path: Packages/OneToolKit/test-output.txt
+
+  app:
+    name: Build app + UI smoke test
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build (universal, Release)
+        run: |
+          set -o pipefail
+          xcodebuild -project OneTool.xcodeproj -scheme OneTool -configuration Release \
+            -derivedDataPath build -destination 'generic/platform=macOS' \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO build 2>&1 | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" | sort -u
+      - name: UI smoke test
+        run: scripts/smoke-test.sh build/Build/Products/Release/OneTool.app
+      - name: Package app
+        if: always()
+        run: |
+          if [ -d build/Build/Products/Release/OneTool.app ]; then
+            ditto -c -k --keepParent build/Build/Products/Release/OneTool.app OneTool.zip
+            lipo -info build/Build/Products/Release/OneTool.app/Contents/MacOS/OneTool
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: OneTool-app
+          path: OneTool.zip
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-screenshots
+          path: smoke/shots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore

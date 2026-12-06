@@ -28,7 +28,7 @@ public enum VideoPreset: String, CaseIterable, Identifiable, Sendable {
 }
 
 public enum MediaTools {
-    public static let videoExtensions: Set<String> = ["mov", "mp4", "m4v", "avi", "mkv", "3gp", "mpg", "mpeg"]
+    public static let videoExtensions: Set<String> = ["mov", "mp4", "m4v", "3gp"]
 
     /// Re-encodes a video with the Mac's hardware encoder. Output is always .mp4.
     public static func compressVideo(

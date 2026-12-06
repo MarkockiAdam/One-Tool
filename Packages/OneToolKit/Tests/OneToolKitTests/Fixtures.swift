@@ -36,6 +36,25 @@ enum Fixtures {
         return context.makeImage()!
     }
 
+    /// Photo-like pixels: smooth gradient plus per-pixel sensor noise (doesn't compress losslessly, like real photos).
+    static func makePhoto(width: Int, height: Int) -> CGImage {
+        var bytes = [UInt8](repeating: 255, count: width * height * 4)
+        var generator = SystemRandomNumberGenerator()
+        for y in 0..<height {
+            for x in 0..<width {
+                let i = (y * width + x) * 4
+                let noise = Int(UInt8.random(in: 0...60, using: &generator))
+                bytes[i] = UInt8(min(255, x * 200 / width + noise))
+                bytes[i + 1] = UInt8(min(255, y * 200 / height + noise))
+                bytes[i + 2] = UInt8(min(255, 120 + noise))
+            }
+        }
+        let provider = CGDataProvider(data: Data(bytes) as CFData)!
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
+                       space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
+                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)!
+    }
+
     @discardableResult
     static func writeImage(_ image: CGImage, to url: URL, type: UTType, orientation: Int = 1, quality: Double = 1.0,
                            exif: Bool = false) -> URL {
@@ -88,7 +107,7 @@ enum Fixtures {
     static func writePDF(to url: URL, pages: Int, withPhoto: Bool = false, size: CGSize = CGSize(width: 595, height: 842)) -> URL {
         var box = CGRect(origin: .zero, size: size)
         let context = CGContext(url as CFURL, mediaBox: &box, nil)!
-        let photo = withPhoto ? makeImage(width: 2400, height: 1800) : nil
+        let photo = withPhoto ? makePhoto(width: 2400, height: 1800) : nil
         for index in 1...pages {
             context.beginPDFPage(nil)
             context.setFillColor(CGColor(gray: Double(index % 5) / 5, alpha: 1))

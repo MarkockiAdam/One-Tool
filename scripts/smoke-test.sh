@@ -1,0 +1,44 @@
+#!/bin/bash
+# Launches the real app with sample files, lets it run tools automatically, screenshots each screen,
+# and checks the expected output files exist. Usage: scripts/smoke-test.sh path/to/OneTool.app
+set -u
+APP="$1"
+BIN="$APP/Contents/MacOS/OneTool"
+OUT="${SMOKE_OUT:-smoke}"
+FILES="$PWD/$OUT/files"
+mkdir -p "$OUT/shots" "$FILES"
+swift scripts/make-fixtures.swift "$FILES" || exit 1
+failures=0
+
+run_case() {
+  local name="$1" tool="$2" inputs="$3" autorun="$4" expect="$5"
+  pkill -x OneTool 2>/dev/null; sleep 1
+  "$BIN" -OneToolOpenTool "$tool" -OneToolPreloadFiles "$inputs" -OneToolAutoRun "$autorun" \
+         -ApplePersistenceIgnoreState YES > "$OUT/$name.log" 2>&1 &
+  local pid=$!
+  sleep 9
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "::error::$name — app quit or crashed"; cat "$OUT/$name.log"; failures=$((failures+1))
+  fi
+  screencapture -x "$OUT/shots/$name.png" 2>/dev/null || echo "screencapture unavailable"
+  kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+  if [ -n "$expect" ]; then
+    if ls "$FILES"/$expect >/dev/null 2>&1; then echo "✅ $name produced: $(cd "$FILES" && ls -d $expect)"
+    else echo "::error::$name — expected output '$expect' not found"; ls -la "$FILES"; failures=$((failures+1)); fi
+  else
+    echo "✅ $name opened"
+  fi
+}
+
+run_case "01-home"            ""              ""                                   NO  ""
+run_case "02-compress-images" imageCompress   "$FILES/photo1.jpg|$FILES/photo2.png" YES "photo1-compressed.jpg"
+run_case "03-convert-image"   imageConvert    "$FILES/photo2.png"                  YES "photo2.jpg"
+run_case "04-crop-editor"     imageCrop       "$FILES/photo1.jpg"                  NO  ""
+run_case "05-merge-pdf"       pdfMerge        "$FILES/doc.pdf|$FILES/photo2.png"   YES "Merged.pdf"
+run_case "06-split-pdf"       pdfSplit        "$FILES/doc.pdf"                     YES "doc (split)"
+run_case "07-zip"             zip             "$FILES/photo2.png|$FILES/doc.pdf"   YES "Archive.zip"
+run_case "08-split-file"      splitFile       ""                                   NO  ""
+
+echo "Output folder:"; ls -la "$FILES"
+if [ "$failures" -gt 0 ]; then echo "$failures smoke check(s) failed"; exit 1; fi
+echo "All smoke checks passed"

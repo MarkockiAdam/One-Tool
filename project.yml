@@ -1,0 +1,38 @@
+# Xcode project definition. Generate OneTool.xcodeproj with:  brew install xcodegen && xcodegen generate
+name: OneTool
+options:
+  bundleIdPrefix: app.onetool
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+packages:
+  OneToolKit:
+    path: Packages/OneToolKit
+targets:
+  OneTool:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+    dependencies:
+      - package: OneToolKit
+    scheme:
+      gatherCoverageData: false
+    settings:
+      base:
+        PRODUCT_NAME: OneTool
+        PRODUCT_BUNDLE_IDENTIFIER: app.onetool.OneTool
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: One Tool
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 One Tool"
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+        CODE_SIGN_STYLE: Automatic
+        # Ad-hoc signing until an Apple Developer team is set (Signing & Capabilities in Xcode).
+        CODE_SIGN_IDENTITY: "-"
+        DEAD_CODE_STRIPPING: YES
