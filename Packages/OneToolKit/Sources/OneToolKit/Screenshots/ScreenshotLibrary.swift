@@ -94,7 +94,7 @@ public enum ScreenshotSearch {
                 return (record, score)
             }
             .sorted { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0.created > $1.0.created }
-            .map(\.0)
+            .map { $0.0 }
     }
 
     static func normalize(_ text: String) -> String {
@@ -163,6 +163,11 @@ public struct ScreenshotIndexStore: Sendable {
 public struct FileMove: Codable, Equatable, Sendable {
     public let from: String
     public let to: String
+
+    public init(from: String, to: String) {
+        self.from = from
+        self.to = to
+    }
 }
 
 public enum DesktopCleanup {

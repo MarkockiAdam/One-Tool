@@ -19,14 +19,14 @@ final class AppState: ObservableObject {
         // Launch arguments used by the automated UI smoke test (see scripts/smoke-test.sh):
         //   -OneToolOpenTool imageCompress -OneToolPreloadFiles "/a.png|/b.png" -OneToolAutoRun YES
         let defaults = UserDefaults.standard
+        isAutomated = defaults.bool(forKey: "OneToolAutoRun")
         if let raw = defaults.string(forKey: "OneToolOpenTool"), let tool = ToolID(rawValue: raw) {
             selection = .tool(tool)
         }
         if let files = defaults.string(forKey: "OneToolPreloadFiles"), !files.isEmpty {
             pendingFiles = files.split(separator: "|").map { URL(fileURLWithPath: String($0)) }
         }
-        autoRun = defaults.bool(forKey: "OneToolAutoRun")
-        isAutomated = autoRun
+        autoRun = isAutomated
     }
 
     func open(_ tool: ToolID, with files: [URL] = []) {
