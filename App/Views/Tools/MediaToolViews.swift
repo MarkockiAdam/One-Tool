@@ -15,7 +15,7 @@ struct VideoCompressView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
         } run: {
-            let preset = preset
+            let preset = self.preset
             model.runEach { url, folder, progress in
                 let before = FileInfo.size(of: url)
                 let output = try await MediaTools.compressVideo(url, preset: preset, outputFolder: folder, progress: progress)

@@ -94,7 +94,7 @@ struct PDFSplitView: View {
                     .foregroundStyle(.secondary)
             }
         } run: {
-            let mode = mode
+            let mode = self.mode
             let n = pagesPerFile
             let text = rangeText
             model.runEach { url, folder, _ in
@@ -127,7 +127,7 @@ struct PDFCompressView: View {
                 .font(.callout)
                 .foregroundStyle(.secondary)
         } run: {
-            let level = level
+            let level = self.level
             model.runEach(concurrency: 2) { url, folder, _ in
                 let result = try PDFTools.compress(url, level: level, outputFolder: folder)
                 guard let output = result.output else {
@@ -160,8 +160,8 @@ struct PDFToImagesView: View {
             .pickerStyle(.segmented)
             .fixedSize()
         } run: {
-            let format = format
-            let dpi = dpi
+            let format = self.format
+            let dpi = self.dpi
             model.runEach { url, folder, _ in
                 let outputs = try PDFTools.exportPages(url, format: format, dpi: dpi, outputFolder: folder)
                 return JobOutput(files: outputs, detail: "\(outputs.count) image\(outputs.count == 1 ? "" : "s") saved")
