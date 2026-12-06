@@ -1,1 +1,30 @@
-# One-Tool
+# One Tool
+
+**Everyday file tools for Mac, in one beautiful app.** Compress, convert, crop, merge, split and zip, all on-device. Nothing is uploaded.
+
+> 📋 Product and build plan: [docs/PLAN.md](docs/PLAN.md)
+
+## Tools (Phase 1)
+
+| Images | PDF | Video & Audio | Files |
+|---|---|---|---|
+| Compress · Convert · Resize · Crop | Merge · Images→PDF · Split · Compress · PDF→Images | Compress video · Extract audio | Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
+
+## Run it on your Mac
+
+Requirements: macOS 14+, Xcode 16+.
+
+```bash
+brew install xcodegen
+xcodegen generate
+open OneTool.xcodeproj   # then press ⌘R
+```
+
+Or download the built app: open the latest run under **Actions → CI** and download the **OneTool-app** artifact. It is ad-hoc signed, so the first time you open it, right-click → Open.
+
+## Project layout
+
+- `Packages/OneToolKit`: the engine (no UI). Run its tests with `cd Packages/OneToolKit && swift test`.
+- `App/`: the SwiftUI app.
+- `scripts/smoke-test.sh`: launches the built app, runs tools on sample files and takes screenshots.
+- `.github/workflows/ci.yml`: runs engine tests, builds a universal app and runs the smoke test on every push.
