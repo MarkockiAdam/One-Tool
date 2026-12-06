@@ -61,6 +61,10 @@ struct ToolDetailView: View {
 
     var body: some View {
         switch tool {
+        case .screenshotLibrary: ScreenshotLibraryView()
+        case .markup: MarkupView()
+        case .copyText: CopyTextView()
+        case .cleanDesktop: CleanDesktopView()
         case .imageCompress: ImageToolView(mode: .compress)
         case .imageConvert: ImageToolView(mode: .convert)
         case .imageResize: ImageToolView(mode: .resize)

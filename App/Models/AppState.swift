@@ -12,6 +12,8 @@ final class AppState: ObservableObject {
     @Published var selection: SidebarItem? = .home
     private var pendingFiles: [URL] = []
     private var autoRun = false
+    /// True when launched by the automated UI test.
+    let isAutomated: Bool
 
     init() {
         // Launch arguments used by the automated UI smoke test (see scripts/smoke-test.sh):
@@ -24,6 +26,7 @@ final class AppState: ObservableObject {
             pendingFiles = files.split(separator: "|").map { URL(fileURLWithPath: String($0)) }
         }
         autoRun = defaults.bool(forKey: "OneToolAutoRun")
+        isAutomated = autoRun
     }
 
     func open(_ tool: ToolID, with files: [URL] = []) {

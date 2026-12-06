@@ -8,6 +8,7 @@ struct HomeView: View {
     private var suggestions: [ToolID] {
         guard !droppedFiles.isEmpty else { return [] }
         return ToolID.allCases.filter { tool in
+            guard tool.acceptsDroppedFiles else { return false }
             let policy = tool.inputPolicy
             let accepted = policy.collect(droppedFiles).accepted
             return !accepted.isEmpty && (policy.allowsMultiple || droppedFiles.count == 1)

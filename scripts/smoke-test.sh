@@ -6,15 +6,18 @@ APP="$1"
 BIN="$APP/Contents/MacOS/One Tool"
 OUT="${SMOKE_OUT:-smoke}"
 FILES="$PWD/$OUT/files"
-mkdir -p "$OUT/shots" "$FILES"
-swift scripts/make-fixtures.swift "$FILES" || exit 1
+SHOTS="$PWD/$OUT/screenshots"
+mkdir -p "$OUT/shots" "$FILES" "$SHOTS"
+swift scripts/make-fixtures.swift "$FILES" "$SHOTS" || exit 1
+# Keep the app away from the runner's real Desktop and Application Support.
+EXTRA=(-OneToolScreenshotFolder "$SHOTS" -OneToolScreenshotIndex "$PWD/$OUT/index.json")
 failures=0
 
 run_case() {
   local name="$1" tool="$2" inputs="$3" autorun="$4" expect="$5"
   pkill -x "One Tool" 2>/dev/null; sleep 1
   "$BIN" -OneToolOpenTool "$tool" -OneToolPreloadFiles "$inputs" -OneToolAutoRun "$autorun" \
-         -ApplePersistenceIgnoreState YES > "$OUT/$name.log" 2>&1 &
+         -ApplePersistenceIgnoreState YES "${EXTRA[@]}" > "$OUT/$name.log" 2>&1 &
   local pid=$!
   sleep 9
   if ! kill -0 "$pid" 2>/dev/null; then
@@ -23,7 +26,8 @@ run_case() {
   screencapture -x "$OUT/shots/$name.png" 2>/dev/null || echo "screencapture unavailable"
   kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
   if [ -n "$expect" ]; then
-    if [ -e "$FILES/$expect" ]; then echo "✅ $name produced: $expect"
+    local pattern="$expect"; [[ "$pattern" == /* ]] || pattern="$FILES/$expect"
+    if compgen -G "$pattern" >/dev/null; then echo "✅ $name produced: $(basename "$(compgen -G "$pattern" | head -1)")"
     else echo "::error::$name — expected output '$expect' not found"; ls -la "$FILES"; failures=$((failures+1)); fi
   else
     echo "✅ $name opened"
@@ -41,6 +45,10 @@ run_case "08-unzip"           unzip           "$FILES/Archive.zip"              
 run_case "09-images-to-pdf"   imagesToPDF     "$FILES/photo1.jpg|$FILES/photo2.png" YES "Images.pdf"
 run_case "10-pdf-to-images"   pdfToImages     "$FILES/doc.pdf"                     YES "doc (images)"
 run_case "11-split-file"      splitFile       ""                                   NO  ""
+run_case "12-screenshot-library" screenshotLibrary ""                              YES "$SHOTS/Quarterly Report*.png"
+run_case "13-markup-redact"   markup          "$FILES/receipt.png"                 YES "receipt-markup.png"
+run_case "14-copy-text"       copyText        "$FILES/receipt.png"                 YES ""
+run_case "15-clean-desktop"   cleanDesktop    ""                                   NO  ""
 
 echo "Output folder:"; ls -la "$FILES"
 if [ "$failures" -gt 0 ]; then echo "$failures smoke check(s) failed"; exit 1; fi

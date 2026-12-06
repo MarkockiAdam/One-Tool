@@ -3,12 +3,13 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ToolCategory: String, CaseIterable, Identifiable {
-    case images, pdf, media, files
+    case screenshots, images, pdf, media, files
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .screenshots: return "Screenshots"
         case .images: return "Images"
         case .pdf: return "PDF"
         case .media: return "Video & Audio"
@@ -18,6 +19,7 @@ enum ToolCategory: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
+        case .screenshots: return "camera.viewfinder"
         case .images: return "photo"
         case .pdf: return "doc.richtext"
         case .media: return "film"
@@ -27,6 +29,7 @@ enum ToolCategory: String, CaseIterable, Identifiable {
 
     var color: Color {
         switch self {
+        case .screenshots: return .teal
         case .images: return .orange
         case .pdf: return .red
         case .media: return .purple
@@ -38,6 +41,7 @@ enum ToolCategory: String, CaseIterable, Identifiable {
 }
 
 enum ToolID: String, CaseIterable, Identifiable {
+    case screenshotLibrary, markup, copyText, cleanDesktop
     case imageCompress, imageConvert, imageResize, imageCrop
     case pdfMerge, imagesToPDF, pdfSplit, pdfCompress, pdfToImages
     case videoCompress, extractAudio
@@ -47,6 +51,7 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     var category: ToolCategory {
         switch self {
+        case .screenshotLibrary, .markup, .copyText, .cleanDesktop: return .screenshots
         case .imageCompress, .imageConvert, .imageResize, .imageCrop: return .images
         case .pdfMerge, .imagesToPDF, .pdfSplit, .pdfCompress, .pdfToImages: return .pdf
         case .videoCompress, .extractAudio: return .media
@@ -56,6 +61,10 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .screenshotLibrary: return "Screenshot Library"
+        case .markup: return "Mark Up & Redact"
+        case .copyText: return "Copy Text from Image"
+        case .cleanDesktop: return "Clean Up Desktop"
         case .imageCompress: return "Compress Images"
         case .imageConvert: return "Convert Images"
         case .imageResize: return "Resize Images"
@@ -76,6 +85,10 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
+        case .screenshotLibrary: return "Every screenshot, named for what’s in it and searchable by its text."
+        case .markup: return "Arrows, boxes, highlights, text — and hide private info automatically."
+        case .copyText: return "Grab the text from any screenshot, photo or scan."
+        case .cleanDesktop: return "Move screenshots off your Desktop into tidy monthly folders."
         case .imageCompress: return "Make photos smaller for email, uploads and storage."
         case .imageConvert: return "HEIC, PNG, JPEG, TIFF, GIF, BMP — in any direction."
         case .imageResize: return "Resize to a size or percentage, optionally crop to a ratio."
@@ -96,6 +109,10 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
+        case .screenshotLibrary: return "photo.on.rectangle.angled"
+        case .markup: return "pencil.tip.crop.circle"
+        case .copyText: return "text.viewfinder"
+        case .cleanDesktop: return "sparkles"
         case .imageCompress: return "arrow.down.right.and.arrow.up.left"
         case .imageConvert: return "arrow.triangle.2.circlepath"
         case .imageResize: return "arrow.up.left.and.arrow.down.right"
@@ -116,6 +133,10 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     var keywords: [String] {
         switch self {
+        case .screenshotLibrary: return ["screenshot", "capture", "search", "rename", "organize", "find"]
+        case .markup: return ["annotate", "arrow", "redact", "blur", "hide", "privacy", "highlight", "screenshot"]
+        case .copyText: return ["ocr", "text", "recognize", "scan", "copy", "extract"]
+        case .cleanDesktop: return ["tidy", "organize", "desktop", "screenshots", "move", "clutter"]
         case .imageCompress: return ["shrink", "reduce", "optimize", "photo", "jpg", "smaller"]
         case .imageConvert: return ["heic", "png", "jpg", "jpeg", "format", "change", "photo"]
         case .imageResize: return ["scale", "dimensions", "pixels", "photo", "instagram"]
@@ -141,8 +162,19 @@ enum ToolID: String, CaseIterable, Identifiable {
             || category.title.lowercased().contains(q) || keywords.contains { $0.contains(q) }
     }
 
+    /// Tools that work on files you drop in (the home screen suggests only these).
+    var acceptsDroppedFiles: Bool {
+        self != .screenshotLibrary && self != .cleanDesktop
+    }
+
     var inputPolicy: InputPolicy {
         switch self {
+        case .screenshotLibrary, .cleanDesktop:
+            return InputPolicy(types: [.image], hint: "Drop screenshots")
+        case .markup:
+            return InputPolicy(types: [.image], allowsMultiple: false, hint: "Drop a screenshot or image")
+        case .copyText:
+            return InputPolicy(types: [.image], hint: "Drop screenshots, photos or scans")
         case .imageCompress, .imageConvert, .imageResize:
             return InputPolicy(types: [.image], hint: "Drop images or folders of images")
         case .imageCrop:

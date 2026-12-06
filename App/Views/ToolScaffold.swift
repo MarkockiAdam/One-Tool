@@ -9,16 +9,18 @@ struct ToolScaffold<Options: View>: View {
     @ObservedObject var model: FileJobModel
     let actionTitle: String
     let canRun: Bool
+    let allowsAutoRun: Bool
     let options: Options
     let run: () -> Void
     @EnvironmentObject private var appState: AppState
 
-    init(tool: ToolID, model: FileJobModel, actionTitle: String, canRun: Bool = true,
+    init(tool: ToolID, model: FileJobModel, actionTitle: String, canRun: Bool = true, allowsAutoRun: Bool = true,
          @ViewBuilder options: () -> Options, run: @escaping () -> Void) {
         self.tool = tool
         self.model = model
         self.actionTitle = actionTitle
         self.canRun = canRun
+        self.allowsAutoRun = allowsAutoRun
         self.options = options()
         self.run = run
     }
@@ -60,7 +62,7 @@ struct ToolScaffold<Options: View>: View {
         .navigationTitle(tool.title)
         .onAppear {
             model.add(appState.takePendingFiles())
-            if appState.takeAutoRun(), !model.inputs.isEmpty {
+            if allowsAutoRun, appState.takeAutoRun(), !model.inputs.isEmpty {
                 // Let the options settle for one runloop before the automated run.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { run() }
             }

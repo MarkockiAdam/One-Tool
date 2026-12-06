@@ -1,11 +1,14 @@
 // Creates sample files for the UI smoke test: swift scripts/make-fixtures.swift <folder>
 import CoreGraphics
+import CoreText
 import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
 let folder = URL(fileURLWithPath: CommandLine.arguments[1])
+let screenshotsFolder = URL(fileURLWithPath: CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : CommandLine.arguments[1] + "/shots")
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+try FileManager.default.createDirectory(at: screenshotsFolder, withIntermediateDirectories: true)
 
 func photo(width: Int, height: Int) -> CGImage {
     var bytes = [UInt8](repeating: 255, count: width * height * 4)
@@ -41,4 +44,35 @@ for page in 1...3 {
     pdf.endPDFPage()
 }
 pdf.closePDF()
+
+/// A fake screenshot: white window with text, tagged the way macOS tags real screenshots.
+func screenshot(_ lines: [(String, CGFloat, CGFloat)], to url: URL) {
+    let width = 1400, height = 900
+    let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+    context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+    for (text, size, top) in lines {
+        let font = CTFontCreateWithName("Helvetica" as CFString, size, nil)
+        let attributes: [NSAttributedString.Key: Any] = [
+            NSAttributedString.Key(kCTFontAttributeName as String): font,
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): CGColor(red: 0, green: 0, blue: 0, alpha: 1),
+        ]
+        context.textPosition = CGPoint(x: 60, y: CGFloat(height) - top - CTFontGetAscent(font))
+        CTLineDraw(CTLineCreateWithAttributedString(NSAttributedString(string: text, attributes: attributes)), context)
+    }
+    let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(dest, context.makeImage()!,
+                               [kCGImagePropertyExifDictionary: [kCGImagePropertyExifUserComment: "Screenshot"]] as CFDictionary)
+    precondition(CGImageDestinationFinalize(dest))
+}
+
+let report: [(String, CGFloat, CGFloat)] = [
+    ("Quarterly Report Q4", 64, 80),
+    ("Revenue grew 24 percent compared to last year", 30, 220),
+    ("Contact: jane.doe@example.com", 30, 320),
+    ("Card: 4242 4242 4242 4242", 30, 400),
+]
+screenshot(report, to: screenshotsFolder.appendingPathComponent("Screenshot 2026-12-06 at 10.00.00.png"))
+screenshot(report, to: folder.appendingPathComponent("receipt.png"))
 print("Fixtures written to \(folder.path)")
