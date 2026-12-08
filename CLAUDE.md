@@ -17,10 +17,12 @@ The owner is dyslexic. Use short sentences, numbered steps and plain words, in r
     - `ContentView.swift` holds the sidebar;
     - `CommandPalette.swift` is ⌘K;
     - `SettingsView.swift` is the Settings window;
+    - `WelcomeView.swift` is the 3-page first-launch Welcome;
     - `Tools/*` holds the per-tool option views.
 - `Packages/OneToolKit/`: the engine, with no UI. Its tests are in `Packages/OneToolKit/Tests`.
 - `project.yml`: XcodeGen spec. `OneTool.xcodeproj` is generated and not committed (`make project`).
 - `scripts/`:
+  - `make-icon.swift` draws the app icon into `App/Assets.xcassets` and `docs/icon.png`;
   - `setup.sh`, `release.sh` (builds, signs, notarizes, makes the dmg and the GitHub Release) and `reset-to-fresh.sh`;
   - `smoke-test.sh` together with `make-fixtures.swift`.
 - `docs/`:

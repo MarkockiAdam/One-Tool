@@ -26,6 +26,9 @@ struct OneToolApp: App {
                 Button("Find a Tool…") { appState.showPalette = true }
                     .keyboardShortcut("k", modifiers: .command)
             }
+            CommandGroup(replacing: .help) {
+                Button("Welcome to One Tool") { appState.showWelcome = true }
+            }
         }
 
         Settings {

@@ -26,6 +26,9 @@ struct ContentView: View {
             CommandPalette()
                 .environmentObject(appState)
         }
+        .sheet(isPresented: $appState.showWelcome) {
+            WelcomeView()
+        }
         .onAppear { (AppearanceChoice(rawValue: appearance) ?? .system).apply() }
         .onChange(of: appearance) { _, value in (AppearanceChoice(rawValue: value) ?? .system).apply() }
     }
@@ -196,17 +199,37 @@ struct FindToolButton: View {
     }
 }
 
-/// The app's mark: a small ink tile.
+/// The app's mark, matching the app icon: four tiles on ink green, the top-left one lit.
+/// The icon itself is drawn by scripts/make-icon.swift.
 struct AppMark: View {
     var size: CGFloat = 22
 
+    private static let ink = Color(nsColor: .fromHex(0x2E4039))
+    private static let paper = Color(nsColor: .fromHex(0xF4F1EA))
+    private static let lit = Color(nsColor: .fromHex(0x86C2A8))
+
     var body: some View {
-        Image(systemName: "square.grid.2x2")
-            .font(.system(size: size * 0.5, weight: .medium))
-            .foregroundStyle(Theme.onAccent)
-            .frame(width: size, height: size)
-            .background(RoundedRectangle(cornerRadius: size * 0.28).fill(Theme.accent))
-            .accessibilityHidden(true)
+        let tile = size * 0.28
+        let gap = size * 0.063
+        VStack(spacing: gap) {
+            HStack(spacing: gap) {
+                tileView(tile, Self.lit)
+                tileView(tile, Self.paper)
+            }
+            HStack(spacing: gap) {
+                tileView(tile, Self.paper)
+                tileView(tile, Self.paper)
+            }
+        }
+        .frame(width: size, height: size)
+        .background(RoundedRectangle(cornerRadius: size * 0.225, style: .continuous).fill(Self.ink))
+        .accessibilityHidden(true)
+    }
+
+    private func tileView(_ side: CGFloat, _ color: Color) -> some View {
+        RoundedRectangle(cornerRadius: side * 0.27, style: .continuous)
+            .fill(color)
+            .frame(width: side, height: side)
     }
 }
 

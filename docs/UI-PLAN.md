@@ -3,7 +3,7 @@
 > **The one rule:** a person arrives with a file and a goal ("make this small enough for Moodle").
 > One Tool should get them there with **one drop and one click**, and stay out of the way.
 
-Status: ✅ = built in this branch (not yet compiled, because CI is billing-locked) · ⏭ = next.
+Status: ✅ = built, compiled and checked on a Mac · ⏭ = next.
 
 ---
 
@@ -117,11 +117,21 @@ Type "pdf small" or "heic" and press ↩. Use ↑ and ↓ to move and Esc to clo
 - Every key action has a keyboard shortcut: ⌘O add, ⌘↩ run, ⌘K find, ⌘0 Home, ⌘, Settings.
 - Hover states never carry the only meaning. Motion is limited to short fades and respects *Reduce Motion*.
 
+### 3.6 Welcome ✅ (`App/Views/WelcomeView.swift`)
+Three short pages on first launch. Reopen from **Help → Welcome to One Tool**.
+1. **One app for every file job:** the promise (Private, Safe, Fast).
+2. **Drop, then click:** 3 numbered steps, plus a hint about Fine-tune.
+3. **Find any tool fast:** ⌘K, and a switch for the menu bar icon (screenshot naming).
+
+### 3.7 App icon ✅ (`scripts/make-icon.swift`)
+Four paper tiles on ink green. The top-left tile is lit in the accent green: one tool for the job.
+The sidebar mark and the website use the same design. To change it, edit the script and run `swift scripts/make-icon.swift`.
+
 ## 5. Next ⏭
-1. **Before/after preview:** a split slider for images and a page strip for PDFs.
-2. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
+1. **Polish pass:** a design review of every screen in light and dark, then fixes.
+2. **Before/after preview:** a split slider for images and a page strip for PDFs.
 3. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
-4. **Welcome** (3 screens) and the **app icon**.
+4. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
 5. **Video scrubber** with handles for Trim and GIF, so nobody types times.
 
 ## 6. How we check it
