@@ -41,7 +41,6 @@ make setup
 - installs **XcodeGen**, which makes the Xcode project, and **gh**, the GitHub command-line tool;
 - creates `OneTool.xcodeproj`.
 
-
 ## 4. Run the app
 
 ```bash
