@@ -255,12 +255,17 @@ public enum ImageProcessor {
     }
 
     static func jpegData(_ image: CGImage, quality: Double) throws -> Data {
+        try encode(image, format: .jpeg, quality: quality)
+    }
+
+    /// Encodes in memory (no metadata), e.g. to measure the size a setting would produce.
+    static func encode(_ image: CGImage, format: ImageFormat, quality: Double) throws -> Data {
         let data = NSMutableData()
-        guard let destination = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else {
-            throw ToolError.unsupported("JPEG encoding is unavailable.")
+        guard let destination = CGImageDestinationCreateWithData(data, format.utType.identifier as CFString, 1, nil) else {
+            throw ToolError.unsupported("This Mac can’t save \(format.displayName) images.")
         }
         CGImageDestinationAddImage(destination, image, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
-        guard CGImageDestinationFinalize(destination) else { throw ToolError.unsupported("JPEG encoding failed.") }
+        guard CGImageDestinationFinalize(destination) else { throw ToolError.unsupported("\(format.displayName) encoding failed.") }
         return data as Data
     }
 }

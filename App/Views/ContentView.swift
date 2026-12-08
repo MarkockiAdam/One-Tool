@@ -80,6 +80,17 @@ struct ToolDetailView: View {
         case .unzip: UnzipView()
         case .splitFile: SplitFileView()
         case .joinFiles: JoinFilesView()
+        case .pdfToText: PDFToTextView()
+        case .pdfStamp: PDFStampView()
+        case .pdfRotate: PDFRotateView()
+        case .pdfProtect: PDFPasswordView(tool: .pdfProtect)
+        case .pdfUnlock: PDFPasswordView(tool: .pdfUnlock)
+        case .trimMedia: TrimMediaView()
+        case .videoToGIF: VideoToGIFView()
+        case .fitToSize: FitToSizeView()
+        case .qrMake: QRMakeView()
+        case .qrRead: QRReadView()
+        case .checksum: ChecksumView()
         }
     }
 }

@@ -1,5 +1,6 @@
 // Creates sample files for the UI smoke test: swift scripts/make-fixtures.swift <folder>
 import CoreGraphics
+import CoreImage
 import CoreText
 import Foundation
 import ImageIO
@@ -76,3 +77,12 @@ let report: [(String, CGFloat, CGFloat)] = [
 screenshot(report, to: screenshotsFolder.appendingPathComponent("Screenshot 2026-12-06 at 10.00.00.png"))
 screenshot(report, to: folder.appendingPathComponent("receipt.png"))
 print("Fixtures written to \(folder.path)")
+
+// A QR code for the "Read QR & Barcodes" check.
+let qrFilter = CIFilter(name: "CIQRCodeGenerator")!
+qrFilter.setValue(Data("https://onetool.app/test".utf8), forKey: "inputMessage")
+let qrImage = qrFilter.outputImage!.transformed(by: CGAffineTransform(scaleX: 12, y: 12))
+let qrPadded = qrImage.transformed(by: CGAffineTransform(translationX: 60, y: 60))
+    .composited(over: CIImage(color: CIColor(red: 1, green: 1, blue: 1)).cropped(to: qrImage.extent.insetBy(dx: -60, dy: -60).offsetBy(dx: 60, dy: 60)))
+let qrCG = CIContext().createCGImage(qrPadded, from: qrPadded.extent)!
+save(qrCG, "qr.png", .png)

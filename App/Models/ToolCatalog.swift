@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum ToolCategory: String, CaseIterable, Identifiable {
-    case screenshots, images, pdf, media, files
+    case screenshots, images, pdf, media, files, utilities
 
     var id: String { rawValue }
 
@@ -14,6 +14,7 @@ enum ToolCategory: String, CaseIterable, Identifiable {
         case .pdf: return "PDF"
         case .media: return "Video & Audio"
         case .files: return "Files & Archives"
+        case .utilities: return "Utilities"
         }
     }
 
@@ -24,6 +25,7 @@ enum ToolCategory: String, CaseIterable, Identifiable {
         case .pdf: return "doc.richtext"
         case .media: return "film"
         case .files: return "folder"
+        case .utilities: return "wrench.and.screwdriver"
         }
     }
 
@@ -34,6 +36,7 @@ enum ToolCategory: String, CaseIterable, Identifiable {
         case .pdf: return .red
         case .media: return .purple
         case .files: return .blue
+        case .utilities: return .indigo
         }
     }
 
@@ -43,9 +46,10 @@ enum ToolCategory: String, CaseIterable, Identifiable {
 enum ToolID: String, CaseIterable, Identifiable {
     case screenshotLibrary, markup, copyText, cleanDesktop
     case imageCompress, imageConvert, imageResize, imageCrop
-    case pdfMerge, imagesToPDF, pdfSplit, pdfCompress, pdfToImages
-    case videoCompress, extractAudio
-    case zip, unzip, splitFile, joinFiles
+    case pdfMerge, imagesToPDF, pdfSplit, pdfCompress, pdfToImages, pdfToText, pdfStamp, pdfRotate, pdfProtect, pdfUnlock
+    case videoCompress, trimMedia, videoToGIF, extractAudio
+    case fitToSize, zip, unzip, splitFile, joinFiles
+    case qrMake, qrRead, checksum
 
     var id: String { rawValue }
 
@@ -53,9 +57,11 @@ enum ToolID: String, CaseIterable, Identifiable {
         switch self {
         case .screenshotLibrary, .markup, .copyText, .cleanDesktop: return .screenshots
         case .imageCompress, .imageConvert, .imageResize, .imageCrop: return .images
-        case .pdfMerge, .imagesToPDF, .pdfSplit, .pdfCompress, .pdfToImages: return .pdf
-        case .videoCompress, .extractAudio: return .media
-        case .zip, .unzip, .splitFile, .joinFiles: return .files
+        case .pdfMerge, .imagesToPDF, .pdfSplit, .pdfCompress, .pdfToImages,
+             .pdfToText, .pdfStamp, .pdfRotate, .pdfProtect, .pdfUnlock: return .pdf
+        case .videoCompress, .trimMedia, .videoToGIF, .extractAudio: return .media
+        case .fitToSize, .zip, .unzip, .splitFile, .joinFiles: return .files
+        case .qrMake, .qrRead, .checksum: return .utilities
         }
     }
 
@@ -80,6 +86,17 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .unzip: return "Unzip / Extract"
         case .splitFile: return "Split Large File"
         case .joinFiles: return "Join Split Files"
+        case .pdfToText: return "PDF to Text"
+        case .pdfStamp: return "Watermark & Page Numbers"
+        case .pdfRotate: return "Rotate PDF Pages"
+        case .pdfProtect: return "Lock PDF with Password"
+        case .pdfUnlock: return "Unlock PDF"
+        case .trimMedia: return "Trim Video or Audio"
+        case .videoToGIF: return "Video to GIF"
+        case .fitToSize: return "Fit to Size"
+        case .qrMake: return "Make QR Code"
+        case .qrRead: return "Read QR & Barcodes"
+        case .checksum: return "Check File Fingerprint"
         }
     }
 
@@ -104,6 +121,17 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .unzip: return "Open zip, 7z, rar, tar.gz and more."
         case .splitFile: return "Cut a huge file into parts (.001, .002…)."
         case .joinFiles: return "Rebuild a file from its .001, .002… parts."
+        case .pdfToText: return "Save all the text in a PDF as a text file — scans too."
+        case .pdfStamp: return "Add “DRAFT”, your name, or page numbers to every page."
+        case .pdfRotate: return "Turn sideways or upside-down pages the right way."
+        case .pdfProtect: return "Add a password so only people you trust can open it."
+        case .pdfUnlock: return "Remove a password you know, plus copy and print limits."
+        case .trimMedia: return "Keep just the part you need. Fast, with no quality loss."
+        case .videoToGIF: return "Turn a short clip into a looping GIF."
+        case .fitToSize: return "Make an image, PDF or video smaller than a size you pick, like 100 KB or 25 MB."
+        case .qrMake: return "For a link, some text or your Wi-Fi. Put it on a slide or a poster."
+        case .qrRead: return "Find the link or text inside a QR code or barcode."
+        case .checksum: return "SHA-256 and MD5, to prove a download or copy is identical."
         }
     }
 
@@ -128,6 +156,17 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .unzip: return "shippingbox"
         case .splitFile: return "square.split.2x1"
         case .joinFiles: return "link"
+        case .pdfToText: return "doc.plaintext"
+        case .pdfStamp: return "number.square"
+        case .pdfRotate: return "rotate.right"
+        case .pdfProtect: return "lock.fill"
+        case .pdfUnlock: return "lock.open.fill"
+        case .trimMedia: return "timeline.selection"
+        case .videoToGIF: return "film.stack"
+        case .fitToSize: return "scalemass"
+        case .qrMake: return "qrcode"
+        case .qrRead: return "qrcode.viewfinder"
+        case .checksum: return "checkmark.seal"
         }
     }
 
@@ -152,6 +191,17 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .unzip: return ["extract", "decompress", "rar", "7z", "archive"]
         case .splitFile: return ["chunk", "parts", "large", "email", "usb"]
         case .joinFiles: return ["merge", "parts", "combine", "001"]
+        case .pdfToText: return ["ocr", "extract", "copy", "scan", "txt", "words", "text"]
+        case .pdfStamp: return ["watermark", "stamp", "page numbers", "draft", "confidential", "label"]
+        case .pdfRotate: return ["turn", "orientation", "landscape", "upside down", "sideways"]
+        case .pdfProtect: return ["password", "encrypt", "protect", "secure", "lock"]
+        case .pdfUnlock: return ["password", "decrypt", "remove", "restrictions", "unlock"]
+        case .trimMedia: return ["cut", "clip", "shorten", "start", "end", "mp3", "recording", "audio"]
+        case .videoToGIF: return ["gif", "animation", "meme", "loop", "clip"]
+        case .fitToSize: return ["limit", "upload", "email", "moodle", "canvas", "kb", "mb", "smaller", "under", "shrink", "compress"]
+        case .qrMake: return ["qr", "link", "wifi", "share", "generate", "code"]
+        case .qrRead: return ["scan", "qr", "barcode", "decode", "link"]
+        case .checksum: return ["checksum", "hash", "sha256", "md5", "verify", "integrity"]
         }
     }
 
@@ -164,13 +214,28 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     /// Tools that work on files you drop in (the home screen suggests only these).
     var acceptsDroppedFiles: Bool {
-        self != .screenshotLibrary && self != .cleanDesktop
+        self != .screenshotLibrary && self != .cleanDesktop && self != .qrMake
     }
 
     var inputPolicy: InputPolicy {
         switch self {
         case .screenshotLibrary, .cleanDesktop:
             return InputPolicy(types: [.image], hint: "Drop screenshots")
+        case .qrMake:
+            return InputPolicy(types: [], hint: "")
+        case .qrRead:
+            return InputPolicy(types: [.image], hint: "Drop images or screenshots with a QR code or barcode")
+        case .checksum:
+            return InputPolicy(types: [.item], hint: "Drop any files")
+        case .fitToSize:
+            return InputPolicy(types: [.image, .pdf, .movie], extensions: MediaTools.videoExtensions,
+                               hint: "Drop images, PDFs or videos")
+        case .pdfToText, .pdfStamp, .pdfRotate, .pdfProtect, .pdfUnlock:
+            return InputPolicy(types: [.pdf], hint: "Drop PDF files")
+        case .videoToGIF:
+            return InputPolicy(types: [.movie], extensions: MediaTools.videoExtensions, hint: "Drop videos (MOV, MP4, M4V)")
+        case .trimMedia:
+            return InputPolicy(types: [.audiovisualContent], hint: "Drop videos or audio files")
         case .markup:
             return InputPolicy(types: [.image], allowsMultiple: false, hint: "Drop a screenshot or image")
         case .copyText:

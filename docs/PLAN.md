@@ -92,6 +92,22 @@ A screenshot manager built into One Tool, in the spirit of Clevershot:
 | **Clean Up Desktop** | Moves screenshots into `Pictures/Screenshots/2026-12/…`, with Undo. Optional: do it automatically for every new screenshot. |
 | **Menu bar** | Capture area, window or full screen, see recent screenshots, open the library. Works with ⇧⌘4 too. Keeps running after the window closes; optional launch at login. |
 
+### Phase 1c: More everyday tools 🟡 *(engine, tests and app written. Not yet compiled: CI is blocked, see §6)*
+
+Ideas taken from [Zlurp](https://zlurp.app/) (drop a file on a size like "100 KB") and [xfiles.tech](https://xfiles.tech/) (hundreds of small no-upload tools):
+
+| Tool | What it does |
+|---|---|
+| **Fit to Size** | Pick a limit (100 KB … 25 MB, or your own). Images, PDFs and videos are made just small enough, at the best quality that fits. |
+| **PDF to Text** | Saves all the text as .txt. Scanned pages are read with on-device OCR. |
+| **Watermark & Page Numbers** | "DRAFT" across every page and/or "1 / 12" at the bottom. Text stays sharp. |
+| **Rotate PDF Pages** | All pages or only some ("2, 5-7"). |
+| **Lock / Unlock PDF** | Add a password, or remove one you know (also removes copy/print limits). |
+| **Trim Video or Audio** | Keep "1:05 to 2:30". No re-encoding, so it's instant and lossless. |
+| **Video to GIF** | Up to 20 s, 10 or 15 fps, 3 sizes. |
+| **QR codes** | Make one (link, text, Wi-Fi) or read QR codes and barcodes from any image. |
+| **File checksum** | SHA-256 / SHA-1 / MD5, with "matches ✅ / doesn't match ❌" against a pasted value. |
+
 Also in Phase 1: the home screen with "drop anything → suggested tools", tool search, batch processing (4 images at once), progress bars, "Show in Finder", and choosing an output folder.
 
 ### Phase 2: "Everywhere" (makes it a daily habit)
@@ -100,14 +116,15 @@ Also in Phase 1: the home screen with "drop anything → suggested tools", tool 
 - **Shortcuts + Spotlight (App Intents):** on macOS 26, users can run "Compress PDF" straight from Spotlight.
 - **Menu bar mini-window:** a drop target that's always one click away.
 - Drop onto the Dock icon, "Open With → One Tool", and a Settings window.
-- **Fit to size:** "make this PDF/video under 10 MB" for Moodle, Canvas and email limits. This is a killer feature for students.
-- PDF page editor with thumbnails: reorder, rotate, delete. Also password protect/unlock and watermark.
-- **Text from anything (OCR, Vision):** copy text from images, scanned PDFs, or any area of the screen. Make scanned PDFs searchable.
+- **UI redesign:** see [UI-PLAN.md](UI-PLAN.md). It includes the floating **Drop Shelf** (drop a file on "100 KB", "PDF" or "JPG" without opening the app), a command palette and before/after previews.
+- PDF page editor with thumbnails: reorder, rotate, delete. Sign a PDF. Make scanned PDFs searchable.
+- **Documents:** Word / Markdown / web page → PDF, CSV ↔ JSON / Excel.
+- **Text from any area of the screen** (OCR on a screen selection).
 - **Remove background** from photos (Vision, on-device).
 - Video → GIF, batch rename, file checksum (SHA-256).
 
 ### Phase 3: "Hidden Mac superpowers" (the Overload-style utilities)
-Keep Mac awake, show hidden files, clipboard history, colour picker, screen ruler, QR code maker and reader, word and character counter, text case converter, focus timer (Pomodoro), eject all disks, clean up the desktop.
+Keep Mac awake, show hidden files, clipboard history, colour picker, screen ruler, word and character counter, text case converter, focus timer (Pomodoro), eject all disks, clean up the desktop.
 
 ### Phase 4: On-device AI (Pro)
 Built on Apple's Foundation Models framework (macOS 26, free, private): summarise a PDF, auto-name scanned files, "explain this slide". Plus Core ML image upscaling.
@@ -147,7 +164,7 @@ To run it on your Mac: `brew install xcodegen && xcodegen generate && open OneTo
 
 ---
 
-> ⚠️ **Status (6 Dec 2026):** GitHub refuses to start Actions jobs with *"your account is locked due to a billing issue."* Fix it under GitHub → Settings → Billing and plans, then re-run the latest CI run. Until then, the Screenshots app code has not been compiled.
+> ⚠️ **Status (8 Dec 2026):** GitHub refuses to start Actions jobs with *"your account is locked due to a billing issue."* Fix it under GitHub → Settings → Billing and plans, then re-run the latest CI run. Until then, the Screenshots tools (Phase 1b) and the new tools (Phase 1c) have not been compiled.
 
 ## 7. Decisions needed from you
 

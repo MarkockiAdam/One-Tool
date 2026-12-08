@@ -54,7 +54,8 @@ public enum MediaTools {
         return output
     }
 
-    static func export(_ input: URL, presetName: String, fileType: AVFileType, to output: URL, progress: ((Double) -> Void)?) async throws {
+    static func export(_ input: URL, presetName: String, fileType: AVFileType, to output: URL,
+                       timeRange: CMTimeRange? = nil, progress: ((Double) -> Void)?) async throws {
         let asset = AVURLAsset(url: input)
         let name = input.lastPathComponent
         guard (try? await asset.load(.isExportable)) == true else { throw ToolError.unreadable(name) }
@@ -65,6 +66,7 @@ public enum MediaTools {
         session.outputURL = output
         session.outputFileType = fileType
         session.shouldOptimizeForNetworkUse = true
+        if let timeRange { session.timeRange = timeRange }
 
         let monitor = Task {
             while !Task.isCancelled {

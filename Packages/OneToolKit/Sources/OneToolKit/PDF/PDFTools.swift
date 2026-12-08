@@ -74,7 +74,7 @@ public enum PDFTools {
     public static func open(_ url: URL) throws -> PDFDocument {
         guard let document = PDFDocument(url: url) else { throw ToolError.unreadable(url.lastPathComponent) }
         if document.isLocked {
-            throw ToolError.invalidInput("“\(url.lastPathComponent)” is password-protected. Unlock it in Preview first.")
+            throw ToolError.invalidInput("“\(url.lastPathComponent)” is password-protected. Open it with the Unlock PDF tool first.")
         }
         return document
     }

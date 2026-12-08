@@ -14,9 +14,16 @@
 
 ## Tools
 
-| Screenshots | Images | PDF | Video & Audio | Files |
-|---|---|---|---|---|
-| Library with text search · Auto-naming · Mark Up & Redact · Copy Text · Clean Up Desktop · Menu bar capture | Compress · Convert · Resize · Crop | Merge · Images→PDF · Split · Compress · PDF→Images | Compress video · Extract audio | Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
+| Category | Tools |
+|---|---|
+| **Screenshots** | Library with text search · Auto-naming · Mark Up & Redact · Copy Text · Clean Up Desktop · Menu bar capture |
+| **Images** | Compress · Convert · Resize · Crop |
+| **PDF** | Merge · Images→PDF · Split · Compress · PDF→Images · PDF→Text (reads scans) · Watermark & page numbers · Rotate · Lock with password · Unlock |
+| **Video & Audio** | Compress video · Trim video or audio · Video→GIF · Extract audio |
+| **Files** | Fit to Size (e.g. under 100 KB or 25 MB) · Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
+| **Utilities** | Make QR code (link, text, Wi-Fi) · Read QR & barcodes · File checksum (SHA-256, SHA-1, MD5) |
+
+> 🎨 UI redesign plan: [docs/UI-PLAN.md](docs/UI-PLAN.md)
 
 ## Run it on your Mac
 
