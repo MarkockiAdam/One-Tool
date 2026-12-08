@@ -138,6 +138,14 @@ All 28 screens were checked in light and dark mode. Fixed:
 - **No repeats:** the file count shows once (bottom bar), result rows don't repeat the file name, and tools that make no files hide "Save to".
 - **Home chips** wrap to fit full tool names (`FlowLayout`) instead of cutting them off.
 
+### 3.9 Sidebar refresh ✅
+- **Header:** one line, the app mark and the name. The promise moved to the footer.
+- **Footer:** "Nothing is uploaded" (with a lock), then Appearance and Settings as quiet icons.
+- **Group counts** show only when a group is folded away.
+- **Icons:** all outline, no filled locks. Trim uses scissors, Split PDF a split page.
+- **The open tool stays in view:** opening a tool from Home or ⌘K scrolls the sidebar to it (and unfolds its group).
+- Settings: buttons in ink, and the window is tall enough for every row.
+
 ## 5. Next ⏭
 1. **Before/after preview:** a split slider for images and a page strip for PDFs.
 2. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
