@@ -18,6 +18,7 @@ The owner is dyslexic. Use short sentences, numbered steps and plain words, in r
     - `CommandPalette.swift` is ⌘K;
     - `SettingsView.swift` is the Settings window;
     - `WelcomeView.swift` is the 3-page first-launch Welcome;
+    - `PreviewViews.swift` is the before/after slider and the PDF page strip;
     - `Tools/*` holds the per-tool option views.
 - `Packages/OneToolKit/`: the engine, with no UI. Its tests are in `Packages/OneToolKit/Tests`.
 - `project.yml`: XcodeGen spec. `OneTool.xcodeproj` is generated and not committed (`make project`).

@@ -425,6 +425,13 @@ struct ResultsView: View {
 
     private var failedCount: Int { model.results.filter(\.isError).count }
     private var showsBanner: Bool { !model.isRunning && failedCount == 0 }
+    @State private var selectedID: UUID?
+
+    /// The results that can be previewed, and the one on show (the first, until you click another row).
+    private var previewable: [JobResult] { model.results.filter { ResultPreview($0) != nil } }
+    private var shown: JobResult? {
+        previewable.first { $0.id == selectedID } ?? previewable.first
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
@@ -437,10 +444,24 @@ struct ResultsView: View {
                         .font(.system(size: 12))
                 ) : nil)
             }
+            if !model.isRunning, let shown, let preview = ResultPreview(shown) {
+                ResultPreviewView(preview: preview)
+                    .id(shown.id)
+            }
             VStack(spacing: 0) {
                 ForEach(model.results) { result in
                     // The banner already has the one Show in Finder button when there is a single file.
                     ResultRow(result: result, showsFinderLink: !(showsBanner && model.allOutputFiles.count == 1))
+                        .padding(.horizontal, previewable.count > 1 ? Theme.Space.s : 0)
+                        .background(
+                            RoundedRectangle(cornerRadius: Theme.Radius.control)
+                                .fill(previewable.count > 1 && result.id == shown?.id ? Theme.surface : Color.clear)
+                        )
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            // With several results, click a row to preview it.
+                            if ResultPreview(result) != nil { selectedID = result.id }
+                        }
                     if result.id != model.results.last?.id { Hairline() }
                 }
             }
