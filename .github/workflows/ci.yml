@@ -22,7 +22,7 @@ jobs:
         run: swift test 2>&1 | tee test-output.txt; exit ${PIPESTATUS[0]}
       - name: Upload test log
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: engine-test-log
           path: Packages/OneToolKit/test-output.txt
@@ -62,19 +62,19 @@ jobs:
             ditto -c -k --keepParent "build/Build/Products/Release/One Tool.app" OneTool.zip
             lipo -info "build/Build/Products/Release/One Tool.app/Contents/MacOS/One Tool"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: OneTool-app
           path: OneTool.zip
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-screenshots
           path: smoke/shots
           if-no-files-found: ignore
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: build-log
