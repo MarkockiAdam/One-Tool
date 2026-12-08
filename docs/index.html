@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>One Tool for Mac — compress, convert and merge files. Free and private.</title>
-<meta name="description" content="One Tool is a free Mac app with 30 file tools. Compress images, PDFs and videos, convert HEIC to JPG, merge PDFs, copy text from screenshots and trim videos. Nothing is uploaded.">
+<title>One Tool for Mac — compress, convert and merge files. Free, private, open source.</title>
+<meta name="description" content="One Tool is a free, open-source Mac app with 30 file tools. Compress images, PDFs and videos, convert HEIC to JPG, merge PDFs, copy text from screenshots and trim videos. Nothing is uploaded.">
 <meta name="theme-color" content="#F7F5F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1F1D" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://markockiadam.github.io/One-Tool/">
@@ -12,16 +12,16 @@
 <meta property="og:site_name" content="One Tool">
 <meta property="og:url" content="https://markockiadam.github.io/One-Tool/">
 <meta property="og:title" content="One Tool — every file job, one drop away">
-<meta property="og:description" content="30 private file tools for your Mac. Drop a file, pick the job, done. Nothing is uploaded.">
-<meta property="og:image" content="https://markockiadam.github.io/One-Tool/screenshots/cover.jpg">
+<meta property="og:description" content="30 free, open-source file tools for your Mac. Drop a file, pick the job, done. Nothing is uploaded.">
+<meta property="og:image" content="https://markockiadam.github.io/One-Tool/screenshots/cover.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="One Tool for Mac: Every file job, one drop away. The Home screen, the Drop Shelf and a photo made 5.1 MB to 945 KB.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="One Tool for Mac — every file job, one drop away">
-<meta name="twitter:description" content="30 free file tools for your Mac. Drop a file, pick the job, done. Nothing is uploaded.">
-<meta name="twitter:image" content="https://markockiadam.github.io/One-Tool/screenshots/cover.jpg">
+<meta name="twitter:description" content="30 free, open-source file tools for your Mac. Drop a file, pick the job, done. Nothing is uploaded.">
+<meta name="twitter:image" content="https://markockiadam.github.io/One-Tool/screenshots/cover.jpg?v=2">
 <meta name="twitter:image:alt" content="One Tool for Mac: Every file job, one drop away. The Home screen, the Drop Shelf and a photo made 5.1 MB to 945 KB.">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
@@ -37,6 +37,8 @@
  "applicationCategory": "UtilitiesApplication",
  "url": "https://markockiadam.github.io/One-Tool/",
  "downloadUrl": "https://github.com/MarkockiAdam/One-Tool/releases/latest",
+ "license": "https://github.com/MarkockiAdam/One-Tool/blob/main/LICENSE",
+ "isAccessibleForFree": true,
  "softwareVersion": "0.2.0",
  "releaseNotes": "https://markockiadam.github.io/One-Tool/changelog/",
  "image": "https://markockiadam.github.io/One-Tool/screenshots/cover.jpg",
@@ -133,7 +135,12 @@
   .btn.soon .ico { display: none; }
 
   /* ---------- Hero ---------- */
-  .hero { padding-top: 88px; padding-bottom: 88px; }
+  .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 32px; font-size: 15px; color: var(--ink2); }
+  .eyebrow a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 500; box-shadow: inset 0 0 0 1px var(--hairline); background: var(--surface); transition: box-shadow .2s ease; }
+  .eyebrow a:hover { box-shadow: inset 0 0 0 1px var(--ink2); }
+  .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--highlight); }
+  .specs b a { text-decoration-color: var(--hairline); }
+  .hero { padding-top: 72px; padding-bottom: 88px; }
   h1 {
     font-family: var(--serif); font-weight: 400; font-size: clamp(60px, 11.5vw, 156px); line-height: .9; letter-spacing: -.025em;
     margin: 0 0 64px; text-wrap: balance;
@@ -366,16 +373,18 @@
 
 <main id="content">
   <section class="hero wrap" aria-labelledby="title">
+    <p class="eyebrow"><a href="https://github.com/MarkockiAdam/One-Tool"><span class="dot" aria-hidden="true"></span>Free and open source</a><span>MIT licence · Made for Mac</span></p>
     <h1 id="title">Every file job,<br> one drop away.</h1>
     <div class="hero-grid">
       <ul class="specs">
         <li>Price <b>Free</b></li>
+        <li>Source <b><a href="https://github.com/MarkockiAdam/One-Tool">Open source, MIT</a></b></li>
         <li>Needs <b>macOS 14 Sonoma or later</b></li>
         <li>Runs on <b>Apple silicon and Intel</b></li>
         <li>Version <b id="m-version">—</b></li>
       </ul>
       <div class="pitch">
-        <p class="lede">Make files smaller, turn photos into a PDF, copy the words out of a screenshot. Thirty small jobs in one Mac app, and none of your files are uploaded.</p>
+        <p class="lede">Make files smaller, turn photos into a PDF, copy the words out of a screenshot. Thirty small jobs in one free, open-source Mac app, and none of your files are uploaded.</p>
         <div class="cta">
           <a id="download" class="btn dl" href="https://github.com/MarkockiAdam/One-Tool/releases/latest/download/One-Tool.dmg"><svg class="ico"><use href="#i-down"/></svg><span class="label">Download for Mac</span></a>
           <a class="side-link" href="#tools">See all 30 tools</a>
@@ -481,7 +490,7 @@
 
   <section class="statement wrap" aria-label="Privacy">
     <p class="big">Nothing you drop is uploaded. <span>No account, no tracking, and it works offline.</span></p>
-    <div class="proof"><p>Every job runs on your own Mac, using the same tools macOS uses. You don’t have to take our word for it: the <a href="https://github.com/MarkockiAdam/One-Tool">source code is on GitHub</a>.</p></div>
+    <div class="proof"><p>Every job runs on your own Mac, using the same tools macOS uses. You don’t have to take our word for it. One Tool is open source, so anyone can <a href="https://github.com/MarkockiAdam/One-Tool">read the code on GitHub</a> and check.</p></div>
   </section>
 
   <section id="install" class="sec wrap" aria-labelledby="install-title">
@@ -507,8 +516,8 @@
   <section class="gh" aria-labelledby="gh-title">
     <div class="wrap">
       <div class="intro">
-        <h2 id="gh-title">One Tool is on GitHub.</h2>
-        <p>One Tool is open source, so anyone can see how it works. GitHub is also where you report a problem or ask for a new tool.</p>
+        <h2 id="gh-title">Open source, on GitHub.</h2>
+        <p>One Tool is free and open source under the MIT licence. Anyone can read the code and check that nothing is uploaded. GitHub is also where you report a problem or ask for a new tool.</p>
       </div>
       <ul>
         <li><a href="https://github.com/MarkockiAdam/One-Tool"><b>Read the code</b><span>Free and open source, under the MIT licence.</span><svg class="ico"><use href="#i-out"/></svg></a></li>
