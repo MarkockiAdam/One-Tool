@@ -365,13 +365,26 @@ struct BottomBar<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(spacing: 0) {
-            Hairline()
+        if #available(macOS 26, *) {
+            // A floating pane of Liquid Glass. The page scrolls on underneath it.
+            // Corner radius = button radius + inner padding, so the corners nest.
             HStack(spacing: Theme.Space.m) { content }
+                .padding(.leading, Theme.Space.l)
+                .padding(.trailing, Theme.Space.s)
+                .padding(.vertical, Theme.Space.s)
+                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.control + Theme.Space.s, style: .continuous),
+                              tint: Theme.canvas.opacity(0.75))
                 .padding(.horizontal, Theme.Space.l)
-                .padding(.vertical, 10)
+                .padding(.bottom, Theme.Space.m)
+        } else {
+            VStack(spacing: 0) {
+                Hairline()
+                HStack(spacing: Theme.Space.m) { content }
+                    .padding(.horizontal, Theme.Space.l)
+                    .padding(.vertical, 10)
+            }
+            .background(.bar)
         }
-        .background(.bar)
     }
 }
 

@@ -102,7 +102,7 @@ struct BeforeAfterView: View {
                         .frame(width: box.width, alignment: .trailing)
                         .opacity(box.width * (1 - split) > 130 ? 1 : 0)
                     handle(height: box.height)
-                        .offset(x: box.width * split - 14)
+                        .offset(x: box.width * split - 15)
                 }
                 .frame(width: box.width, height: box.height)
                 .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.control))
@@ -152,26 +152,22 @@ struct BeforeAfterView: View {
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
-            .background(Capsule().fill(.regularMaterial))
+            .glassSurface(in: Capsule())
     }
 
     private func handle(height: CGFloat) -> some View {
         ZStack {
             Rectangle()
-                .fill(Theme.surface)
+                .fill(Theme.onControl)
                 .frame(width: 2, height: height)
                 .shadow(color: .black.opacity(0.25), radius: 2)
-            Circle()
-                .fill(Theme.surface)
-                .frame(width: 28, height: 28)
-                .shadow(color: .black.opacity(0.25), radius: 3, y: 1)
-                .overlay(
-                    Image(systemName: "arrow.left.and.right")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(Theme.ink)
-                )
+            Image(systemName: "arrow.left.and.right")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+                .frame(width: 30, height: 30)
+                .glassSurface(in: Circle(), interactive: true)
         }
-        .frame(width: 28, height: height)
+        .frame(width: 30, height: height)
         .onHover { inside in
             if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
         }
