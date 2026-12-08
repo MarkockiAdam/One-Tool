@@ -49,9 +49,7 @@ make open
 
 Xcode opens. Press **⌘R**, and One Tool launches.
 
-### ⚠️ The first build may show errors
-
-The newest code (the 11 new tools and the redesign) has **never been compiled**, because cloud CI was switched off. So a few small errors are possible.
+### If the build shows errors
 
 1. Run `make build`. It prints only the errors.
 2. Fix them, or open an issue on GitHub with the error text.

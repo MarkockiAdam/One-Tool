@@ -71,4 +71,4 @@ I expected: 3 small JPGs
 I got:      only 2 files, no error
 ```
 
-Paste it into a GitHub issue.
+Paste it into a [GitHub issue](https://github.com/MarkockiAdam/One-Tool/issues/new/choose).
