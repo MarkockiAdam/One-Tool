@@ -25,25 +25,43 @@ struct ToolScaffold<Options: View>: View {
         self.run = run
     }
 
+    private var hasFiles: Bool { !model.inputs.isEmpty }
+    private var hasResults: Bool { !model.results.isEmpty }
+
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Space.xl) {
                     ToolHeader(tool: tool)
-                    FilesArea(model: model)
-                    if !model.inputs.isEmpty {
-                        VStack(alignment: .leading, spacing: Theme.Space.m) {
-                            SectionHeading(title: "Options")
+                    // Three numbered steps, top to bottom, so it is always clear what to do next.
+                    VStack(alignment: .leading, spacing: Theme.Space.m) {
+                        StepHeading(number: 1, title: hasFiles ? "Your files" : "Add your files", isDone: hasFiles)
+                        FilesArea(model: model)
+                    }
+                    VStack(alignment: .leading, spacing: Theme.Space.m) {
+                        StepHeading(number: 2, title: "Choose how", isDone: hasResults, isActive: hasFiles)
+                        if hasFiles {
                             VStack(alignment: .leading, spacing: 14) {
                                 options
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+                        } else {
+                            StepHint(text: "Your choices show here once you add files.")
                         }
                     }
-                    if !model.results.isEmpty {
-                        ResultsView(model: model)
-                            .id("results")
+                    VStack(alignment: .leading, spacing: Theme.Space.m) {
+                        StepHeading(number: 3, title: hasResults ? "Your results" : "Click \(actionTitle)",
+                                    isDone: hasResults && !model.isRunning, isActive: hasFiles)
+                        if hasResults {
+                            ResultsView(model: model, showsSavings: tool.reducesSize)
+                        } else if hasFiles {
+                            StepHint(symbol: "arrow.down.right",
+                                     text: "The \(actionTitle) button is at the bottom right. Or press ⌘↩.")
+                        } else {
+                            StepHint(text: "New files are saved next to the originals. The originals never change.")
+                        }
                     }
+                    .id("results")
                 }
                 .padding(.horizontal, Theme.Space.xxl)
                 .padding(.top, Theme.Space.xl)
@@ -115,7 +133,8 @@ struct FilesArea: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.s) {
-            DropWell(isTargeted: isTargeted, dashed: model.inputs.isEmpty) {
+            DropWell(isTargeted: isTargeted, dashed: model.inputs.isEmpty,
+                     onChoose: model.inputs.isEmpty ? { model.chooseFiles() } : nil) {
                 if model.inputs.isEmpty {
                     emptyState
                 } else {
@@ -148,9 +167,15 @@ struct FilesArea: View {
             Image(systemName: "arrow.down.to.line")
                 .font(.system(size: 26, weight: .light))
                 .foregroundStyle(Theme.secondaryInk)
-            Text(model.policy.hint)
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.ink)
+            VStack(spacing: 3) {
+                Text(model.policy.hint)
+                    .font(.system(size: 15))
+                    .foregroundStyle(Theme.ink)
+                Text("or click anywhere to choose")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondaryInk)
+            }
+            .multilineTextAlignment(.center)
             Button(model.policy.allowsMultiple ? "Choose Files…" : "Choose File…") { model.chooseFiles() }
                 .buttonStyle(QuietButtonStyle())
                 .keyboardShortcut("o", modifiers: .command)
@@ -395,17 +420,27 @@ struct OutputFolderPicker: View {
 
 struct ResultsView: View {
     @ObservedObject var model: FileJobModel
+    /// Size-reducing tools say how much space was saved.
+    var showsSavings = false
+
+    private var failedCount: Int { model.results.filter(\.isError).count }
+    private var showsBanner: Bool { !model.isRunning && failedCount == 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
-            SectionHeading(title: summary, trailing: model.allOutputFiles.count > 1 ? AnyView(
-                Button("Show All in Finder") { NSWorkspace.shared.activateFileViewerSelecting(model.allOutputFiles) }
-                    .buttonStyle(TextLinkStyle())
-                    .font(.system(size: 12))
-            ) : nil)
+            if showsBanner {
+                DoneBanner(model: model, showsSavings: showsSavings)
+            } else {
+                SectionHeading(title: summary, trailing: model.allOutputFiles.count > 1 ? AnyView(
+                    Button("Show All in Finder") { NSWorkspace.shared.activateFileViewerSelecting(model.allOutputFiles) }
+                        .buttonStyle(TextLinkStyle())
+                        .font(.system(size: 12))
+                ) : nil)
+            }
             VStack(spacing: 0) {
                 ForEach(model.results) { result in
-                    ResultRow(result: result)
+                    // The banner already has the one Show in Finder button when there is a single file.
+                    ResultRow(result: result, showsFinderLink: !(showsBanner && model.allOutputFiles.count == 1))
                     if result.id != model.results.last?.id { Hairline() }
                 }
             }
@@ -418,16 +453,99 @@ struct ResultsView: View {
     }
 
     private var summary: String {
-        let failed = model.results.filter(\.isError).count
+        let failed = failedCount
         if model.isRunning { return "Results so far" }
         if failed == 0 { return "Done" }
         return failed == model.results.count ? "Something went wrong" : "Done, with \(failed) problem\(failed == 1 ? "" : "s")"
     }
 }
 
+/// The big, calm "it worked" line: a tick, how many files, where they are, and one button to see them.
+struct DoneBanner: View {
+    @ObservedObject var model: FileJobModel
+    var showsSavings = false
+
+    private var files: [URL] { model.allOutputFiles }
+
+    private var headline: String {
+        switch files.count {
+        case 0: return "Done"
+        case 1: return "Done. Your file is ready."
+        default: return "Done. \(files.count) files are ready."
+        }
+    }
+
+    private var detail: String {
+        var parts: [String] = []
+        if showsSavings {
+            let before = model.totalInputBytes
+            let after = files.reduce(Int64(0)) { $0 + FileInfo.size(of: $1) }
+            // Only when every file made one new file, so the numbers compare like with like.
+            if files.count == model.inputs.count, before > 0, after > 0, after < before {
+                let percent = Int((Double(before - after) / Double(before) * 100).rounded())
+                parts.append("\(FileInfo.formatted(before - after)) smaller (\(percent)%)")
+            }
+        }
+        let folders = Set(files.map { $0.deletingLastPathComponent() })
+        if folders.count == 1, let folder = folders.first {
+            parts.append("Saved in \(FileManager.default.displayName(atPath: folder.path))")
+        } else if !files.isEmpty {
+            parts.append("Saved next to the originals")
+        }
+        if files.isEmpty { parts.append("Your result is below") }
+        return parts.joined(separator: " · ")
+    }
+
+    var body: some View {
+        HStack(spacing: Theme.Space.m) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 26))
+                .foregroundStyle(Theme.highlight)
+                .symbolEffect(.bounce, value: model.results.count)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(headline)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                Text(detail)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondaryInk)
+                    .monospacedDigit()
+                    .lineLimit(2)
+            }
+            Spacer(minLength: Theme.Space.s)
+            if !files.isEmpty {
+                Button(files.count == 1 ? "Show in Finder" : "Show All in Finder") {
+                    NSWorkspace.shared.activateFileViewerSelecting(files)
+                }
+                .buttonStyle(QuietButtonStyle())
+            }
+        }
+        .padding(Theme.Space.m)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.tile).fill(Theme.highlight.opacity(0.08)))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A quiet line under a step that says what will happen there.
+struct StepHint: View {
+    var symbol: String? = nil
+    let text: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if let symbol { Image(systemName: symbol) }
+            Text(text).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(.system(size: 13))
+        .foregroundStyle(Theme.secondaryInk)
+        .padding(.leading, 30) // line up with the step title, past the badge
+    }
+}
+
 /// One result: a preview you can drag out, what happened, and where it is.
 struct ResultRow: View {
     let result: JobResult
+    var showsFinderLink = true
 
     /// The detail line, without the file name when the title above already shows it.
     private var detailText: String {
@@ -466,7 +584,7 @@ struct ResultRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: Theme.Space.s)
-            if !result.files.isEmpty {
+            if showsFinderLink && !result.files.isEmpty {
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(result.files) }
                     .buttonStyle(TextLinkStyle())
                     .font(.system(size: 12))

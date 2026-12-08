@@ -17,6 +17,8 @@ enum Theme {
     static let highlight = Color.adaptive(light: 0x3F7A64, dark: 0x86C2A8)
     /// Fills behind white text (selection, toggles, segmented controls). Same in both modes, so white text stays readable.
     static let control = Color.adaptive(light: 0x3F7A64, dark: 0x3F7A64)
+    /// Text and ticks on `control`.
+    static let onControl = Color.adaptive(light: 0xFFFFFF, dark: 0xFFFFFF)
     static let warning = Color.adaptive(light: 0xA4562A, dark: 0xE6A57E)
 
     // MARK: Metrics
@@ -209,6 +211,88 @@ struct SectionHeading: View {
     }
 }
 
+/// A step number in a small circle. Ink when it is the step to do now, a tick once done, faint when later.
+struct StepBadge: View {
+    let number: Int
+    var isDone = false
+    var isActive = true
+
+    var body: some View {
+        ZStack {
+            Circle().fill(isDone ? Theme.control : (isActive ? Theme.ink : Color.clear))
+            if !isDone && !isActive { Circle().strokeBorder(Theme.hairline, lineWidth: 1.5) }
+            if isDone {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundStyle(Theme.onControl)
+            } else {
+                Text("\(number)")
+                    .font(.system(size: 11, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(isActive ? Theme.canvas : Theme.secondaryInk)
+            }
+        }
+        .frame(width: 20, height: 20)
+        .animation(.easeOut(duration: 0.2), value: isDone)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A numbered step heading: badge, title, hairline. Tool screens read 1 → 2 → 3, top to bottom.
+struct StepHeading: View {
+    let number: Int
+    let title: String
+    var isDone = false
+    var isActive = true
+    var trailing: AnyView? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+            HStack(spacing: 10) {
+                StepBadge(number: number, isDone: isDone, isActive: isActive)
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(isActive || isDone ? Theme.ink : Theme.secondaryInk)
+                Spacer()
+                if let trailing { trailing }
+            }
+            Hairline()
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Step \(number): \(title)\(isDone ? ", done" : "")")
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A row of steps joined by short lines, with the current one in ink. Shows where you are at a glance.
+struct StepTrail: View {
+    let steps: [String]
+    /// Zero-based. Steps before it show a tick.
+    let current: Int
+
+    var body: some View {
+        HStack(spacing: Theme.Space.s) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, title in
+                if index > 0 {
+                    Capsule()
+                        .fill(index <= current ? Theme.highlight.opacity(0.6) : Theme.hairline)
+                        .frame(width: 24, height: 1.5)
+                }
+                HStack(spacing: 6) {
+                    StepBadge(number: index + 1, isDone: index < current, isActive: index == current)
+                    Text(title)
+                        .font(.system(size: 13, weight: index == current ? .semibold : .regular))
+                        .foregroundStyle(index == current ? Theme.ink : Theme.secondaryInk)
+                        .lineLimit(1)
+                }
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: current)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Step \(current + 1) of \(steps.count): \(steps[min(current, steps.count - 1)])")
+    }
+}
+
 struct MetaItem: Identifiable {
     let label: String
     let value: String
@@ -252,29 +336,46 @@ struct DropWell<Content: View>: View {
     let isTargeted: Bool
     let dashed: Bool
     let cornerRadius: CGFloat
+    /// When set, the whole empty well is one big button: click anywhere to choose files.
+    let onChoose: (() -> Void)?
     let content: Content
+    @State private var isHovered = false
 
     init(isTargeted: Bool, dashed: Bool = true, cornerRadius: CGFloat = Theme.Radius.stage,
-         @ViewBuilder content: () -> Content) {
+         onChoose: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
         self.isTargeted = isTargeted
         self.dashed = dashed
         self.cornerRadius = cornerRadius
+        self.onChoose = onChoose
         self.content = content()
     }
+
+    private var isLit: Bool { isTargeted || (isHovered && onChoose != nil) }
 
     var body: some View {
         content
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: cornerRadius)
-                    .fill(isTargeted ? Theme.highlight.opacity(0.10) : Theme.well)
+                    .fill(isTargeted ? Theme.highlight.opacity(0.10) : (isLit ? Theme.highlight.opacity(0.05) : Theme.well))
             )
             .overlay(
                 RoundedRectangle(cornerRadius: cornerRadius)
-                    .strokeBorder(isTargeted ? Theme.highlight : Theme.hairline,
+                    .strokeBorder(isTargeted ? Theme.highlight : (isLit ? Theme.highlight.opacity(0.55) : Theme.hairline),
                                   style: StrokeStyle(lineWidth: isTargeted ? 2 : 1, dash: dashed && !isTargeted ? [6, 5] : []))
             )
-            .animation(.easeOut(duration: 0.15), value: isTargeted)
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .onTapGesture { onChoose?() }
+            .onHover { hovering in
+                guard onChoose != nil else { return }
+                isHovered = hovering
+                if hovering { NSCursor.pointingHand.push() } else { NSCursor.pop() }
+            }
+            .onChange(of: onChoose == nil) { _, isOff in
+                // The well filled up while the pointer was over it: stop looking like a button.
+                if isOff && isHovered { isHovered = false; NSCursor.pop() }
+            }
+            .animation(.easeOut(duration: 0.15), value: isLit)
     }
 }
 

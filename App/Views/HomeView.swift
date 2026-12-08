@@ -27,12 +27,21 @@ struct HomeView: View {
         }
     }
 
+    /// Where you are in Add → Pick → Get.
+    private var currentStep: Int {
+        if files.isEmpty { return 0 }
+        return quick.isRunning || !quick.results.isEmpty ? 2 : 1
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Theme.Space.xxl) {
-                PageTitle(eyebrowSymbol: "lock.shield", eyebrow: "Private · everything runs on your Mac",
-                          title: "What do you need to do?",
-                          subtitle: "Drop files below and pick what you want. One click, and nothing is uploaded.")
+                VStack(alignment: .leading, spacing: Theme.Space.l) {
+                    PageTitle(eyebrowSymbol: "lock.shield", eyebrow: "Private · everything runs on your Mac",
+                              title: "What do you need to do?",
+                              subtitle: "Drop files below and pick what you want. Nothing is uploaded.")
+                    StepTrail(steps: ["Add a file", "Pick what you want", "Get your new file"], current: currentStep)
+                }
                 stage
                 if !recents.files.isEmpty { recentSection }
                 popularSection
@@ -58,7 +67,8 @@ struct HomeView: View {
     // MARK: The drop stage
 
     private var stage: some View {
-        DropWell(isTargeted: isTargeted, dashed: files.isEmpty) {
+        DropWell(isTargeted: isTargeted, dashed: files.isEmpty,
+                 onChoose: files.isEmpty ? { quick.chooseFiles() } : nil) {
             if files.isEmpty {
                 VStack(spacing: Theme.Space.m) {
                     Image(systemName: "arrow.down.to.line")
@@ -67,7 +77,7 @@ struct HomeView: View {
                     Text("Drop files here")
                         .font(.system(size: 17))
                         .foregroundStyle(Theme.ink)
-                    Text("Images, PDFs, videos, archives — anything.")
+                    Text("or click anywhere to choose. Any kind of file works.")
                         .font(.system(size: 13))
                         .foregroundStyle(Theme.secondaryInk)
                     Button("Choose Files…") { quick.chooseFiles() }

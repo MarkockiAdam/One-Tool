@@ -18,7 +18,6 @@ struct OneToolApp: App {
         .defaultSize(width: 1180, height: 780)
         .windowToolbarStyle(.unifiedCompact)
         .commands {
-            SidebarCommands()
             CommandGroup(replacing: .newItem) {}
             CommandMenu("Go") {
                 Button("Home") { appState.selection = .home }

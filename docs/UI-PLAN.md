@@ -146,6 +146,13 @@ All 28 screens were checked in light and dark mode. Fixed:
 - **The open tool stays in view:** opening a tool from Home or ⌘K scrolls the sidebar to it (and unfolds its group).
 - Settings: buttons in ink, and the window is tall enough for every row.
 
+### 3.10 Guided steps ✅
+- **The sidebar always stays open.** There is no hide button and no View › Hide Sidebar. Dragging it shut springs it back.
+- **Tool screens read 1 → 2 → 3:** "Add your files", "Choose how", "Click <action>". Each step gets a tick when it is done. Later steps are faint until you add files, with one line saying what will happen there.
+- **Click anywhere to add files:** every empty drop well is one big button. It lights up on hover.
+- **A clear "Done" banner:** a tick, how many files are ready, how much smaller (for size tools), where they were saved, and one Show in Finder button.
+- **Home shows a step trail:** Add a file → Pick what you want → Get your new file. The current step is in ink; done steps get a tick.
+
 ## 5. Next ⏭
 1. **Before/after preview:** a split slider for images and a page strip for PDFs.
 2. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
