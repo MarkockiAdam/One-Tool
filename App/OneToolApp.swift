@@ -55,6 +55,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         MainActor.assumeIsolated {
             AppearanceChoice.current.apply()
             ScreenshotService.shared.start()
+            // Not during the automated UI test, where stray drags must not open a panel.
+            if !UserDefaults.standard.bool(forKey: "OneToolAutoRun") { DropShelfController.shared.start() }
+            // Screenshots and the smoke test: -OneToolShelf YES opens the shelf (with -OneToolPreloadFiles in it).
+            if UserDefaults.standard.bool(forKey: "OneToolShelf") {
+                let files = (UserDefaults.standard.string(forKey: "OneToolShelfFiles") ?? "")
+                    .split(separator: "|").map { URL(fileURLWithPath: String($0)) }
+                DropShelfController.shared.model.add(files)
+                DropShelfController.shared.show()
+            }
         }
     }
 }

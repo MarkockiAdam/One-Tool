@@ -167,9 +167,17 @@ All 28 screens were checked in light and dark mode. Fixed:
 - **Before/after:** the size labels and the slider knob are glass.
 - Older macOS keeps the hairline and bar background.
 
+### 3.13 Drop Shelf ✅
+- **Start dragging any file** in Finder (or any app), and a small shelf fades in at the right edge of the screen.
+- **Drop the file on it.** It shows the same choices as Home (up to 4), plus "Open in One Tool".
+- **Click one,** then drag the result straight out of the shelf into Mail, Messages or a folder.
+- **Nothing dropped?** The shelf hides itself when you let go.
+- Also in the menu bar: Show Drop Shelf. Switch it off in Settings › Drop Shelf.
+- It floats above other windows, never takes focus, and shows on every Space.
+- Code: `App/Models/DropShelf.swift` and `App/Views/DropShelfView.swift`. `-OneToolShelf YES -OneToolShelfFiles "a|b"` opens it for screenshots.
+
 ## 5. Next ⏭
-1. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
-2. **Video scrubber** with handles for Trim and GIF, so nobody types times.
+1. **Video scrubber** with handles for Trim and GIF, so nobody types times.
 
 ## 6. How we check it
 - CI screenshots of every screen (light and dark).

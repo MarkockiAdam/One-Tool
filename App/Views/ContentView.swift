@@ -5,6 +5,7 @@ struct ContentView: View {
     @AppStorage(PrefKey.appearance) private var appearance = AppearanceChoice.system.rawValue
     /// The sidebar is always shown: it is how people find every tool.
     @State private var columns = NavigationSplitViewVisibility.all
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
@@ -39,7 +40,15 @@ struct ContentView: View {
         .sheet(isPresented: $appState.showWelcome) {
             WelcomeView()
         }
-        .onAppear { (AppearanceChoice(rawValue: appearance) ?? .system).apply() }
+        .onAppear {
+            (AppearanceChoice(rawValue: appearance) ?? .system).apply()
+            // "Open in One Tool" on the Drop Shelf hands its files to Home, reopening the window if needed.
+            DropShelfController.shared.openInApp = { [appState, openWindow] files in
+                appState.openHome(with: files)
+                openWindow(id: "main")
+                NSApp.activate(ignoringOtherApps: true)
+            }
+        }
         .onChange(of: appearance) { _, value in (AppearanceChoice(rawValue: value) ?? .system).apply() }
     }
 }

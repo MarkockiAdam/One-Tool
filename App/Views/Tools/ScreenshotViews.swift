@@ -562,6 +562,8 @@ struct MenuBarContent: View {
             }
             Divider()
         }
+        Button("Show Drop Shelf") { DropShelfController.shared.show() }
+        Divider()
         Button("Screenshot Library…") { show(.screenshotLibrary) }
         Button("Clean Up Desktop…") { show(.cleanDesktop) }
         Button("Open One Tool") { show(nil) }

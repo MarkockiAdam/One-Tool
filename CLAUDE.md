@@ -19,6 +19,7 @@ The owner is dyslexic. Use short sentences, numbered steps and plain words, in r
     - `SettingsView.swift` is the Settings window;
     - `WelcomeView.swift` is the 3-page first-launch Welcome;
     - `PreviewViews.swift` is the before/after slider and the PDF page strip;
+    - `DropShelfView.swift` is the floating Drop Shelf (its panel and drag watching are in `Models/DropShelf.swift`);
     - `Tools/*` holds the per-tool option views.
 - `Packages/OneToolKit/`: the engine, with no UI. Its tests are in `Packages/OneToolKit/Tests`.
 - `project.yml`: XcodeGen spec. `OneTool.xcodeproj` is generated and not committed (`make project`).
@@ -64,3 +65,4 @@ These are used by `scripts/smoke-test.sh`:
 - `-OneToolAutoRun YES`
 - `-OneToolQuickAction <QuickAction>`
 - `-OneToolScreenshotFolder` and `-OneToolScreenshotIndex`
+- `-OneToolShelf YES` and `-OneToolShelfFiles "a|b"` (opens the Drop Shelf)

@@ -59,6 +59,14 @@ struct HomeView: View {
         .background(Theme.canvas)
         .navigationTitle("Home")
         .onAppear { prepare() }
+        .onChange(of: appState.homeFilesToken) {
+            let handed = appState.takePendingFiles()
+            guard !handed.isEmpty, !quick.isRunning else { return }
+            quick.clear()
+            quick.add(handed)
+            activeAction = nil
+            clipboardNotice = nil
+        }
         .onChange(of: quick.isRunning) { _, running in
             if !running { finished() }
         }
