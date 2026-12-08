@@ -4,13 +4,9 @@
 
 > 📋 Product and build plan: [docs/PLAN.md](docs/PLAN.md)
 
-| Home | Compress images |
-|---|---|
-| ![Home](docs/screenshots/home.jpg) | ![Compress](docs/screenshots/compress-images.jpg) |
-| **Merge PDFs** | **Crop** |
-| ![Merge](docs/screenshots/merge-pdf.jpg) | ![Crop](docs/screenshots/crop.jpg) |
-
-*Screenshots are from an earlier version, before the redesign.*
+| Home | Compress Images | Merge PDFs |
+|---|---|---|
+| ![Home](docs/screenshots/home-light.webp#gh-light-mode-only)![Home](docs/screenshots/home-dark.webp#gh-dark-mode-only) | ![Compress Images](docs/screenshots/compress-light.webp#gh-light-mode-only)![Compress Images](docs/screenshots/compress-dark.webp#gh-dark-mode-only) | ![Merge PDFs](docs/screenshots/merge-light.webp#gh-light-mode-only)![Merge PDFs](docs/screenshots/merge-dark.webp#gh-dark-mode-only) |
 
 ## Tools
 
@@ -29,7 +25,17 @@
 2. **Click one.** The result appears with a preview. Drag it straight into Mail, Slack or a browser.
 3. Need control? **Fine-tune** opens the full tool with every option. Press **⌘K** to find any tool by typing what you want to do.
 
+Every tool screen reads the same way: **1** Add your files, **2** Choose how, **3** Click the button.
+
 Originals are never changed. Everything runs on your Mac.
+
+## Made to be easy
+
+- **Drop Shelf.** Start dragging any file, and a small shelf appears at the right of the screen. Drop the file on it, pick what you want, then drag the result out. You don't need to open the window. Switch it off in Settings.
+- **Before and after.** When a job is done, drag a slider to compare the old and new image. New PDFs show every page in a row.
+- **Drag, don't type.** Trim and Video to GIF have a filmstrip with two handles. Drag them to pick the part you want.
+- **Clear "Done".** Every job ends with how many files are ready, how much smaller they got and where they are.
+- **Liquid Glass** on macOS 26 and later. Light and dark mode.
 
 > 🎨 Design spec: [docs/UI-PLAN.md](docs/UI-PLAN.md)
 
