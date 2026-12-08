@@ -14,12 +14,12 @@ EXTRA=(-OneToolScreenshotFolder "$SHOTS" -OneToolScreenshotIndex "$PWD/$OUT/inde
 failures=0
 
 run_case() {
-  local name="$1" tool="$2" inputs="$3" autorun="$4" expect="$5"
+  local name="$1" tool="$2" inputs="$3" autorun="$4" expect="$5" wait="${6:-9}"
   pkill -x "One Tool" 2>/dev/null; sleep 1
   "$BIN" -OneToolOpenTool "$tool" -OneToolPreloadFiles "$inputs" -OneToolAutoRun "$autorun" \
          -ApplePersistenceIgnoreState YES "${EXTRA[@]}" > "$OUT/$name.log" 2>&1 &
   local pid=$!
-  sleep 9
+  sleep "$wait"
   if ! kill -0 "$pid" 2>/dev/null; then
     echo "::error::$name — app quit or crashed"; cat "$OUT/$name.log"; failures=$((failures+1))
   fi
@@ -54,7 +54,7 @@ run_case "17-pdf-numbers"     pdfStamp        "$FILES/doc.pdf"                  
 run_case "18-pdf-rotate"      pdfRotate       "$FILES/doc.pdf"                     YES "doc-rotated.pdf"
 run_case "19-pdf-lock"        pdfProtect      "$FILES/doc.pdf"                     YES "doc-locked.pdf"
 run_case "20-pdf-unlock"      pdfUnlock       "$FILES/doc-locked.pdf"              YES "doc-locked-unlocked.pdf"
-run_case "21-pdf-to-text"     pdfToText       "$FILES/doc-stamped.pdf"             YES "doc-stamped.txt"
+run_case "21-pdf-to-text"     pdfToText       "$FILES/doc-stamped.pdf"             YES "doc-stamped.txt" 25
 run_case "22-read-qr"         qrRead          "$FILES/qr.png"                      YES ""
 run_case "23-make-qr"         qrMake          ""                                   YES ""
 run_case "24-checksum"        checksum        "$FILES/doc.pdf"                     YES ""

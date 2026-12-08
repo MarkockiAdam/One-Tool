@@ -58,7 +58,7 @@ public enum QRCode {
         let quietZone: CGFloat = 4 // modules of white around the code
         let modules = code.extent.width
         let scale = max(1, (CGFloat(size) / (modules + quietZone * 2)).rounded(.down))
-        let scaled = code.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+        let scaled = code.samplingNearest().transformed(by: CGAffineTransform(scaleX: scale, y: scale))
         let side = (modules + quietZone * 2) * scale
         let canvas = CGRect(x: 0, y: 0, width: side, height: side)
         let white = CIImage(color: CIColor(red: 1, green: 1, blue: 1)).cropped(to: canvas)

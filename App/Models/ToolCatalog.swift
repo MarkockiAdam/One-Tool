@@ -126,7 +126,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .pdfRotate: return "Turn sideways or upside-down pages the right way."
         case .pdfProtect: return "Add a password so only people you trust can open it."
         case .pdfUnlock: return "Remove a password you know, plus copy and print limits."
-        case .trimMedia: return "Keep just the part you need. Fast, with no quality loss."
+        case .trimMedia: return "Keep just the part you need. Videos are cut without losing quality."
         case .videoToGIF: return "Turn a short clip into a looping GIF."
         case .fitToSize: return "Make an image, PDF or video smaller than a size you pick, like 100 KB or 25 MB."
         case .qrMake: return "For a link, some text or your Wi-Fi. Put it on a slide or a poster."

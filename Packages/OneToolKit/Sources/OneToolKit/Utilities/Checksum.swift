@@ -39,6 +39,9 @@ public enum Checksum {
     }
 
     static func digest<H: HashFunction>(_ type: H.Type, of url: URL, progress: ((Double) -> Void)?) throws -> String {
+        if FileInfo.isDirectory(url) {
+            throw ToolError.invalidInput("“\(url.lastPathComponent)” is a folder or app. Zip it first, then check the .zip file.")
+        }
         guard let handle = try? FileHandle(forReadingFrom: url) else { throw ToolError.unreadable(url.lastPathComponent) }
         defer { try? handle.close() }
         let total = max(FileInfo.size(of: url), 1)

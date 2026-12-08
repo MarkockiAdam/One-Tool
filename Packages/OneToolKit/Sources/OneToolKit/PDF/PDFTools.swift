@@ -159,7 +159,8 @@ public enum PDFTools {
             }
         }
         let output = OutputNaming.outputURL(for: input, suffix: "pages", pathExtension: "pdf", in: outputFolder)
-        guard result.write(to: output) else { throw ToolError.writeFailed(output.lastPathComponent) }
+        let written = withExtendedLifetime(document) { result.write(to: output) }
+        guard written else { throw ToolError.writeFailed(output.lastPathComponent) }
         return output
     }
 

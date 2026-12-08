@@ -67,6 +67,13 @@ public enum SizeFitter {
         guard let source = CGImageSourceCreateWithURL(input as CFURL, nil),
               let size = ImageProcessor.uprightPixelSize(of: input) else { throw ToolError.unreadable(name) }
         let fullLongest = Int(max(size.width, size.height))
+        let inputBytes = FileInfo.size(of: input)
+        // Already a JPEG under the limit: keep it as it is rather than re-encoding it.
+        if inputBytes <= maxBytes, ["jpg", "jpeg"].contains(input.pathExtension.lowercased()) {
+            let output = OutputNaming.outputURL(for: input, suffix: "small", pathExtension: "jpg", in: outputFolder)
+            do { try FileManager.default.copyItem(at: input, to: output) } catch { throw ToolError.writeFailed(output.lastPathComponent) }
+            return FitResult(input: input, output: output, inputBytes: inputBytes, outputBytes: inputBytes, metTarget: true)
+        }
         var image = try ImageProcessor.loadUpright(source, maxPixelSize: min(fullLongest, 6000), name: name)
         // JPEG opens everywhere, so the result is always a .jpg (transparent images get a white background).
         let format: ImageFormat = .jpeg
@@ -93,7 +100,7 @@ public enum SizeFitter {
         guard let data = best ?? smallest else { throw ToolError.unreadable(name) }
         let output = OutputNaming.outputURL(for: input, suffix: "small", pathExtension: format.fileExtension, in: outputFolder)
         do { try data.write(to: output) } catch { throw ToolError.writeFailed(output.lastPathComponent) }
-        return FitResult(input: input, output: output, inputBytes: FileInfo.size(of: input),
+        return FitResult(input: input, output: output, inputBytes: inputBytes,
                          outputBytes: FileInfo.size(of: output), metTarget: best != nil)
     }
 
@@ -152,8 +159,9 @@ public enum SizeFitter {
                 if FileInfo.size(of: url) <= maxBytes { chosen = url; break }
             }
         }
-        let pick = chosen ?? candidates.min { FileInfo.size(of: $0) < FileInfo.size(of: $1) }
-        guard let pick else { throw ToolError.writeFailed(output.lastPathComponent) }
+        guard let pick = chosen ?? candidates.min(by: { FileInfo.size(of: $0) < FileInfo.size(of: $1) }) else {
+            throw ToolError.writeFailed(output.lastPathComponent)
+        }
         do { try FileManager.default.moveItem(at: pick, to: output) } catch { throw ToolError.writeFailed(output.lastPathComponent) }
         return FitResult(input: input, output: output, inputBytes: inputBytes,
                          outputBytes: FileInfo.size(of: output), metTarget: chosen != nil)
@@ -183,6 +191,13 @@ public enum SizeFitter {
     public static func fitVideo(_ input: URL, maxBytes: Int64, outputFolder: URL? = nil,
                                 progress: ((Double) -> Void)? = nil) async throws -> FitResult {
         let inputBytes = FileInfo.size(of: input)
+        // Already an MP4 under the limit: keep it as it is rather than re-encoding it.
+        if inputBytes <= maxBytes, input.pathExtension.lowercased() == "mp4" {
+            let output = OutputNaming.outputURL(for: input, suffix: "small", pathExtension: "mp4", in: outputFolder)
+            do { try FileManager.default.copyItem(at: input, to: output) } catch { throw ToolError.writeFailed(output.lastPathComponent) }
+            progress?(1)
+            return FitResult(input: input, output: output, inputBytes: inputBytes, outputBytes: inputBytes, metTarget: true)
+        }
         let asset = AVURLAsset(url: input)
         let seconds = (try? await asset.load(.duration).seconds) ?? 0
         let output = OutputNaming.outputURL(for: input, suffix: "small", pathExtension: "mp4", in: outputFolder)

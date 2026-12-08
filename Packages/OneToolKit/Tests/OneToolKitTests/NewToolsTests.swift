@@ -215,7 +215,8 @@ final class MediaEditingTests: XCTestCase {
             throw XCTSkip("Video export unavailable on this machine: \(error.localizedDescription)")
         }
         XCTAssertEqual(output.lastPathComponent, "clip-trimmed.mov")
-        let seconds = try XCTUnwrap(await MediaTools.duration(of: output))
+        let duration = await MediaTools.duration(of: output)
+        let seconds = try XCTUnwrap(duration)
         XCTAssertGreaterThan(seconds, 0.4)
         XCTAssertLessThan(seconds, 1.7)
     }

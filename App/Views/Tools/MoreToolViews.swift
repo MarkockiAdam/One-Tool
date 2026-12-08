@@ -11,7 +11,11 @@ struct FitToSizeView: View {
     @State private var useCustom = false
     @State private var customMB = 3.0
 
-    private var target: Int64 { useCustom ? Int64(customMB * 1_000_000) : preset }
+    private var target: Int64 {
+        guard useCustom else { return preset }
+        let megabytes = customMB.isFinite ? min(max(customMB, 0), 100_000) : 0
+        return Int64(megabytes * 1_000_000)
+    }
 
     var body: some View {
         ToolScaffold(tool: .fitToSize, model: model, actionTitle: "Make Smaller", canRun: target >= 10_000) {
@@ -144,7 +148,7 @@ struct PDFStampView: View {
                 }
                 .padding(.leading, 20)
             }
-            Text("Text on the pages stays sharp and selectable.")
+            Text("Text on the pages stays sharp and selectable. Links and form fields are not kept.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         } run: {

@@ -81,7 +81,9 @@ extension PDFTools {
         }
         guard result.pageCount > 0 else { throw ToolError.unreadable(name) }
         let output = OutputNaming.outputURL(for: input, suffix: "unlocked", pathExtension: "pdf", in: outputFolder)
-        guard result.write(to: output) else { throw ToolError.writeFailed(output.lastPathComponent) }
+        // The copied pages still read from the original document, so keep it alive until the file is written.
+        let written = withExtendedLifetime(document) { result.write(to: output) }
+        guard written else { throw ToolError.writeFailed(output.lastPathComponent) }
         return output
     }
 
@@ -199,8 +201,10 @@ extension PDFTools {
             guard let page = document.page(at: index) else { continue }
             var text = (page.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             // Almost no real text usually means the page is a picture of text (a scan or photo).
-            if readScans, text.count < 20, let image = render(page, dpi: 200) {
-                let recognized = TextRecognizer.plainText((try? TextRecognizer.recognize(image: image)) ?? [])
+            // A page with a little real text (e.g. just a page number) gets the quicker recognizer.
+            if readScans, text.count < 20, let image = render(page, dpi: text.isEmpty ? 200 : 150) {
+                let lines = (try? TextRecognizer.recognize(image: image, fast: !text.isEmpty)) ?? []
+                let recognized = TextRecognizer.plainText(lines)
                 if recognized.count > text.count {
                     text = recognized
                     scanned += 1
