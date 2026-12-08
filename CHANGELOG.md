@@ -2,6 +2,18 @@
 
 Every release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Install window:** the `.dmg` opens to a themed window. Drag One Tool onto Applications.
+- **New Welcome:** 5 pages. A small moving example, what each group of tools helps with, and time savers.
+- **Set up page:** macOS permissions are asked here, with the reason next to each one.
+
+### Changed
+
+- One Tool no longer asks for the screenshot folder on first launch before you see why.
+
 ## [0.1.0] - 2026-12-08
 
 The first release.

@@ -54,7 +54,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         MainActor.assumeIsolated {
             AppearanceChoice.current.apply()
-            ScreenshotService.shared.start()
+            // On first launch the Welcome set-up page asks for the screenshot folder, so the
+            // macOS prompt appears next to an explanation instead of out of nowhere.
+            let defaults = UserDefaults.standard
+            if defaults.bool(forKey: PrefKey.hasSeenWelcome) || defaults.bool(forKey: "OneToolAutoRun")
+                || defaults.string(forKey: "OneToolScreenshotFolder") != nil {
+                ScreenshotService.shared.start()
+            }
             // Not during the automated UI test, where stray drags must not open a panel.
             if !UserDefaults.standard.bool(forKey: "OneToolAutoRun") { DropShelfController.shared.start() }
             // Screenshots and the smoke test: -OneToolShelf YES opens the shelf (with -OneToolPreloadFiles in it).

@@ -118,10 +118,21 @@ Type "pdf small" or "heic" and press ↩. Use ↑ and ↓ to move and Esc to clo
 - Hover states never carry the only meaning. Motion is limited to short fades and respects *Reduce Motion*.
 
 ### 3.6 Welcome ✅ (`App/Views/WelcomeView.swift`)
-Three short pages on first launch. Reopen from **Help → Welcome to One Tool**.
-1. **One app for every file job:** the promise (Private, Safe, Fast).
-2. **Drop, then click:** 3 numbered steps, plus a hint about Fine-tune.
-3. **Find any tool fast:** ⌘K, and a switch for the menu bar icon (screenshot naming).
+Five short pages on first launch. Reopen from **Help → Welcome to One Tool**.
+1. **One app for every file job:** the promise (Private, Safe, Fast, Free).
+2. **Drop, then click:** a tiny moving example (a photo drops in, Make smaller is picked, a 74% smaller copy comes out), then 3 numbered steps. With *Reduce Motion* on, the example stands still.
+3. **Help for everyday files:** the 6 groups, each with its tool count and one line on how it helps.
+4. **Get there faster:** ⌘K, and switches for the Drop Shelf and the menu bar icon.
+5. **Two quick choices (Set up):** the permissions, each with its reason next to it.
+   - *Name your screenshots:* **Allow** reads the screenshot folder, so macOS asks right then. It shows a tick, or **Open Settings** if refused.
+   - *Capture from the menu bar:* optional Screen Recording.
+   - *Open at login:* optional switch.
+
+**Skip** jumps to Set up, so nobody misses it. On first launch the screenshot watcher does not start until Welcome is done, so no macOS prompt appears without a reason. **Start using One Tool** asks for the folder if it was not asked yet.
+The usage text macOS shows is set in `project.yml` (`NSDesktopFolderUsageDescription` and friends).
+
+### 3.15 Installer window ✅ (`scripts/make-dmg.sh`)
+The `.dmg` opens to a 660 × 400 window on paper: the mark, "Install One Tool", the app on the left, an arrow, and Applications on the right. `scripts/make-dmg-background.swift` draws the picture (1x and 2x). The release script uses it.
 
 ### 3.7 App icon ✅ (`scripts/make-icon.swift`)
 Four paper tiles on ink green. The top-left tile is lit in the accent green: one tool for the job.

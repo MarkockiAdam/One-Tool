@@ -39,6 +39,7 @@ struct ContentView: View {
         }
         .sheet(isPresented: $appState.showWelcome) {
             WelcomeView()
+                .environmentObject(ScreenshotService.shared)
         }
         .onAppear {
             (AppearanceChoice(rawValue: appearance) ?? .system).apply()

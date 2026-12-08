@@ -33,6 +33,9 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: One Tool
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 One Tool"
+        INFOPLIST_KEY_NSDesktopFolderUsageDescription: "One Tool reads new screenshots here to give them clear names, and opens files you drop from here. Nothing is uploaded."
+        INFOPLIST_KEY_NSDocumentsFolderUsageDescription: "One Tool opens and saves the files you choose here. Nothing is uploaded."
+        INFOPLIST_KEY_NSDownloadsFolderUsageDescription: "One Tool opens and saves the files you choose here. Nothing is uploaded."
         ENABLE_HARDENED_RUNTIME: YES
         ENABLE_APP_SANDBOX: NO
         CODE_SIGN_STYLE: Automatic

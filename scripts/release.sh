@@ -47,13 +47,9 @@ fi
 codesign --verify --strict "$APP" && echo "Signature OK"
 
 step "3/5  Making $DMG"
-rm -rf dist && mkdir -p dist/dmg
-ditto "$APP" "dist/dmg/One Tool.app"
-ln -s /Applications "dist/dmg/Applications"
-hdiutil create -volname "One Tool" -srcfolder dist/dmg -ov -format UDZO "$DMG" >/dev/null
-rm -rf dist/dmg
+rm -rf dist && mkdir -p dist
+scripts/make-dmg.sh "$APP" "$DMG"
 [ -n "$SIGN_ID" ] && codesign --force --timestamp --sign "$SIGN_ID" "$DMG"
-echo "$(du -h "$DMG" | cut -f1)  $DMG"
 
 step "4/5  Notarizing"
 if [ -n "$SIGN_ID" ] && xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1; then

@@ -14,6 +14,9 @@ final class ScreenshotService: ObservableObject {
     @Published private(set) var isWorking = false
     @Published private(set) var lastCleanup: [FileMove] = []
     @Published var message: String?
+    /// nil until One Tool has tried to read the screenshot folder this run.
+    @Published private(set) var folderAccess: Bool?
+    @Published private(set) var screenRecordingAllowed = CGPreflightScreenCaptureAccess()
 
     @Published var autoName: Bool { didSet { defaults.set(autoName, forKey: Keys.autoName) } }
     @Published var useSmartNames: Bool { didSet { defaults.set(useSmartNames, forKey: Keys.smartNames) } }
@@ -59,6 +62,7 @@ final class ScreenshotService: ObservableObject {
     func start() {
         guard watcher == nil else { return }
         let descriptor = open(folder.path, O_EVTONLY)
+        folderAccess = descriptor >= 0
         if descriptor >= 0 {
             let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: [.write, .rename], queue: .main)
             source.setEventHandler { [weak self] in
@@ -69,6 +73,29 @@ final class ScreenshotService: ObservableObject {
             watcher = source
         }
         Task { await scan(renameNew: autoName) }
+    }
+
+    /// Asks for the screenshot folder on purpose, from the Welcome set-up page.
+    /// macOS shows its own prompt the first time, so the check runs off the main thread.
+    @discardableResult
+    func requestFolderAccess() async -> Bool {
+        let path = folder.path
+        let allowed = await Task.detached(priority: .userInitiated) {
+            (try? FileManager.default.contentsOfDirectory(atPath: path)) != nil
+        }.value
+        folderAccess = allowed
+        if allowed { start() }
+        return allowed
+    }
+
+    /// Screen Recording is only needed for Capture in the menu bar.
+    func requestScreenRecording() {
+        if !CGPreflightScreenCaptureAccess() { _ = CGRequestScreenCaptureAccess() }
+        refreshScreenRecording()
+    }
+
+    func refreshScreenRecording() {
+        screenRecordingAllowed = CGPreflightScreenCaptureAccess()
     }
 
     private func scheduleScan() {

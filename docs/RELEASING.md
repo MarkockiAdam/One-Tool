@@ -10,13 +10,17 @@ That command does five things:
 
 1. Builds the app for Apple silicon and Intel.
 2. Signs it.
-3. Packs it into `dist/One-Tool.dmg`.
+3. Packs it into `dist/One-Tool.dmg`. The disk opens to an install window: drag the app onto Applications.
 4. Notarizes it with Apple, if you have set that up.
 5. **Asks you**, then publishes the file to GitHub.
 
 Within a minute, the site offers the new version.
 
 To make the `.dmg` without publishing it, run `scripts/release.sh --no-publish`.
+
+The first time, macOS asks: **"Terminal wants to control Finder."** Click **OK**. Finder lays out the install window. If you click Don't Allow, you still get a plain `.dmg`.
+
+To change the install window picture, edit `scripts/make-dmg-background.swift`, then run `swift scripts/make-dmg-background.swift`.
 
 ---
 
