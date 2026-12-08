@@ -5,13 +5,15 @@
 <h1 align="center">One Tool</h1>
 
 <p align="center">
-  <strong>Everyday file tools for Mac, in one beautiful app.</strong><br>
+  <strong>Free and open-source file tools for Mac, in one beautiful app.</strong><br>
   Compress, convert, crop, merge, split and zip, all on your Mac. Nothing is uploaded.
 </p>
 
 <p align="center">
   <a href="https://markockiadam.github.io/One-Tool/"><strong>Download for Mac</strong></a> ·
   <a href="#how-it-works">How it works</a> ·
+  <a href="https://markockiadam.github.io/One-Tool/guides/">Docs</a> ·
+  <a href="#open-source">Open source</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
@@ -68,6 +70,15 @@ Originals are never changed. Everything runs on your Mac.
 - Every tool runs on your Mac. Your files are never uploaded.
 - No accounts, no tracking, no ads.
 - Your original files are never changed.
+- It is open source, so you can read the code and check all of this yourself.
+
+## Open source
+
+One Tool is free and open source under the [MIT licence](LICENSE).
+
+1. **Read it.** Every line of the app is here, so anyone can check what it does with your files.
+2. **Build it.** Follow the steps below to run your own copy from the code.
+3. **Change it.** Fork it, fix it or add a tool. Pull requests are welcome.
 
 ## Run it on your Mac
 
