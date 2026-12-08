@@ -153,11 +153,17 @@ All 28 screens were checked in light and dark mode. Fixed:
 - **A clear "Done" banner:** a tick, how many files are ready, how much smaller (for size tools), where they were saved, and one Show in Finder button.
 - **Home shows a step trail:** Add a file → Pick what you want → Get your new file. The current step is in ink; done steps get a tick.
 
+### 3.11 Before/after preview ✅
+- **Images:** under the Done banner, the original and the new file sit in one frame. Drag the handle (or use the arrow keys) to compare. Each side shows its size.
+- It only shows when both have the same shape. After a crop, a slider would mislead.
+- **PDFs:** every page of the new PDF in one row, with page numbers and an Open link. A locked PDF says so instead.
+- **Several results:** click a row to preview it.
+- Works on Home quick actions too. Code: `App/Views/PreviewViews.swift`.
+
 ## 5. Next ⏭
-1. **Before/after preview:** a split slider for images and a page strip for PDFs.
-2. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
-3. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
-4. **Video scrubber** with handles for Trim and GIF, so nobody types times.
+1. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
+2. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
+3. **Video scrubber** with handles for Trim and GIF, so nobody types times.
 
 ## 6. How we check it
 - CI screenshots of every screen (light and dark).

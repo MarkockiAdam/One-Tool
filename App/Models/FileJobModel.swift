@@ -79,6 +79,8 @@ struct JobResult: Identifiable {
     let files: [URL]
     let detail: String
     let isError: Bool
+    /// The original this result was made from (one-file-at-a-time tools only). Used for before/after.
+    var source: URL? = nil
 }
 
 typealias ProgressReport = @Sendable (Double) -> Void
@@ -205,7 +207,7 @@ final class FileJobModel: ObservableObject {
                         do {
                             let output = try await work(input, folder, report)
                             return JobResult(order: index, title: input.lastPathComponent, files: output.files,
-                                             detail: output.detail, isError: false)
+                                             detail: output.detail, isError: false, source: input)
                         } catch {
                             return JobResult(order: index, title: input.lastPathComponent, files: [],
                                              detail: error.localizedDescription, isError: true)
