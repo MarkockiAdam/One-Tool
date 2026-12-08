@@ -9,7 +9,10 @@
 <meta name="theme-color" content="#1A1F1D" media="(prefers-color-scheme: dark)">
 <meta property="og:title" content="One Tool — every file job, one drop away">
 <meta property="og:description" content="30 private file tools for your Mac. Drop a file, pick the job, done. Nothing is uploaded.">
-<meta property="og:image" content="https://markockiadam.github.io/One-Tool/icon.png">
+<meta property="og:image" content="https://markockiadam.github.io/One-Tool/screenshots/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,7 +24,6 @@
     --canvas: #F7F5F1; --panel: #EFECE6; --surface: #FFFFFF; --well: #F1EEE8;
     --hairline: rgba(30,35,33,.12); --ink: #1E2321; --ink2: #5C6460;
     --accent: #2E4039; --on-accent: #F6F4F0; --highlight: #3F7A64;
-    --window-shadow: 0 40px 80px -36px rgba(36,52,46,.45), 0 12px 24px -16px rgba(36,52,46,.25), 0 0 0 1px rgba(30,35,33,.08);
     --grain: .05;
     --serif: "Instrument Serif", ui-serif, "New York", Georgia, serif;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
@@ -33,7 +35,6 @@
       --canvas: #1A1F1D; --panel: #161B19; --surface: #252C2A; --well: #1F2523;
       --hairline: rgba(233,237,234,.12); --ink: #E9EDEA; --ink2: #A2ACA7;
       --accent: #D3E2DA; --on-accent: #16201C; --highlight: #86C2A8;
-      --window-shadow: 0 40px 80px -30px rgba(0,0,0,.75), 0 0 0 1px rgba(233,237,234,.09);
       --grain: .07;
       color-scheme: dark;
     }
@@ -122,45 +123,15 @@
   .try button:hover { color: var(--ink); }
   .try button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
 
-  .window {
-    max-width: 1000px; margin: 0 auto; border-radius: 14px 14px 0 0; overflow: hidden; background: var(--canvas);
-    box-shadow: var(--window-shadow); display: grid; grid-template-columns: 212px 1fr; min-height: 470px; transform: translateY(1px);
+  .shot { margin: 0; }
+  .shot img {
+    display: block; width: 100%; max-width: 1000px; height: auto; margin: 0 auto;
+    filter: drop-shadow(0 30px 40px rgba(36,52,46,.28)) drop-shadow(0 4px 10px rgba(36,52,46,.14));
+    transition: opacity .25s ease;
   }
-  .side { background: var(--panel); border-right: 1px solid var(--hairline); padding: 14px 12px; font-size: 13px; }
-  .lights { display: flex; gap: 8px; margin: 2px 4px 18px; }
-  .lights i { width: 12px; height: 12px; border-radius: 50%; background: #E0443E; }
-  .lights i:nth-child(2) { background: #DEA123; } .lights i:nth-child(3) { background: #1AAB29; }
-  .find { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 8px; background: var(--well); color: var(--ink2); margin-bottom: 14px; }
-  .find .ico { width: 14px; height: 14px; }
-  .find kbd { margin-left: auto; font: 11px var(--sans); }
-  .side h6 { margin: 14px 8px 4px; font-size: 11px; font-weight: 600; color: var(--ink2); }
-  .side p { margin: 0; padding: 5px 8px; border-radius: 6px; display: flex; align-items: center; gap: 8px; }
-  .side p .ico { width: 14px; height: 14px; color: var(--ink2); }
-  .side p.sel { background: var(--accent); color: var(--on-accent); }
-  .side p.sel .ico { color: var(--on-accent); }
-  .main { padding: 34px 38px 38px; }
-  .main .eyebrow { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--ink2); }
-  .main .eyebrow .ico { width: 13px; height: 13px; }
-  .main .t { font-size: 30px; letter-spacing: -.015em; margin: 6px 0 22px; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; }
-  .drop { border: 1px dashed color-mix(in srgb, var(--ink) 20%, transparent); border-radius: 18px; padding: 18px; background: var(--surface); }
-  .strip { display: flex; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--hairline); margin-bottom: 16px; font-size: 14px; }
-  .file { width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center; background: var(--well); color: var(--ink2); flex: none; }
-  .file.photo { background: linear-gradient(135deg, #C9B99A, #7A8F83 60%, #3E5249); }
-  .strip b { font-weight: 600; display: block; }
-  .strip span { color: var(--ink2); }
-  .strip .count { margin-left: auto; font-size: 12.5px; color: var(--ink2); }
-  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; min-height: 186px; align-content: start; }
-  .tile { border-radius: 12px; padding: 13px 14px; background: var(--well); font-size: 14px; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
-  .tile .ico { grid-row: span 2; margin-top: 2px; color: var(--ink2); }
-  .tile b { font-weight: 600; }
-  .tile span { color: var(--ink2); font-size: 12.5px; line-height: 1.35; }
-  .tile.first { background: var(--accent); color: var(--on-accent); }
-  .tile.first .ico, .tile.first span { color: var(--on-accent); opacity: .8; }
-  .tile.pop { animation: pop .4s cubic-bezier(.3,.7,.2,1) both; animation-delay: calc(var(--i) * 40ms); }
-  .strip.pop { animation: pop .35s cubic-bezier(.3,.7,.2,1) both; }
-  @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .bar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--hairline); font-size: 13px; color: var(--ink2); }
-  .bar i { font-style: normal; display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .shot img.fade { opacity: 0; }
+  .shot figcaption { max-width: 1000px; margin: 28px auto 0; padding-bottom: 64px; font-size: 15px; color: var(--ink2); }
+  @media (prefers-color-scheme: dark) { .shot img { filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)); } }
 
   /* ---------- Sections: label on the left, content on the right ---------- */
   .sec { padding-top: 120px; }
@@ -232,13 +203,6 @@
     .band .wrap { padding-top: 44px; padding-left: 12px; padding-right: 12px; }
     .try { padding: 0 8px; gap: 4px 18px; }
     .try .lead { width: 100%; margin-bottom: 4px; }
-    .window { grid-template-columns: 1fr; min-height: 0; }
-    .side { display: none; }
-    .main { padding: 22px 16px 24px; }
-    .main .t { font-size: 24px; }
-    .tiles { grid-template-columns: 1fr 1fr; }
-    .tile { grid-template-columns: 1fr; }
-    .tile .ico { grid-row: auto; margin-bottom: 4px; }
     .sec { padding-top: 88px; }
     .uses { grid-template-columns: 1fr; }
     .index { grid-template-columns: 1fr; }
@@ -257,25 +221,9 @@
 <body>
 <a class="skip" href="#content">Skip to content</a>
 
-<!-- Monochrome icon set, one stroke weight -->
+<!-- Icon -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
-  <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 4l6 6m0-5v5H5M20 20l-6-6m0 5v-5h5"/></symbol>
-  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M6 9h12l1.5 11h-15zM9.5 9a2.5 2.5 0 0 1 5 0"/></symbol>
-  <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4.5 11a7.5 7.5 0 0 1 13.4-4.2M19.5 13a7.5 7.5 0 0 1-13.4 4.2M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></symbol>
-  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4"/></symbol>
-  <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 10h8M8 14h5"/></symbol>
-  <symbol id="i-stack" viewBox="0 0 24 24"><path d="M8 8h12v12H8zM5 16V5h11"/></symbol>
-  <symbol id="i-number" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM10.5 8l-1 8M14.5 8l-1 8M8 10.5h8.5M7.5 13.5h8.5"/></symbol>
-  <symbol id="i-film" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 9.5h4M4 14.5h4M16 9.5h4M16 14.5h4"/></symbol>
-  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 11v2M8 8v8M12 5v14M16 9v6M20 11v2"/></symbol>
-  <symbol id="i-box" viewBox="0 0 24 24"><path d="M4 7.5 12 4l8 3.5v9L12 20l-8-3.5zM4 7.5l8 3.5 8-3.5M12 11v9"/></symbol>
-  <symbol id="i-archive" viewBox="0 0 24 24"><path d="M4 5h16v4H4zM5.5 9v10h13V9M10 13h4"/></symbol>
-  <symbol id="i-photo" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9" r="1.5"/></symbol>
-  <symbol id="i-video" viewBox="0 0 24 24"><path d="M3.5 6.5h12v11h-12zM15.5 10.5l5-3v9l-5-3"/></symbol>
-  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.6-4.6"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6.5 9v11h11V9"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></symbol>
 </svg>
 
 <header class="top">
@@ -307,36 +255,22 @@
     </div>
   </section>
 
-  <!-- Live demo: pick a file kind, see only the jobs that fit -->
-  <section class="band" aria-label="Try it">
+  <!-- Real screenshots of the app, light or dark to match the visitor's Mac -->
+  <section class="band" aria-label="See the app">
     <div class="wrap">
-      <div class="try" role="group" aria-label="Pick a file to drop">
-        <span class="lead">Drop a file and see what fits.</span>
-        <button type="button" data-kind="photo" aria-pressed="true">A photo</button>
-        <button type="button" data-kind="pdf" aria-pressed="false">A PDF</button>
-        <button type="button" data-kind="video" aria-pressed="false">A video</button>
-        <button type="button" data-kind="zip" aria-pressed="false">A zip</button>
-        <button type="button" data-kind="mixed" aria-pressed="false">Photos and a PDF</button>
+      <div class="try" role="group" aria-label="Pick a screen">
+        <span class="lead">This is the real app.</span>
+        <button type="button" data-shot="home" aria-pressed="true">Drop a photo</button>
+        <button type="button" data-shot="compress" aria-pressed="false">Make it smaller</button>
+        <button type="button" data-shot="merge" aria-pressed="false">Merge PDFs</button>
       </div>
-      <div class="window" aria-live="polite">
-        <div class="side" aria-hidden="true">
-          <div class="lights"><i></i><i></i><i></i></div>
-          <div class="find"><svg class="ico"><use href="#i-search"/></svg>Find a tool <kbd>⌘K</kbd></div>
-          <p class="sel"><svg class="ico"><use href="#i-home"/></svg>Home</p>
-          <h6>Images</h6><p><svg class="ico"><use href="#i-shrink"/></svg>Compress Images</p><p><svg class="ico"><use href="#i-convert"/></svg>Convert Images</p><p><svg class="ico"><use href="#i-photo"/></svg>Resize Images</p>
-          <h6>PDF</h6><p><svg class="ico"><use href="#i-stack"/></svg>Merge PDFs</p><p><svg class="ico"><use href="#i-shrink"/></svg>Compress PDF</p><p><svg class="ico"><use href="#i-text"/></svg>PDF to Text</p>
-          <h6>Files &amp; Archives</h6><p><svg class="ico"><use href="#i-scale"/></svg>Fit to Size</p><p><svg class="ico"><use href="#i-archive"/></svg>Zip Files</p>
-        </div>
-        <div class="main">
-          <span class="eyebrow"><svg class="ico"><use href="#i-lock"/></svg>Private · everything runs on your Mac</span>
-          <div class="t">What do you need to do?</div>
-          <div class="drop">
-            <div class="strip" id="strip"></div>
-            <div class="tiles" id="tiles"></div>
-            <div class="bar"><span>Saved next to the original</span><i id="bar-btn">Make smaller</i></div>
-          </div>
-        </div>
-      </div>
+      <figure class="shot">
+        <picture>
+          <source id="shot-dark" srcset="screenshots/home-dark.webp" media="(prefers-color-scheme: dark)">
+          <img id="shot-img" src="screenshots/home-light.webp" width="1200" height="820" alt="One Tool's Home screen with a photo dropped in. It shows six jobs that fit a photo, like Make smaller and Under 1 MB.">
+        </picture>
+        <figcaption id="shot-caption" aria-live="polite">Drop a photo on Home. One Tool shows only the jobs that fit it.</figcaption>
+      </figure>
     </div>
   </section>
 
@@ -420,53 +354,37 @@
 </footer>
 
 <script>
-  // ---------- Live demo: the same suggestions as App/Models/QuickActions.swift ----------
+  // ---------- Screenshot switcher ----------
   (function () {
-    var A = {
-      smaller: ['i-shrink',  'Make smaller',         'Good quality, smaller file'],
-      under1:  ['i-scale',   'Under 1 MB',           'Fits most upload forms'],
-      under10: ['i-scale',   'Under 10 MB',          'Fits Moodle and Canvas'],
-      under25: ['i-scale',   'Under 25 MB',          'Fits a Gmail attachment'],
-      jpg:     ['i-convert', 'Convert to JPG',       'Opens everywhere'],
-      topdf:   ['i-doc',     'Make a PDF',           'One page per image'],
-      combine: ['i-doc',     'Combine into one PDF', 'In the order you dropped them'],
-      copy:    ['i-text',    'Copy the text',        'Ready to paste with ⌘V'],
-      pdftext: ['i-text',    'Get the text',         'Saved as a .txt file'],
-      pdfimg:  ['i-stack',   'Save pages as images', 'One PNG per page'],
-      numbers: ['i-number',  'Add page numbers',     '“1 / 12” on every page'],
-      gif:     ['i-film',    'Make a GIF',           'First 20 seconds, looping'],
-      audio:   ['i-wave',    'Get the audio',        'Saved as .m4a'],
-      unzip:   ['i-box',     'Extract',              'Into a folder next to it'],
-      zip:     ['i-archive', 'Zip',                  'One file, easy to send']
+    var SHOTS = {
+      home:     ['One Tool’s Home screen with a photo dropped in. It shows six jobs that fit a photo, like Make smaller and Under 1 MB.',
+                 'Drop a photo on Home. One Tool shows only the jobs that fit it.'],
+      compress: ['Compress Images after a run. A before-and-after slider shows the photo went from 5.1 MB to 2.9 MB.',
+                 'Compress Images: 5.1 MB down to 2.9 MB. Drag the slider to compare before and after.'],
+      merge:    ['Merge PDFs with a PDF and a photo in order, and the finished PDF’s pages below.',
+                 'Merge PDFs: put the files in order and get one PDF. The original files stay as they were.']
     };
-    var KINDS = {
-      photo: { icon: 'photo',   name: 'IMG_2041.heic',  info: '4.2 MB · photo',      jobs: ['smaller', 'under1', 'jpg', 'topdf', 'copy', 'zip'] },
-      pdf:   { icon: 'i-doc',   name: 'Lease-2026.pdf', info: '12 pages · 18.6 MB',  jobs: ['smaller', 'under10', 'numbers', 'pdftext', 'pdfimg', 'zip'] },
-      video: { icon: 'i-video', name: 'Holiday.mov',    info: '1 min 42 s · 212 MB', jobs: ['smaller', 'under25', 'gif', 'audio', 'zip'] },
-      zip:   { icon: 'i-box',   name: 'Photos.zip',     info: '38 files · 96 MB',    jobs: ['unzip'] },
-      mixed: { icon: 'i-stack', name: '3 files',        info: '2 photos and 1 PDF',  jobs: ['combine', 'zip'] }
-    };
-    var strip = document.getElementById('strip');
-    var tiles = document.getElementById('tiles');
-    var barBtn = document.getElementById('bar-btn');
+    var img = document.getElementById('shot-img');
+    var dark = document.getElementById('shot-dark');
+    var caption = document.getElementById('shot-caption');
     var buttons = document.querySelectorAll('.try button');
-
-    function icon(id) { return '<svg class="ico"><use href="#' + id + '"/></svg>'; }
-    function show(kind) {
-      var k = KINDS[kind];
-      strip.classList.remove('pop'); void strip.offsetWidth; strip.classList.add('pop');
-      strip.innerHTML = (k.icon === 'photo' ? '<div class="file photo"></div>' : '<div class="file">' + icon(k.icon) + '</div>') +
-        '<div><b>' + k.name + '</b><span>' + k.info + '</span></div>' +
-        '<span class="count">' + k.jobs.length + (k.jobs.length === 1 ? ' job fits' : ' jobs fit') + '</span>';
-      tiles.innerHTML = k.jobs.map(function (j, i) {
-        var a = A[j];
-        return '<div class="tile pop' + (i === 0 ? ' first' : '') + '" style="--i:' + i + '">' + icon(a[0]) + '<b>' + a[1] + '</b><span>' + a[2] + '</span></div>';
-      }).join('');
-      barBtn.textContent = A[k.jobs[0]][1];
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.kind === kind)); });
+    function show(name) {
+      img.classList.add('fade');
+      setTimeout(function () {
+        img.src = 'screenshots/' + name + '-light.webp';
+        dark.srcset = 'screenshots/' + name + '-dark.webp';
+        img.alt = SHOTS[name][0];
+        caption.textContent = SHOTS[name][1];
+        img.classList.remove('fade');
+      }, 150);
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shot === name)); });
     }
-    buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.kind); }); });
-    show('photo');
+    buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.shot); }); });
+    // Fetch the other screens once the page has loaded, so switching is instant.
+    window.addEventListener('load', function () {
+      var mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      ['compress', 'merge'].forEach(function (n) { new Image().src = 'screenshots/' + n + '-' + mode + '.webp'; });
+    });
   })();
 
   // ---------- Download: newest release, or a clear "Coming soon" ----------
