@@ -176,8 +176,17 @@ All 28 screens were checked in light and dark mode. Fixed:
 - It floats above other windows, never takes focus, and shows on every Space.
 - Code: `App/Models/DropShelf.swift` and `App/Views/DropShelfView.swift`. `-OneToolShelf YES -OneToolShelfFiles "a|b"` opens it for screenshots.
 
+### 3.14 Video scrubber ✅
+- **Trim** and **Video to GIF** show a big preview frame, a filmstrip and two green handles.
+- Drag a handle to set the start or end. The preview shows the frame under it. Drag the middle to move the whole part.
+- Under the strip: "From 0:02", the length in seconds, "To 0:08.3". Times snap to tenths of a second, like the engine.
+- For GIFs, the part can't be longer than 20 seconds.
+- The typed "From / to" fields stay, for exact times. They and the handles stay in step.
+- Audio files get a plain strip with a waveform symbol (no frames to show).
+- Code: `App/Views/Tools/MediaScrubber.swift`.
+
 ## 5. Next ⏭
-1. **Video scrubber** with handles for Trim and GIF, so nobody types times.
+Every step in the design plan is done. New ideas go here.
 
 ## 6. How we check it
 - CI screenshots of every screen (light and dark).
