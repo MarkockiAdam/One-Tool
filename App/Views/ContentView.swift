@@ -54,6 +54,7 @@ struct SidebarView: View {
             FindToolButton { appState.showPalette = true }
                 .padding(.horizontal, 12)
                 .padding(.bottom, Theme.Space.s)
+            ScrollViewReader { proxy in
             List(selection: $appState.selection) {
                 Label {
                     Text("Home")
@@ -80,15 +81,23 @@ struct SidebarView: View {
                         HStack {
                             Text(category.title)
                             Spacer()
-                            Text("\(category.tools.count)")
-                                .monospacedDigit()
-                                .foregroundStyle(Theme.secondaryInk)
+                            // The count only matters when the group is folded away.
+                            if collapsed.contains(category.rawValue) {
+                                Text("\(category.tools.count)")
+                                    .monospacedDigit()
+                                    .foregroundStyle(Theme.secondaryInk)
+                                    .padding(.trailing, Theme.Space.s)
+                            }
                         }
                     }
                 }
             }
             .listStyle(.sidebar)
             .scrollContentBackground(.hidden)
+            // Keep the open tool in view when it was opened from Home or ⌘K.
+            .onAppear { reveal(appState.selection, with: proxy) }
+            .onChange(of: appState.selection) { _, item in reveal(item, with: proxy) }
+            }
             Hairline()
             footer
         }
@@ -96,33 +105,27 @@ struct SidebarView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: Theme.Space.s) {
-                AppMark(size: 22)
-                Text("One Tool")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(Theme.ink)
-            }
-            Text("Private file tools for your Mac. Nothing is uploaded.")
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.secondaryInk)
-                .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: Theme.Space.s) {
+            AppMark(size: 24)
+            Text("One Tool")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(Theme.ink)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
-        .padding(.top, Theme.Space.s)
+        .padding(.top, Theme.Space.xs)
         .padding(.bottom, Theme.Space.m)
+        .accessibilityElement(children: .combine)
     }
 
+    /// The privacy promise, then Appearance and Settings as quiet icon buttons.
     private var footer: some View {
-        HStack {
-            SettingsLink {
-                Image(systemName: "gearshape")
-            }
-            .buttonStyle(.borderless)
-            .help("Settings (⌘,)")
-            .accessibilityLabel("Settings")
-            Spacer()
+        HStack(spacing: Theme.Space.m) {
+            Label("Nothing is uploaded", systemImage: "lock.shield")
+                .font(.system(size: 11))
+                .lineLimit(1)
+                .help("Every tool runs on this Mac. Files are never uploaded.")
+            Spacer(minLength: 0)
             Menu {
                 Picker("Appearance", selection: $appearance) {
                     ForEach(AppearanceChoice.allCases) { choice in
@@ -137,12 +140,30 @@ struct SidebarView: View {
             .buttonStyle(.borderless)
             .menuIndicator(.hidden)
             .fixedSize()
-            .help("Appearance")
+            .tint(Theme.secondaryInk)
+            .help("Appearance: Match System, Light or Dark")
             .accessibilityLabel("Appearance")
+            SettingsLink {
+                Image(systemName: "gearshape")
+            }
+            .buttonStyle(.borderless)
+            .help("Settings (⌘,)")
+            .accessibilityLabel("Settings")
         }
         .foregroundStyle(Theme.secondaryInk)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+    }
+
+    private func reveal(_ item: SidebarItem?, with proxy: ScrollViewProxy) {
+        guard case .tool(let tool)? = item else { return }
+        // Unfold its group first, so there is a row to scroll to.
+        if !appState.isFavourite(tool), collapsed.contains(tool.category.rawValue) {
+            isExpanded(tool.category).wrappedValue = true
+        }
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(SidebarItem.tool(tool)) }
+        }
     }
 
     private func isExpanded(_ category: ToolCategory) -> Binding<Bool> {
@@ -168,6 +189,7 @@ private struct ToolSidebarRow: View {
             Image(systemName: tool.symbol).foregroundStyle(.secondary)
         }
         .tag(SidebarItem.tool(tool))
+        .id(SidebarItem.tool(tool))
         .contextMenu {
             Button(appState.isFavourite(tool) ? "Remove from Favourites" : "Add to Favourites") {
                 appState.toggleFavourite(tool)

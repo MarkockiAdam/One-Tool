@@ -29,6 +29,7 @@ struct SettingsView: View {
                             .lineLimit(1)
                             .truncationMode(.middle)
                         Button("Choose…") { chooseFolder() }
+                            .foregroundStyle(Theme.ink)
                         if !outputPath.isEmpty {
                             Button("Reset") { outputPath = "" }
                         }
@@ -50,11 +51,12 @@ struct SettingsView: View {
             Section("Recent results") {
                 LabeledContent("Space saved so far", value: FileInfo.formatted(recents.savedBytes))
                 Button("Clear Recent Results") { recents.clear() }
+                    .foregroundStyle(Theme.ink)
                     .disabled(recents.files.isEmpty)
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 440)
+        .frame(width: 480, height: 500)
         .tint(Theme.control)
     }
 
