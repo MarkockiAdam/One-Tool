@@ -11,6 +11,8 @@ enum SidebarItem: Hashable {
 final class AppState: ObservableObject {
     @Published var selection: SidebarItem? = .home
     @Published var showPalette = false
+    /// The 3-page Welcome. Shown once, on first launch (never during the automated UI test).
+    @Published var showWelcome = false
     @Published private(set) var favourites: [ToolID] = []
     private var pendingFiles: [URL] = []
     private var autoRun = false
@@ -36,6 +38,7 @@ final class AppState: ObservableObject {
         favourites = (defaults.string(forKey: PrefKey.favourites) ?? "")
             .split(separator: ",")
             .compactMap { ToolID(rawValue: String($0)) }
+        showWelcome = !isAutomated && !defaults.bool(forKey: PrefKey.hasSeenWelcome)
     }
 
     func open(_ tool: ToolID, with files: [URL] = []) {

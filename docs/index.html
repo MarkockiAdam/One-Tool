@@ -7,7 +7,8 @@
 <meta name="description" content="One Tool is a free Mac app that makes files smaller, converts images, merges PDFs, copies text from screenshots and more. Everything runs on your Mac. Nothing is uploaded.">
 <meta name="theme-color" content="#F7F5F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1A1F1D" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232E4039'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23F6F4F0' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
   :root {
     --canvas: #F7F5F1; --panel: #EFECE6; --surface: #FFFFFF; --well: #F1EEE8;
@@ -37,8 +38,8 @@
   /* Nav */
   nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; }
-  .mark { width: 26px; height: 26px; border-radius: 7px; background: var(--accent); display: grid; place-items: center; }
-  .mark i { width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid var(--on-accent); }
+  .mark { width: 30px; height: 30px; display: block; }
+  .app-icon { width: 96px; height: 96px; display: block; margin: 0 0 20px -8px; }
   nav ul { display: flex; gap: 26px; list-style: none; margin: 0; padding: 0; font-size: 14px; color: var(--ink2); }
   nav ul a { text-decoration: none; }
   nav ul a:hover { color: var(--ink); }
@@ -151,7 +152,7 @@
 <body>
 <div class="wrap">
   <nav>
-    <a class="brand" href="#"><span class="mark"><i></i></span>One Tool</a>
+    <a class="brand" href="#"><img class="mark" src="icon.png" alt="">One Tool</a>
     <ul>
       <li><a href="#how">How it works</a></li>
       <li><a href="#tools">Tools</a></li>
@@ -162,6 +163,7 @@
   <hr>
 
   <header class="hero">
+    <img class="app-icon" src="icon.png" alt="One Tool app icon" width="96" height="96">
     <span class="eyebrow"><span class="dot"></span>Free Mac app · Everything stays on your Mac</span>
     <h1>Every file job, one drop away.</h1>
     <p class="lede">Make files smaller, turn photos into a PDF, copy text from a screenshot. Drop the files, pick the job, done.</p>
