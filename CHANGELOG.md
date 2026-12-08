@@ -1,0 +1,22 @@
+# Changelog
+
+Every release, newest first. Versions follow [Semantic Versioning](https://semver.org).
+
+## [0.1.0] - 2026-12-08
+
+The first release.
+
+### Added
+
+- 30 tools for images, PDF, video, audio, archives, screenshots and QR codes. Everything runs on your Mac.
+- **Home:** drop files, then pick what you want. Up to 6 quick actions for the kinds of file you dropped.
+- **Guided steps** on every tool: 1 Add your files, 2 Choose how, 3 Click the button.
+- **Drop Shelf:** start dragging a file, and a small shelf appears at the edge of the screen.
+- **Before and after:** compare images with a slider. New PDFs show every page.
+- **Video scrubber:** pick part of a video by dragging two handles.
+- **Liquid Glass** on macOS 26 and later. Light and dark mode.
+- Menu bar icon that gives new screenshots clear names.
+- ⌘K to find any tool by typing.
+- A 3-page Welcome on first launch.
+
+[0.1.0]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.1.0

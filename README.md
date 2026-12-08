@@ -1,8 +1,26 @@
-# One Tool
+<p align="center">
+  <img src="docs/icon.png" width="128" height="128" alt="One Tool icon">
+</p>
 
-**Everyday file tools for Mac, in one beautiful app.** Compress, convert, crop, merge, split and zip, all on-device. Nothing is uploaded.
+<h1 align="center">One Tool</h1>
 
-> 📋 Product and build plan: [docs/PLAN.md](docs/PLAN.md)
+<p align="center">
+  <strong>Everyday file tools for Mac, in one beautiful app.</strong><br>
+  Compress, convert, crop, merge, split and zip, all on your Mac. Nothing is uploaded.
+</p>
+
+<p align="center">
+  <a href="https://markockiadam.github.io/One-Tool/"><strong>Download for Mac</strong></a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MarkockiAdam/One-Tool/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/MarkockiAdam/One-Tool?label=release&color=3F7A64"></a>
+  <img alt="macOS 14 or later" src="https://img.shields.io/badge/macOS-14%2B-2E4039">
+  <img alt="Swift" src="https://img.shields.io/badge/Swift-SwiftUI-2E4039">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/MarkockiAdam/One-Tool?color=3F7A64"></a>
+</p>
 
 | Home | Compress Images | Merge PDFs |
 |---|---|---|
@@ -37,11 +55,19 @@ Originals are never changed. Everything runs on your Mac.
 - **Clear "Done".** Every job ends with how many files are ready, how much smaller they got and where they are.
 - **Liquid Glass** on macOS 26 and later. Light and dark mode.
 
-> 🎨 Design spec: [docs/UI-PLAN.md](docs/UI-PLAN.md)
-
 ## Download
 
-**[Download One Tool for Mac →](https://markockiadam.github.io/One-Tool/)** (macOS 14 or later, Apple silicon and Intel)
+**[Download One Tool for Mac →](https://markockiadam.github.io/One-Tool/)**
+
+- macOS 14 or later, Apple silicon and Intel.
+- Signed and notarized by Apple, so it opens with no warning.
+- See what's new in the [changelog](CHANGELOG.md).
+
+## Privacy
+
+- Every tool runs on your Mac. Your files are never uploaded.
+- No accounts, no tracking, no ads.
+- Your original files are never changed.
 
 ## Run it on your Mac
 
@@ -59,6 +85,7 @@ make open    # then press ⌘R
 | [Set up on your Mac (and an SSD)](docs/SETUP-ON-YOUR-MAC.md) | First-time setup, daily commands, fixes |
 | [Put a new version on the website](docs/RELEASING.md) | `make release`: sign, notarize, publish the .dmg |
 | [Test like a new user](docs/TESTING-FROM-ZERO.md) | `make reset`, then download and try everything |
+| [Product plan](docs/PLAN.md) and [design spec](docs/UI-PLAN.md) | What One Tool is for, and how it looks |
 
 ## Project layout
 
@@ -68,3 +95,11 @@ make open    # then press ⌘R
 - `.github/workflows/ci.yml`: engine tests, universal build and smoke test (manual only for now).
 - `docs/index.html`: the download website (GitHub Pages).
 - `Makefile`: short commands; type `make help`.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Adam Markocki

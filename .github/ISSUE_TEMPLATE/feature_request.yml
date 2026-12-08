@@ -1,0 +1,20 @@
+name: Feature idea
+description: Suggest a new tool or a better way to do something.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: job
+    attributes:
+      label: What do you want to do?
+      description: The job, not the button. For example "send a long video by email".
+    validations:
+      required: true
+  - type: textarea
+    id: today
+    attributes:
+      label: How do you do it today?
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: Optional. How One Tool could help.

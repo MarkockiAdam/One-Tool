@@ -1,0 +1,41 @@
+name: Bug report
+description: Something doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for telling us. Short answers are fine.
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do?
+      placeholder: I dropped 3 HEIC photos on Home and clicked "Under 1 MB".
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      placeholder: 3 small JPGs.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What happened instead?
+      description: You can paste a screenshot here.
+      placeholder: Only 2 files, and no error.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: One Tool version
+      description: One Tool menu → About One Tool.
+      placeholder: "0.1.0"
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Apple menu → About This Mac.
+      placeholder: macOS 26.1
