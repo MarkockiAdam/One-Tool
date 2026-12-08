@@ -279,13 +279,14 @@ struct TrimMediaView: View {
 
     var body: some View {
         ToolScaffold(tool: .trimMedia, model: model, actionTitle: "Trim", canRun: ready) {
-            TimeRangeFields(start: $start, end: $end)
-            if let duration, let name = model.inputs.first?.lastPathComponent {
-                Text("“\(name)” is \(MediaTime.format(duration)) long.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+            if let duration, let url = model.inputs.first {
+                MediaScrubber(url: url, duration: duration,
+                              start: ScrubberTimes.start($start),
+                              end: ScrubberTimes.end($end, start: startSeconds, duration: duration))
+                ScrubberHint(fileCount: model.inputs.count)
             }
-            Text("Leave “to” empty to keep everything up to the end.")
+            TimeRangeFields(start: $start, end: $end)
+            Text("Or type the times. Leave “to” empty to keep everything up to the end.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         } run: {
@@ -298,6 +299,8 @@ struct TrimMediaView: View {
             }
         }
         .task(id: model.inputs.first) {
+            start = ""
+            end = ""
             if let url = model.inputs.first {
                 duration = await MediaTools.duration(of: url)
             } else {
@@ -307,12 +310,41 @@ struct TrimMediaView: View {
     }
 }
 
+/// Turns the typed "From / to" text into times the scrubber can drag, and back.
+enum ScrubberTimes {
+    static func start(_ text: Binding<String>) -> Binding<Double> {
+        Binding(get: { MediaTime.parse(text.wrappedValue) ?? 0 },
+                set: { text.wrappedValue = $0 <= 0 ? "" : MediaTime.format($0) })
+    }
+
+    /// An empty "to" means the end (or, with `maxLength`, as far as allowed).
+    static func end(_ text: Binding<String>, start: Double, duration: Double, maxLength: Double? = nil) -> Binding<Double> {
+        let open = maxLength.map { min(duration, start + $0) } ?? duration
+        return Binding(get: { MediaTime.parse(text.wrappedValue) ?? open },
+                       set: { text.wrappedValue = abs($0 - open) < 0.05 ? "" : MediaTime.format($0) })
+    }
+}
+
+/// One quiet line under the scrubber.
+struct ScrubberHint: View {
+    let fileCount: Int
+
+    var body: some View {
+        Text(fileCount > 1
+             ? "Drag the green handles to choose the part to keep. The same times are used for all \(fileCount) files."
+             : "Drag the green handles to choose the part to keep. Drag the middle to move it.")
+            .font(.callout)
+            .foregroundStyle(.secondary)
+    }
+}
+
 struct VideoToGIFView: View {
     @StateObject private var model = FileJobModel(policy: ToolID.videoToGIF.inputPolicy)
     @State private var fps = 10
     @State private var size = 480
     @State private var start = ""
     @State private var end = ""
+    @State private var duration: Double?
 
     var body: some View {
         ToolScaffold(tool: .videoToGIF, model: model, actionTitle: "Make GIF",
@@ -330,6 +362,14 @@ struct VideoToGIFView: View {
             }
             .pickerStyle(.segmented)
             .fixedSize()
+            if let duration, let url = model.inputs.first {
+                let from = MediaTime.parse(start) ?? 0
+                MediaScrubber(url: url, duration: duration,
+                              start: ScrubberTimes.start($start),
+                              end: ScrubberTimes.end($end, start: from, duration: duration, maxLength: GIFOptions.maxSeconds),
+                              maxLength: GIFOptions.maxSeconds)
+                ScrubberHint(fileCount: model.inputs.count)
+            }
             TimeRangeFields(start: $start, end: $end)
             Text("GIFs can be up to 20 seconds long. 3 to 6 seconds works best.")
                 .font(.callout)
@@ -339,6 +379,15 @@ struct VideoToGIFView: View {
             model.runEach { url, folder, progress in
                 let output = try await MediaTools.makeGIF(url, options: options, outputFolder: folder, progress: progress)
                 return JobOutput(files: [output], detail: "\(output.lastPathComponent) · \(FileInfo.formatted(FileInfo.size(of: output)))")
+            }
+        }
+        .task(id: model.inputs.first) {
+            start = ""
+            end = ""
+            if let url = model.inputs.first {
+                duration = await MediaTools.duration(of: url)
+            } else {
+                duration = nil
             }
         }
     }
