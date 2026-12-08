@@ -5,3 +5,6 @@ DerivedData/
 .swiftpm/
 *.xcodeproj/
 xcuserdata/
+dist/
+smoke/
+build.log
