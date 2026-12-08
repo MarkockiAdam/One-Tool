@@ -18,7 +18,7 @@ struct HomeView: View {
     /// Full tools that can take these files, for more control.
     private var moreTools: [ToolID] {
         guard !files.isEmpty else { return [] }
-        let shown = Set(actions.map(\.tool))
+        let shown = Set(actions.map { $0.fineTuneTool(for: files) })
         return ToolID.allCases.filter { tool in
             guard tool.acceptsDroppedFiles, !shown.contains(tool) else { return false }
             let policy = tool.inputPolicy
@@ -84,8 +84,9 @@ struct HomeView: View {
                     } else {
                         actionGrid
                     }
-                    if !moreTools.isEmpty && !quick.isRunning {
-                        moreToolsRow
+                    let more = moreTools
+                    if !more.isEmpty && !quick.isRunning {
+                        moreToolsRow(more)
                     }
                 }
                 .padding(Theme.Space.l)
@@ -175,7 +176,7 @@ struct HomeView: View {
                         clipboardNotice = nil
                     }
                     .buttonStyle(QuietButtonStyle())
-                    if let tool = activeAction?.tool {
+                    if let tool = activeAction?.fineTuneTool(for: files) {
                         Button("Fine-tune in \(tool.title)") { appState.open(tool, with: files) }
                             .buttonStyle(.link)
                     }
@@ -184,13 +185,13 @@ struct HomeView: View {
         }
     }
 
-    private var moreToolsRow: some View {
+    private func moreToolsRow(_ tools: [ToolID]) -> some View {
         VStack(alignment: .leading, spacing: Theme.Space.s) {
             Text("More tools for \(files.count == 1 ? "this file" : "these files")")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.secondaryInk)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6)], alignment: .leading, spacing: 6) {
-                ForEach(moreTools.prefix(9)) { tool in
+                ForEach(tools.prefix(9)) { tool in
                     Button {
                         appState.open(tool, with: files)
                     } label: {

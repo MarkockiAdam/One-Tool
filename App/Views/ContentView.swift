@@ -66,7 +66,8 @@ struct SidebarView: View {
 
                 ForEach(ToolCategory.allCases) { category in
                     Section(isExpanded: isExpanded(category)) {
-                        ForEach(category.tools) { tool in
+                        // A favourite moves up to Favourites (like a pinned note), so it is never listed twice.
+                        ForEach(category.tools.filter { !appState.isFavourite($0) }) { tool in
                             ToolSidebarRow(tool: tool)
                         }
                     } header: {

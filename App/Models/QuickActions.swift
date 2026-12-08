@@ -89,6 +89,16 @@ enum QuickAction: String, CaseIterable, Identifiable {
     }
 
     /// The full tool to open for more control over the same job.
+    /// The full tool for these files ("Make smaller" means a different tool for a PDF or a video).
+    func fineTuneTool(for files: [URL]) -> ToolID {
+        guard self == .makeSmaller, let first = files.first else { return tool }
+        switch FileKind.of(first) {
+        case .pdf: return .pdfCompress
+        case .video: return .videoCompress
+        default: return tool
+        }
+    }
+
     var tool: ToolID {
         switch self {
         case .makeSmaller: return .imageCompress
