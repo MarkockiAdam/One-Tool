@@ -24,6 +24,7 @@ struct FitToSizeView: View {
             }
             .fixedSize()
             .disabled(useCustom)
+            .tint(Theme.ink) // menu text in ink, not the accent green
             HStack {
                 Toggle("Custom size", isOn: $useCustom)
                 if useCustom {
@@ -424,48 +425,54 @@ struct QRMakeView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                ToolHeader(tool: .qrMake)
-                GroupBox {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Picker("Type", selection: $kind) {
-                            ForEach(Kind.allCases) { Text($0.rawValue).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                        .fixedSize()
-                        input
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(10)
-                } label: {
-                    Text("What should the code open?").font(.headline)
+        ToolPage {
+            ToolHeader(tool: .qrMake)
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                SectionHeading(title: "What should the code open?")
+                Picker("Type", selection: $kind) {
+                    ForEach(Kind.allCases) { Text($0.rawValue).tag($0) }
                 }
-                HStack(alignment: .top, spacing: 24) {
+                .pickerStyle(.segmented)
+                .fixedSize()
+                input
+            }
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                SectionHeading(title: "Your code")
+                HStack(alignment: .top, spacing: Theme.Space.xl) {
                     QRPreview(payload: payload)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Button("Save as PNG…") { save() }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.large)
-                            .disabled(payload.isEmpty)
-                        Button("Copy Image") { copy() }
-                            .disabled(payload.isEmpty)
+                    VStack(alignment: .leading, spacing: Theme.Space.s) {
+                        Text("Test it with your phone’s camera before you print it.")
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.secondaryInk)
+                            .fixedSize(horizontal: false, vertical: true)
                         if let savedURL {
                             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([savedURL]) }
-                                .buttonStyle(.link)
+                                .buttonStyle(TextLinkStyle())
+                                .font(.system(size: 13))
                         }
                         if let errorMessage {
-                            Text(errorMessage).foregroundStyle(.orange)
+                            Text(errorMessage)
+                                .font(.system(size: 13))
+                                .foregroundStyle(Theme.warning)
                         }
-                        Text("Test it with your phone’s camera before you print it.")
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
                     }
                 }
             }
-            .padding(28)
-            .frame(maxWidth: 780, alignment: .leading)
-            .frame(maxWidth: .infinity)
+        } bar: {
+            BottomBar {
+                Text(payload.isEmpty ? "Type a link or some text to make a code." : "Ready. It works offline, forever.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondaryInk)
+                    .lineLimit(1)
+                Spacer()
+                Button("Copy Image") { copy() }
+                    .buttonStyle(QuietButtonStyle())
+                    .disabled(payload.isEmpty)
+                Button("Save as PNG…") { save() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .disabled(payload.isEmpty)
+            }
         }
         .navigationTitle(ToolID.qrMake.title)
         .onAppear {
@@ -481,8 +488,11 @@ struct QRMakeView: View {
         case .text:
             TextEditor(text: $text)
                 .font(.body)
+                .scrollContentBackground(.hidden)
+                .padding(6)
                 .frame(minHeight: 90)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
+                .background(RoundedRectangle(cornerRadius: Theme.Radius.control).fill(Theme.surface))
+                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline))
         case .wifi:
             TextField("Network name", text: $ssid)
                 .textFieldStyle(.roundedBorder)
@@ -491,6 +501,7 @@ struct QRMakeView: View {
                 ForEach(WiFiSecurity.allCases) { Text($0.displayName).tag($0) }
             }
             .fixedSize()
+            .tint(Theme.ink) // menu text in ink, not the accent green
             if security != .none {
                 SecureField("Wi-Fi password", text: $wifiPassword)
                     .textFieldStyle(.roundedBorder)
@@ -527,7 +538,7 @@ private struct QRPreview: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 12).fill(Color.white)
+            RoundedRectangle(cornerRadius: Theme.Radius.tile).fill(Color.white) // QR codes need a white background to scan
             if !payload.isEmpty, let image = try? QRCode.image(for: payload, size: 440) {
                 Image(decorative: image, scale: 1)
                     .resizable()
@@ -535,12 +546,17 @@ private struct QRPreview: View {
                     .scaledToFit()
                     .padding(6)
             } else {
-                Text("Your code appears here")
-                    .foregroundStyle(Color.gray)
+                VStack(spacing: Theme.Space.s) {
+                    Image(systemName: "qrcode")
+                        .font(.system(size: 34, weight: .light))
+                    Text("Your code appears here")
+                        .font(.system(size: 12))
+                }
+                .foregroundStyle(Color(nsColor: .fromHex(0x8A918D)))
             }
         }
         .frame(width: 220, height: 220)
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.3)))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.tile).strokeBorder(Theme.hairline))
         .accessibilityLabel(payload.isEmpty ? "No QR code yet" : "QR code preview")
     }
 }

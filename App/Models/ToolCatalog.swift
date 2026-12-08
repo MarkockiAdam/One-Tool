@@ -213,6 +213,14 @@ enum ToolID: String, CaseIterable, Identifiable {
     }
 
     /// Tools whose job is making files smaller (their savings count towards "Space saved").
+    /// False for tools whose result is text on screen (no new files), so "Save to" is hidden.
+    var makesFiles: Bool {
+        switch self {
+        case .qrRead, .checksum, .copyText: return false
+        default: return true
+        }
+    }
+
     var reducesSize: Bool {
         switch self {
         case .imageCompress, .imageResize, .pdfCompress, .videoCompress, .fitToSize: return true

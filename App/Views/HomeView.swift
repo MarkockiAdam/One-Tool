@@ -129,7 +129,7 @@ struct HomeView: View {
                 activeAction = nil
                 clipboardNotice = nil
             }
-            .buttonStyle(.link)
+            .buttonStyle(TextLinkStyle())
             .disabled(quick.isRunning)
         }
     }
@@ -157,7 +157,7 @@ struct HomeView: View {
                     ProgressView(value: quick.progress)
                         .frame(maxWidth: 260)
                     Button("Stop") { quick.cancel() }
-                        .buttonStyle(.link)
+                        .buttonStyle(TextLinkStyle())
                 }
             }
             if !quick.results.isEmpty {
@@ -178,7 +178,7 @@ struct HomeView: View {
                     .buttonStyle(QuietButtonStyle())
                     if let tool = activeAction?.fineTuneTool(for: files) {
                         Button("Fine-tune in \(tool.title)") { appState.open(tool, with: files) }
-                            .buttonStyle(.link)
+                            .buttonStyle(TextLinkStyle())
                     }
                 }
             }
@@ -190,14 +190,14 @@ struct HomeView: View {
             Text("More tools for \(files.count == 1 ? "this file" : "these files")")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.secondaryInk)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6)], alignment: .leading, spacing: 6) {
+            FlowLayout(spacing: 6) {
                 ForEach(tools.prefix(9)) { tool in
                     Button {
                         appState.open(tool, with: files)
                     } label: {
                         Label(tool.title, systemImage: tool.symbol)
                             .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize()
                     }
                     .buttonStyle(QuietButtonStyle())
                 }
@@ -211,7 +211,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             SectionHeading(title: "Recent results", trailing: AnyView(
                 Button("Clear") { recents.clear() }
-                    .buttonStyle(.link)
+                    .buttonStyle(TextLinkStyle())
                     .font(.system(size: 12))
             ))
             ScrollView(.horizontal, showsIndicators: false) {

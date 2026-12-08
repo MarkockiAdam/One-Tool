@@ -53,7 +53,7 @@ struct ToolScaffold<Options: View>: View {
             }
             .background(Theme.canvas)
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                ActionBar(model: model, title: actionTitle, enabled: canRun, run: run)
+                ActionBar(model: model, title: actionTitle, enabled: canRun, makesFiles: tool.makesFiles, run: run)
             }
             .onChange(of: model.isRunning) { _, running in
                 guard !running, !model.results.isEmpty else { return }
@@ -169,12 +169,8 @@ struct FilesArea: View {
             .buttonStyle(QuietButtonStyle())
             .keyboardShortcut("o", modifiers: .command)
             Spacer()
-            Text("\(model.inputs.count) item\(model.inputs.count == 1 ? "" : "s") · \(FileInfo.formatted(model.totalInputBytes))")
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.secondaryInk)
-                .monospacedDigit()
-            Button("Clear") { model.clear() }
-                .buttonStyle(.link)
+            Button("Remove All") { model.clear() }
+                .buttonStyle(TextLinkStyle())
                 .disabled(model.isRunning)
         }
         .padding(.horizontal, Theme.Space.m)
@@ -300,12 +296,11 @@ struct ActionBar: View {
     @ObservedObject var model: FileJobModel
     let title: String
     let enabled: Bool
+    var makesFiles = true
     let run: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            Hairline()
-            HStack(spacing: Theme.Space.m) {
+        BottomBar {
                 if model.isRunning {
                     ProgressView(value: model.progress)
                         .frame(maxWidth: 220)
@@ -314,7 +309,7 @@ struct ActionBar: View {
                         .monospacedDigit()
                         .foregroundStyle(Theme.secondaryInk)
                     Button("Stop") { model.cancel() }
-                        .buttonStyle(.link)
+                        .buttonStyle(TextLinkStyle())
                 } else {
                     Text(summary)
                         .font(.system(size: 12))
@@ -322,7 +317,7 @@ struct ActionBar: View {
                         .lineLimit(1)
                 }
                 Spacer()
-                OutputFolderPicker(model: model)
+                if makesFiles { OutputFolderPicker(model: model) }
                 Button(action: run) {
                     Text(model.isRunning ? "Working…" : title)
                         .frame(minWidth: 96)
@@ -331,16 +326,47 @@ struct ActionBar: View {
                 .keyboardShortcut(.return, modifiers: .command)
                 .disabled(model.isRunning || !enabled || model.inputs.isEmpty)
                 .help("⌘↩")
-            }
-            .padding(.horizontal, Theme.Space.l)
-            .padding(.vertical, 10)
         }
-        .background(.bar)
     }
 
     private var summary: String {
         if model.inputs.isEmpty { return "Add files to start. Originals are never changed." }
         return "\(model.inputs.count) item\(model.inputs.count == 1 ? "" : "s") · \(FileInfo.formatted(model.totalInputBytes))"
+    }
+}
+
+/// The pinned strip at the bottom of a tool: a hairline, then one row (summary · extras · the one primary button).
+struct BottomBar<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Hairline()
+            HStack(spacing: Theme.Space.m) { content }
+                .padding(.horizontal, Theme.Space.l)
+                .padding(.vertical, 10)
+        }
+        .background(.bar)
+    }
+}
+
+/// The page layout every tool shares (same margins and width), for tools that don't use `ToolScaffold`.
+struct ToolPage<Content: View, Bar: View>: View {
+    var maxWidth: CGFloat = Theme.contentWidth
+    @ViewBuilder let content: Content
+    @ViewBuilder let bar: Bar
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.Space.xl) { content }
+                .padding(.horizontal, Theme.Space.xxl)
+                .padding(.top, Theme.Space.xl)
+                .padding(.bottom, Theme.Space.xxl)
+                .frame(maxWidth: maxWidth, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(Theme.canvas)
+        .safeAreaInset(edge: .bottom, spacing: 0) { bar }
     }
 }
 
@@ -360,6 +386,7 @@ struct OutputFolderPicker: View {
         .buttonStyle(.borderless)
         .fixedSize()
         .foregroundStyle(Theme.secondaryInk)
+        .tint(Theme.secondaryInk)
         .help("Originals are never changed or overwritten.")
     }
 }
@@ -373,7 +400,7 @@ struct ResultsView: View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             SectionHeading(title: summary, trailing: model.allOutputFiles.count > 1 ? AnyView(
                 Button("Show All in Finder") { NSWorkspace.shared.activateFileViewerSelecting(model.allOutputFiles) }
-                    .buttonStyle(.link)
+                    .buttonStyle(TextLinkStyle())
                     .font(.system(size: 12))
             ) : nil)
             VStack(spacing: 0) {
@@ -402,6 +429,13 @@ struct ResultsView: View {
 struct ResultRow: View {
     let result: JobResult
 
+    /// The detail line, without the file name when the title above already shows it.
+    private var detailText: String {
+        guard result.files.count == 1 else { return result.detail }
+        let prefix = result.files[0].lastPathComponent + " · "
+        return result.detail.hasPrefix(prefix) ? String(result.detail.dropFirst(prefix.count)) : result.detail
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: Theme.Space.m) {
             if let first = result.files.first {
@@ -425,7 +459,7 @@ struct ResultRow: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
-                Text(result.detail)
+                Text(detailText)
                     .font(.system(size: 12))
                     .foregroundStyle(result.isError ? Theme.warning : Theme.secondaryInk)
                     .textSelection(.enabled)
@@ -434,7 +468,7 @@ struct ResultRow: View {
             Spacer(minLength: Theme.Space.s)
             if !result.files.isEmpty {
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(result.files) }
-                    .buttonStyle(.link)
+                    .buttonStyle(TextLinkStyle())
                     .font(.system(size: 12))
             }
         }

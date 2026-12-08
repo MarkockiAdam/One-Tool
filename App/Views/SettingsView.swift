@@ -17,9 +17,11 @@ struct SettingsView: View {
                 Picker("Appearance", selection: $appearance) {
                     ForEach(AppearanceChoice.allCases) { Text($0.title).tag($0.rawValue) }
                 }
+                .tint(Theme.ink) // menu text in ink, not the accent green
                 Picker("When a job finishes", selection: $afterRun) {
                     ForEach(AfterRunChoice.allCases) { Text($0.title).tag($0.rawValue) }
                 }
+                .tint(Theme.ink) // menu text in ink, not the accent green
                 LabeledContent("Save results to") {
                     HStack {
                         Text(outputPath.isEmpty ? "Same folder as the original" : URL(fileURLWithPath: outputPath).lastPathComponent)
@@ -53,7 +55,7 @@ struct SettingsView: View {
         }
         .formStyle(.grouped)
         .frame(width: 480, height: 440)
-        .tint(Theme.highlight)
+        .tint(Theme.control)
     }
 
     private func chooseFolder() {

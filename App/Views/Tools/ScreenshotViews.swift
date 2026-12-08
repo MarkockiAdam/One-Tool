@@ -57,8 +57,7 @@ struct ScreenshotLibraryView: View {
     private var results: [ScreenshotRecord] { ScreenshotSearch.filter(screenshots.records, query: query) }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+        ToolPage(maxWidth: 1100) {
                 ToolHeader(tool: .screenshotLibrary)
                 toolbar
                 if showSettings { settings }
@@ -70,16 +69,14 @@ struct ScreenshotLibraryView: View {
                 } else if results.isEmpty {
                     ContentUnavailableView.search(text: query)
                 } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: 14)], spacing: 14) {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 200), spacing: Theme.Space.m)], spacing: Theme.Space.m) {
                         ForEach(results) { record in
                             ScreenshotCard(record: record, query: query)
                         }
                     }
                 }
-            }
-            .padding(28)
-            .frame(maxWidth: 1100, alignment: .leading)
-            .frame(maxWidth: .infinity)
+        } bar: {
+            EmptyView()
         }
         .navigationTitle("Screenshot Library")
         .onAppear {
@@ -92,18 +89,22 @@ struct ScreenshotLibraryView: View {
 
     private var toolbar: some View {
         HStack(spacing: 10) {
-            HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondaryInk)
                 TextField("Search words inside your screenshots", text: $query)
                     .textFieldStyle(.plain)
                 if !query.isEmpty {
                     Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
                         .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryInk)
+                        .accessibilityLabel("Clear search")
                 }
             }
-            .padding(8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.06)))
+            .font(.system(size: 13))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.control).fill(Theme.well))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline))
 
             Menu {
                 Button("Capture Area") { screenshots.capture(.area) }
@@ -113,13 +114,17 @@ struct ScreenshotLibraryView: View {
                 Label("Capture", systemImage: "camera.viewfinder")
             }
             .fixedSize()
+            .tint(Theme.ink)
 
             if screenshots.unnamedCount > 0 {
                 Button("Name All (\(screenshots.unnamedCount))") { screenshots.nameAll() }
+                    .buttonStyle(QuietButtonStyle())
                     .help("Give every screenshot a name based on what’s in it")
             }
-            Button { showSettings.toggle() } label: { Image(systemName: "gearshape") }
+            Button { showSettings.toggle() } label: { Image(systemName: showSettings ? "gearshape.fill" : "gearshape") }
+                .buttonStyle(QuietButtonStyle())
                 .help("Screenshot settings")
+                .accessibilityLabel("Screenshot settings")
             if screenshots.isWorking {
                 ProgressView().controlSize(.small)
             }
@@ -127,7 +132,8 @@ struct ScreenshotLibraryView: View {
     }
 
     private var settings: some View {
-        GroupBox {
+        VStack(alignment: .leading, spacing: Theme.Space.m) {
+            SectionHeading(title: "Settings")
             VStack(alignment: .leading, spacing: 10) {
                 Toggle("Name new screenshots automatically", isOn: $screenshots.autoName)
                 Toggle("Use Apple Intelligence for smarter names", isOn: $screenshots.useSmartNames)
@@ -140,21 +146,19 @@ struct ScreenshotLibraryView: View {
                 Toggle("Open One Tool at login", isOn: Binding(get: { screenshots.launchAtLogin },
                                                               set: { screenshots.launchAtLogin = $0 }))
                 Text("Watching: \(screenshots.folder.path). Everything — reading, naming, searching — happens on this Mac.")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(.callout).foregroundStyle(Theme.secondaryInk)
             }
-            .padding(8)
             .frame(maxWidth: .infinity, alignment: .leading)
-        } label: {
-            Text("Settings").font(.headline)
         }
     }
 
     private var emptyState: some View {
         VStack(spacing: 10) {
-            Image(systemName: "camera.viewfinder").font(.system(size: 40, weight: .light)).foregroundStyle(.teal)
-            Text("No screenshots yet").font(.title3.weight(.medium))
+            Image(systemName: "camera.viewfinder").font(.system(size: 34, weight: .light)).foregroundStyle(Theme.secondaryInk)
+            Text("No screenshots yet").font(.system(size: 17)).foregroundStyle(Theme.ink)
             Text("Take one with ⇧⌘4 or the Capture button. One Tool reads it, names it and makes it searchable.")
-                .foregroundStyle(.secondary)
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.secondaryInk)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
@@ -292,6 +296,7 @@ struct MarkupView: View {
                 }
                 .labelsHidden()
                 .fixedSize()
+                .tint(Theme.ink) // menu text in ink, not the accent green
             } else {
                 HStack(spacing: 6) {
                     ForEach(palette, id: \.self) { swatch in
@@ -436,7 +441,7 @@ struct CopyTextView: View {
             Text("Text is recognised on this Mac in many languages. When it’s done, all the text is copied to your clipboard.")
                 .foregroundStyle(.secondary)
             if let copiedNotice {
-                Label(copiedNotice, systemImage: "doc.on.clipboard").foregroundStyle(.green)
+                Label(copiedNotice, systemImage: "doc.on.clipboard").foregroundStyle(Theme.highlight)
             }
         } run: {
             copiedNotice = nil
@@ -463,58 +468,70 @@ struct CleanDesktopView: View {
     @State private var waiting: [URL] = []
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                ToolHeader(tool: .cleanDesktop)
-                GroupBox {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(waiting.isEmpty ? "No screenshots to tidy in \(screenshots.folder.lastPathComponent). 🎉"
-                                             : "\(waiting.count) screenshot\(waiting.count == 1 ? "" : "s") in \(screenshots.folder.lastPathComponent)")
-                            .font(.title3.weight(.medium))
-                        if !waiting.isEmpty {
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
-                                ForEach(waiting.prefix(12), id: \.self) { url in
-                                    ThumbnailView(url: url, maxPixelSize: 240)
-                                        .frame(height: 70)
-                                        .clipShape(RoundedRectangle(cornerRadius: 6))
-                                }
-                            }
-                        }
-                        Text("They’ll move to Pictures › Screenshots, in a folder for each month (like 2026-12). Nothing is deleted, and you can undo.")
-                            .foregroundStyle(.secondary)
-                        HStack {
-                            if !screenshots.lastCleanup.isEmpty {
-                                Button("Undo") {
-                                    screenshots.undoCleanup()
-                                    refresh()
-                                }
-                                Button("Show in Finder") {
-                                    NSWorkspace.shared.activateFileViewerSelecting(screenshots.lastCleanup.map { URL(fileURLWithPath: $0.to) })
-                                }
-                            }
-                            Spacer()
-                            Button("Tidy Up") {
-                                screenshots.cleanUpDesktop()
-                                refresh()
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.large)
-                            .disabled(waiting.isEmpty)
-                        }
-                        if let message = screenshots.message {
-                            Label(message, systemImage: "checkmark.circle").foregroundStyle(.secondary)
+        ToolPage {
+            ToolHeader(tool: .cleanDesktop)
+            VStack(alignment: .leading, spacing: Theme.Space.m) {
+                SectionHeading(title: waiting.isEmpty
+                               ? "Nothing to tidy in \(screenshots.folder.lastPathComponent)"
+                               : "\(waiting.count) screenshot\(waiting.count == 1 ? "" : "s") in \(screenshots.folder.lastPathComponent)")
+                if waiting.isEmpty {
+                    Label("Your Desktop has no screenshots. Nice and tidy.", systemImage: "checkmark.circle")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.secondaryInk)
+                } else {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: Theme.Space.m)], spacing: Theme.Space.m) {
+                        ForEach(waiting.prefix(12), id: \.self) { url in
+                            ThumbnailView(url: url, maxPixelSize: 240)
+                                .frame(height: 76)
+                                .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.control))
+                                .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline))
                         }
                     }
-                    .padding(10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                Text("Tip: turn on “Move new screenshots to Pictures › Screenshots” in Screenshot Library settings to keep the Desktop clean automatically.")
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
+                Text("They move to Pictures › Screenshots, in a folder for each month (like 2026-12). Nothing is deleted, and you can undo.")
+                    .font(.system(size: 13))
+                    .lineSpacing(3)
+                    .foregroundStyle(Theme.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let message = screenshots.message {
+                    Label(message, systemImage: "checkmark.circle")
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.highlight)
+                }
+                if !screenshots.lastCleanup.isEmpty {
+                    Button("Show Moved Screenshots in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting(screenshots.lastCleanup.map { URL(fileURLWithPath: $0.to) })
+                    }
+                    .buttonStyle(TextLinkStyle())
+                    .font(.system(size: 13))
+                }
             }
-            .padding(28)
-            .frame(maxWidth: 780, alignment: .leading)
-            .frame(maxWidth: .infinity)
+            Label("Tip: in Screenshot Library settings, turn on “Move new screenshots to Pictures › Screenshots” and your Desktop stays clean by itself.",
+                  systemImage: "lightbulb")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+        } bar: {
+            BottomBar {
+                Text(waiting.isEmpty ? "Nothing to move." : "\(waiting.count) to move. Nothing is deleted.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondaryInk)
+                Spacer()
+                if !screenshots.lastCleanup.isEmpty {
+                    Button("Undo") {
+                        screenshots.undoCleanup()
+                        refresh()
+                    }
+                    .buttonStyle(QuietButtonStyle())
+                }
+                Button("Tidy Up") {
+                    screenshots.cleanUpDesktop()
+                    refresh()
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(waiting.isEmpty)
+            }
         }
         .navigationTitle("Clean Up Desktop")
         .onAppear(perform: refresh)

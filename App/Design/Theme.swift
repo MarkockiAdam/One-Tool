@@ -15,6 +15,8 @@ enum Theme {
     static let accent = Color.adaptive(light: 0x2E4039, dark: 0xD3E2DA)
     static let onAccent = Color.adaptive(light: 0xF6F4F0, dark: 0x16201C)
     static let highlight = Color.adaptive(light: 0x3F7A64, dark: 0x86C2A8)
+    /// Fills behind white text (selection, toggles, segmented controls). Same in both modes, so white text stays readable.
+    static let control = Color.adaptive(light: 0x3F7A64, dark: 0x3F7A64)
     static let warning = Color.adaptive(light: 0xA4562A, dark: 0xE6A57E)
 
     // MARK: Metrics
@@ -111,6 +113,28 @@ private struct QuietButtonBody: View {
             .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline))
             .opacity(isEnabled ? 1 : 0.4)
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.control))
+    }
+}
+
+/// Small text actions ("Show in Finder", "Clear", "Start Over"): the accent green, no box.
+struct TextLinkStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        TextLinkBody(configuration: configuration)
+    }
+}
+
+private struct TextLinkBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var isHovered = false
+
+    var body: some View {
+        configuration.label
+            .foregroundStyle(Theme.highlight)
+            .underline(isHovered && isEnabled)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.6 : 1) : 0.4)
+            .contentShape(Rectangle())
+            .onHover { isHovered = $0 }
     }
 }
 
@@ -312,5 +336,52 @@ struct ToolRow: View {
         .onHover { isHovered = $0 }
         .accessibilityLabel(tool.title)
         .accessibilityHint(tool.subtitle)
+    }
+}
+
+/// Lays children out left to right and wraps to a new line when the row is full (like words in a sentence).
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = arrange(width: proposal.width ?? .infinity, subviews: subviews)
+        let width = rows.map(\.width).max() ?? 0
+        let height = rows.reduce(0) { $0 + $1.height } + spacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in arrange(width: bounds.width, subviews: subviews) {
+            var x = bounds.minX
+            for index in row.indices {
+                let size = subviews[index].sizeThatFits(.unspecified)
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private struct Row {
+        var indices: [Int] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
+
+    private func arrange(width: CGFloat, subviews: Subviews) -> [Row] {
+        var rows: [Row] = [Row()]
+        for index in subviews.indices {
+            let size = subviews[index].sizeThatFits(.unspecified)
+            let extra = rows[rows.count - 1].indices.isEmpty ? size.width : size.width + spacing
+            if rows[rows.count - 1].width + extra > width, !rows[rows.count - 1].indices.isEmpty {
+                rows.append(Row())
+            }
+            let isFirst = rows[rows.count - 1].indices.isEmpty
+            rows[rows.count - 1].indices.append(index)
+            rows[rows.count - 1].width += isFirst ? size.width : size.width + spacing
+            rows[rows.count - 1].height = max(rows[rows.count - 1].height, size.height)
+        }
+        return rows
     }
 }

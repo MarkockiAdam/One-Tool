@@ -77,6 +77,7 @@ struct SplitFileView: View {
                 Text("Custom").tag(0)
             }
             .fixedSize()
+            .tint(Theme.ink) // menu text in ink, not the accent green
             if partMB == 0 {
                 HStack {
                     Text("Custom size")

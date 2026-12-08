@@ -99,6 +99,7 @@ struct ImageToolView: View {
             ForEach(ImageFormat.writable.filter(\.isLossy)) { Text($0.displayName).tag(ImageFormat?.some($0)) }
         }
         .fixedSize()
+        .tint(Theme.ink) // menu text in ink, not the accent green
         Picker("Max size", selection: $maxSize) {
             Text("Keep dimensions").tag(0)
             Text("3840 px (4K)").tag(3840)
@@ -108,6 +109,7 @@ struct ImageToolView: View {
             Text("1024 px").tag(1024)
         }
         .fixedSize()
+        .tint(Theme.ink) // menu text in ink, not the accent green
         metadataToggle
         Toggle("Skip images that wouldn’t get smaller", isOn: $onlyIfSmaller)
         Text("Tip: PNG is lossless, so the quality slider doesn’t change it. To shrink PNGs, lower the max size or choose HEIC/JPEG.")
@@ -155,6 +157,7 @@ struct ImageToolView: View {
             ForEach(AspectChoice.allCases.filter { $0 != .free }) { Text($0.title).tag($0) }
         }
         .fixedSize()
+        .tint(Theme.ink) // menu text in ink, not the accent green
         qualitySlider
         metadataToggle
         Text("Images are never enlarged, only made smaller.")
@@ -247,6 +250,7 @@ struct ImageCropView: View {
                     ForEach(AspectChoice.allCases) { Text($0.title).tag($0) }
                 }
                 .fixedSize()
+                .tint(Theme.ink) // menu text in ink, not the accent green
                 Spacer()
                 Text("\(Int((rect.width * pixelSize.width).rounded())) × \(Int((rect.height * pixelSize.height).rounded())) px")
                     .monospacedDigit()
