@@ -3,7 +3,7 @@ import OneToolKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The layout every tool shares: header → drop area → options → run button → results.
+/// The screen every tool shares: title → your files → options → results, with the main button always visible at the bottom.
 struct ToolScaffold<Options: View>: View {
     let tool: ToolID
     @ObservedObject var model: FileJobModel
@@ -27,37 +27,40 @@ struct ToolScaffold<Options: View>: View {
 
     var body: some View {
         ScrollViewReader { proxy in
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                ToolHeader(tool: tool)
-                InputArea(model: model)
-                if !model.inputs.isEmpty {
-                    GroupBox {
-                        VStack(alignment: .leading, spacing: 14) {
-                            options
-                            OutputFolderPicker(model: model)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Theme.Space.xl) {
+                    ToolHeader(tool: tool)
+                    FilesArea(model: model)
+                    if !model.inputs.isEmpty {
+                        VStack(alignment: .leading, spacing: Theme.Space.m) {
+                            SectionHeading(title: "Options")
+                            VStack(alignment: .leading, spacing: 14) {
+                                options
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(10)
-                    } label: {
-                        Text("Options").font(.headline)
                     }
-                    RunBar(model: model, title: actionTitle, enabled: canRun, run: run)
+                    if !model.results.isEmpty {
+                        ResultsView(model: model)
+                            .id("results")
+                    }
                 }
-                if !model.results.isEmpty {
-                    ResultsView(model: model)
-                        .id("results")
-                }
+                .padding(.horizontal, Theme.Space.xxl)
+                .padding(.top, Theme.Space.xl)
+                .padding(.bottom, Theme.Space.xxl)
+                .frame(maxWidth: Theme.contentWidth, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(28)
-            .frame(maxWidth: 780, alignment: .leading)
-            .frame(maxWidth: .infinity)
-        }
-        .onChange(of: model.isRunning) { _, running in
-            // Bring the results into view when a run finishes, so the outcome is never hidden below the fold.
-            guard !running, !model.results.isEmpty else { return }
-            withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo("results", anchor: .bottom) }
-        }
+            .background(Theme.canvas)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                ActionBar(model: model, title: actionTitle, enabled: canRun, run: run)
+            }
+            .onChange(of: model.isRunning) { _, running in
+                guard !running, !model.results.isEmpty else { return }
+                model.finishUp(countsSavings: tool.reducesSize, isAutomated: appState.isAutomated)
+                // Bring the results into view, so the outcome is never hidden below the fold.
+                withAnimation(.easeOut(duration: 0.3)) { proxy.scrollTo("results", anchor: .bottom) }
+            }
         }
         .navigationTitle(tool.title)
         .onAppear {
@@ -70,17 +73,13 @@ struct ToolScaffold<Options: View>: View {
     }
 }
 
+/// Eyebrow (category), the tool's name, and what it does, in one line.
 struct ToolHeader: View {
     let tool: ToolID
 
     var body: some View {
-        HStack(spacing: 16) {
-            ToolIcon(tool: tool, size: 52)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(tool.title).font(.title.weight(.bold))
-                Text(tool.subtitle).font(.title3).foregroundStyle(.secondary)
-            }
-        }
+        PageTitle(eyebrowSymbol: tool.category.symbol, eyebrow: tool.category.title,
+                  title: tool.title, subtitle: tool.subtitle)
     }
 }
 
@@ -107,27 +106,30 @@ enum FileDrop {
     }
 }
 
-struct InputArea: View {
+// MARK: - Files
+
+/// A drop well when empty; thumbnails of the files once added. The whole area accepts drops.
+struct FilesArea: View {
     @ObservedObject var model: FileJobModel
     @State private var isTargeted = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+            DropWell(isTargeted: isTargeted, dashed: model.inputs.isEmpty) {
                 if model.inputs.isEmpty {
                     emptyState
                 } else {
-                    FileListView(model: model)
-                    Divider()
-                    footer
+                    VStack(spacing: 0) {
+                        if model.policy.isOrdered {
+                            OrderedFileList(model: model)
+                        } else {
+                            FileGrid(model: model)
+                        }
+                        Hairline()
+                        footer
+                    }
                 }
             }
-            .background(RoundedRectangle(cornerRadius: 14).fill(isTargeted ? Color.accentColor.opacity(0.12) : Color.primary.opacity(0.04)))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(isTargeted ? Color.accentColor : Color.secondary.opacity(0.3),
-                                  style: StrokeStyle(lineWidth: isTargeted ? 2 : 1, dash: model.inputs.isEmpty ? [7, 5] : []))
-            )
             .onDrop(of: [.fileURL], isTargeted: $isTargeted) { providers in
                 FileDrop.load(providers) { model.add($0) }
                 return true
@@ -136,93 +138,209 @@ struct InputArea: View {
             if let notice = model.notice {
                 Label(notice, systemImage: "info.circle")
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryInk)
             }
         }
     }
 
     private var emptyState: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "arrow.down.doc")
-                .font(.system(size: 40, weight: .light))
-                .foregroundStyle(Color.accentColor)
-            Text(model.policy.hint).font(.title3.weight(.medium))
-            Text("or").foregroundStyle(.secondary)
+        VStack(spacing: Theme.Space.m) {
+            Image(systemName: "arrow.down.to.line")
+                .font(.system(size: 26, weight: .light))
+                .foregroundStyle(Theme.secondaryInk)
+            Text(model.policy.hint)
+                .font(.system(size: 15))
+                .foregroundStyle(Theme.ink)
             Button(model.policy.allowsMultiple ? "Choose Files…" : "Choose File…") { model.chooseFiles() }
-                .controlSize(.large)
+                .buttonStyle(QuietButtonStyle())
                 .keyboardShortcut("o", modifiers: .command)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 44)
+        .padding(.vertical, 48)
     }
 
     private var footer: some View {
-        HStack {
-            if model.policy.allowsMultiple {
-                Button { model.chooseFiles() } label: { Label("Add More…", systemImage: "plus") }
-            } else {
-                Button("Choose Another…") { model.chooseFiles() }
+        HStack(spacing: Theme.Space.m) {
+            Button {
+                model.chooseFiles()
+            } label: {
+                Label(model.policy.allowsMultiple ? "Add More…" : "Choose Another…", systemImage: "plus")
             }
+            .buttonStyle(QuietButtonStyle())
+            .keyboardShortcut("o", modifiers: .command)
             Spacer()
             Text("\(model.inputs.count) item\(model.inputs.count == 1 ? "" : "s") · \(FileInfo.formatted(model.totalInputBytes))")
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.secondaryInk)
                 .monospacedDigit()
             Button("Clear") { model.clear() }
+                .buttonStyle(.link)
                 .disabled(model.isRunning)
         }
-        .padding(10)
+        .padding(.horizontal, Theme.Space.m)
+        .padding(.vertical, 10)
     }
 }
 
-struct FileListView: View {
+/// Files shown as thumbnails, like a Finder icon view.
+private struct FileGrid: View {
     @ObservedObject var model: FileJobModel
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 0) {
-                ForEach(Array(model.inputs.enumerated()), id: \.element) { index, url in
-                    FileRow(url: url, index: index, model: model)
-                    if index < model.inputs.count - 1 { Divider().padding(.leading, 52) }
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 112, maximum: 140), spacing: Theme.Space.m)],
+                  alignment: .leading, spacing: Theme.Space.m) {
+            ForEach(model.inputs, id: \.self) { url in
+                FileTile(url: url, model: model)
+            }
+        }
+        .padding(Theme.Space.m)
+    }
+}
+
+private struct FileTile: View {
+    let url: URL
+    @ObservedObject var model: FileJobModel
+    @State private var isHovered = false
+
+    var body: some View {
+        VStack(spacing: 6) {
+            FileThumbnail(url: url, side: 84)
+            Text(url.lastPathComponent)
+                .font(.system(size: 11))
+                .foregroundStyle(Theme.ink)
+                .lineLimit(1)
+                .truncationMode(.middle)
+            Text(FileInfo.formatted(FileInfo.size(of: url)))
+                .font(.system(size: 10))
+                .foregroundStyle(Theme.secondaryInk)
+                .monospacedDigit()
+        }
+        .padding(Theme.Space.s)
+        .frame(maxWidth: .infinity)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.tile).fill(isHovered ? Theme.surface : Color.clear))
+        .overlay(alignment: .topTrailing) {
+            if isHovered && !model.isRunning {
+                Button { model.remove(url) } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Theme.secondaryInk)
+                }
+                .buttonStyle(.plain)
+                .padding(4)
+                .help("Remove")
+                .accessibilityLabel("Remove \(url.lastPathComponent)")
+            }
+        }
+        .onHover { isHovered = $0 }
+        .contextMenu {
+            Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+            Button("Remove") { model.remove(url) }.disabled(model.isRunning)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(url.lastPathComponent), \(FileInfo.formatted(FileInfo.size(of: url)))")
+    }
+}
+
+/// Files in a list you can reorder (merging and building PDFs, where order matters).
+private struct OrderedFileList: View {
+    @ObservedObject var model: FileJobModel
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(model.inputs.enumerated()), id: \.element) { index, url in
+                HStack(spacing: Theme.Space.m) {
+                    Text("\(index + 1)")
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.secondaryInk)
+                        .monospacedDigit()
+                        .frame(width: 20, alignment: .trailing)
+                    FileThumbnail(url: url, side: 36)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(url.lastPathComponent)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.ink)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Text(FileInfo.formatted(FileInfo.size(of: url)))
+                            .font(.system(size: 11))
+                            .foregroundStyle(Theme.secondaryInk)
+                    }
+                    Spacer()
+                    Button { model.move(url, by: -1) } label: { Image(systemName: "chevron.up") }
+                        .disabled(index == 0 || model.isRunning)
+                        .help("Move up")
+                        .accessibilityLabel("Move \(url.lastPathComponent) up")
+                    Button { model.move(url, by: 1) } label: { Image(systemName: "chevron.down") }
+                        .disabled(index == model.inputs.count - 1 || model.isRunning)
+                        .help("Move down")
+                        .accessibilityLabel("Move \(url.lastPathComponent) down")
+                    Button { model.remove(url) } label: {
+                        Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondaryInk)
+                    }
+                    .disabled(model.isRunning)
+                    .help("Remove")
+                    .accessibilityLabel("Remove \(url.lastPathComponent)")
+                }
+                .buttonStyle(.borderless)
+                .padding(.horizontal, Theme.Space.m)
+                .padding(.vertical, 8)
+                if index < model.inputs.count - 1 {
+                    Hairline().padding(.leading, 84)
                 }
             }
         }
-        .frame(minHeight: 60, maxHeight: model.inputs.count > 5 ? 280 : CGFloat(model.inputs.count) * 50 + 8)
+        .padding(.vertical, 4)
     }
 }
 
-private struct FileRow: View {
-    let url: URL
-    let index: Int
+// MARK: - Bottom bar
+
+/// Always visible: what's loaded, where results go, progress, and the one main button.
+struct ActionBar: View {
     @ObservedObject var model: FileJobModel
+    let title: String
+    let enabled: Bool
+    let run: () -> Void
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
-                .resizable()
-                .frame(width: 30, height: 30)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(url.lastPathComponent).lineLimit(1).truncationMode(.middle)
-                Text(FileInfo.formatted(FileInfo.size(of: url)))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+        VStack(spacing: 0) {
+            Hairline()
+            HStack(spacing: Theme.Space.m) {
+                if model.isRunning {
+                    ProgressView(value: model.progress)
+                        .frame(maxWidth: 220)
+                    Text("\(Int(model.progress * 100))%")
+                        .font(.system(size: 12))
+                        .monospacedDigit()
+                        .foregroundStyle(Theme.secondaryInk)
+                    Button("Stop") { model.cancel() }
+                        .buttonStyle(.link)
+                } else {
+                    Text(summary)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.secondaryInk)
+                        .lineLimit(1)
+                }
+                Spacer()
+                OutputFolderPicker(model: model)
+                Button(action: run) {
+                    Text(model.isRunning ? "Working…" : title)
+                        .frame(minWidth: 96)
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(model.isRunning || !enabled || model.inputs.isEmpty)
+                .help("⌘↩")
             }
-            Spacer()
-            if model.policy.isOrdered {
-                Button { model.move(url, by: -1) } label: { Image(systemName: "chevron.up") }
-                    .disabled(index == 0)
-                    .help("Move up")
-                Button { model.move(url, by: 1) } label: { Image(systemName: "chevron.down") }
-                    .disabled(index == model.inputs.count - 1)
-                    .help("Move down")
-            }
-            Button { model.remove(url) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                .buttonStyle(.plain)
-                .help("Remove")
-                .disabled(model.isRunning)
+            .padding(.horizontal, Theme.Space.l)
+            .padding(.vertical, 10)
         }
-        .buttonStyle(.borderless)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .background(.bar)
+    }
+
+    private var summary: String {
+        if model.inputs.isEmpty { return "Add files to start. Originals are never changed." }
+        return "\(model.inputs.count) item\(model.inputs.count == 1 ? "" : "s") · \(FileInfo.formatted(model.totalInputBytes))"
     }
 }
 
@@ -230,90 +348,44 @@ struct OutputFolderPicker: View {
     @ObservedObject var model: FileJobModel
 
     var body: some View {
-        HStack {
-            Text("Save to")
-            Menu {
-                Button("Same folder as the original") { model.outputFolder = nil }
-                Button("Choose Folder…") { model.chooseOutputFolder() }
-            } label: {
-                Label(model.outputFolder?.lastPathComponent ?? "Same folder as the original",
-                      systemImage: model.outputFolder == nil ? "folder" : "folder.fill")
-            }
-            .fixedSize()
-            Spacer()
+        Menu {
+            Button("Same folder as the original") { model.outputFolder = nil }
+            Button("Choose Folder…") { model.chooseOutputFolder() }
+        } label: {
+            Label("Save to \(model.outputFolder?.lastPathComponent ?? "same folder")",
+                  systemImage: model.outputFolder == nil ? "folder" : "folder.fill")
+                .font(.system(size: 12))
         }
+        .menuStyle(.button)
+        .buttonStyle(.borderless)
+        .fixedSize()
+        .foregroundStyle(Theme.secondaryInk)
         .help("Originals are never changed or overwritten.")
     }
 }
 
-struct RunBar: View {
-    @ObservedObject var model: FileJobModel
-    let title: String
-    let enabled: Bool
-    let run: () -> Void
-
-    var body: some View {
-        HStack(spacing: 12) {
-            if model.isRunning {
-                ProgressView(value: model.progress)
-                    .frame(maxWidth: 260)
-                Text("\(Int(model.progress * 100))%")
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                Button("Stop") { model.cancel() }
-            }
-            Spacer()
-            Button(action: run) {
-                Text(model.isRunning ? "Working…" : title)
-                    .frame(minWidth: 120)
-            }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
-            .keyboardShortcut(.return, modifiers: .command)
-            .disabled(model.isRunning || !enabled)
-        }
-    }
-}
+// MARK: - Results
 
 struct ResultsView: View {
     @ObservedObject var model: FileJobModel
 
     var body: some View {
-        GroupBox {
-            VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: Theme.Space.m) {
+            SectionHeading(title: summary, trailing: model.allOutputFiles.count > 1 ? AnyView(
+                Button("Show All in Finder") { NSWorkspace.shared.activateFileViewerSelecting(model.allOutputFiles) }
+                    .buttonStyle(.link)
+                    .font(.system(size: 12))
+            ) : nil)
+            VStack(spacing: 0) {
                 ForEach(model.results) { result in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Image(systemName: result.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
-                            .foregroundStyle(result.isError ? Color.orange : Color.green)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(result.title).lineLimit(1).truncationMode(.middle)
-                            Text(result.detail)
-                                .font(.callout)
-                                .foregroundStyle(.secondary)
-                                .textSelection(.enabled)
-                        }
-                        Spacer()
-                        if !result.files.isEmpty {
-                            Button("Show in Finder") {
-                                NSWorkspace.shared.activateFileViewerSelecting(result.files)
-                            }
-                            .buttonStyle(.link)
-                        }
-                    }
-                    .padding(.vertical, 8)
-                    if result.id != model.results.last?.id { Divider() }
+                    ResultRow(result: result)
+                    if result.id != model.results.last?.id { Hairline() }
                 }
             }
-            .padding(.horizontal, 8)
-        } label: {
-            HStack {
-                Text(summary).font(.headline)
-                Spacer()
-                if model.allOutputFiles.count > 1 {
-                    Button("Show All in Finder") {
-                        NSWorkspace.shared.activateFileViewerSelecting(model.allOutputFiles)
-                    }
-                }
+            if model.allOutputFiles.count > 0 {
+                Text("Tip: drag a result straight into Mail, Messages or a website.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondaryInk)
             }
         }
     }
@@ -323,5 +395,67 @@ struct ResultsView: View {
         if model.isRunning { return "Results so far" }
         if failed == 0 { return "Done" }
         return failed == model.results.count ? "Something went wrong" : "Done, with \(failed) problem\(failed == 1 ? "" : "s")"
+    }
+}
+
+/// One result: a preview you can drag out, what happened, and where it is.
+struct ResultRow: View {
+    let result: JobResult
+
+    var body: some View {
+        HStack(alignment: .top, spacing: Theme.Space.m) {
+            if let first = result.files.first {
+                FileThumbnail(url: first, side: 44)
+                    .onDrag { NSItemProvider(contentsOf: first) ?? NSItemProvider() }
+                    .help("Drag to share")
+            } else {
+                Image(systemName: result.isError ? "exclamationmark.triangle" : "checkmark.circle")
+                    .font(.system(size: 20, weight: .light))
+                    .foregroundStyle(result.isError ? Theme.warning : Theme.highlight)
+                    .frame(width: 44, height: 44)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Image(systemName: result.isError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(result.isError ? Theme.warning : Theme.highlight)
+                    Text(result.files.count == 1 ? result.files[0].lastPathComponent : result.title)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Theme.ink)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                }
+                Text(result.detail)
+                    .font(.system(size: 12))
+                    .foregroundStyle(result.isError ? Theme.warning : Theme.secondaryInk)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: Theme.Space.s)
+            if !result.files.isEmpty {
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(result.files) }
+                    .buttonStyle(.link)
+                    .font(.system(size: 12))
+            }
+        }
+        .padding(.vertical, 10)
+        .contextMenu {
+            if let first = result.files.first {
+                Button("Open") { NSWorkspace.shared.open(first) }
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(result.files) }
+                Button("Copy") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.writeObjects(result.files.map { $0 as NSURL })
+                }
+                Divider()
+                Button("Move to Bin") { NSWorkspace.shared.recycle(result.files, completionHandler: nil) }
+            } else if !result.isError {
+                Button("Copy Text") {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(result.detail, forType: .string)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }

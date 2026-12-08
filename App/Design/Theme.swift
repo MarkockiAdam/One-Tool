@@ -1,0 +1,316 @@
+import AppKit
+import SwiftUI
+
+/// One Tool's visual language: paper and ink, plus one quiet green. See docs/UI-PLAN.md §2.
+enum Theme {
+    // MARK: Colours (each adapts to light and dark mode)
+
+    static let canvas = Color.adaptive(light: 0xF7F5F1, dark: 0x1A1F1D)
+    static let panel = Color.adaptive(light: 0xEFECE6, dark: 0x212826)
+    static let surface = Color.adaptive(light: 0xFFFFFF, dark: 0x252C2A)
+    static let well = Color.adaptive(light: 0xF1EEE8, dark: 0x1F2523)
+    static let hairline = Color.adaptive(light: 0x000000, lightAlpha: 0.09, dark: 0xFFFFFF, darkAlpha: 0.10)
+    static let ink = Color.adaptive(light: 0x1E2321, dark: 0xE9EDEA)
+    static let secondaryInk = Color.adaptive(light: 0x5C6460, dark: 0xA2ACA7)
+    static let accent = Color.adaptive(light: 0x2E4039, dark: 0xD3E2DA)
+    static let onAccent = Color.adaptive(light: 0xF6F4F0, dark: 0x16201C)
+    static let highlight = Color.adaptive(light: 0x3F7A64, dark: 0x86C2A8)
+    static let warning = Color.adaptive(light: 0xA4562A, dark: 0xE6A57E)
+
+    // MARK: Metrics
+
+    enum Space {
+        static let xs: CGFloat = 4
+        static let s: CGFloat = 8
+        static let m: CGFloat = 12
+        static let l: CGFloat = 20
+        static let xl: CGFloat = 28
+        static let xxl: CGFloat = 40
+    }
+
+    enum Radius {
+        static let control: CGFloat = 8
+        static let tile: CGFloat = 12
+        static let stage: CGFloat = 18
+    }
+
+    /// Readable line length for the main column.
+    static let contentWidth: CGFloat = 820
+}
+
+extension Color {
+    /// A colour that switches with the system appearance.
+    static func adaptive(light: UInt32, lightAlpha: CGFloat = 1, dark: UInt32, darkAlpha: CGFloat = 1) -> Color {
+        let lightColor = NSColor.fromHex(light, alpha: lightAlpha)
+        let darkColor = NSColor.fromHex(dark, alpha: darkAlpha)
+        return Color(nsColor: NSColor(name: nil) { appearance in
+            appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? darkColor : lightColor
+        })
+    }
+}
+
+extension NSColor {
+    static func fromHex(_ hex: UInt32, alpha: CGFloat = 1) -> NSColor {
+        NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
+                green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255,
+                alpha: alpha)
+    }
+}
+
+// MARK: - Buttons
+
+/// The one main action on a screen: filled ink.
+struct PrimaryButtonStyle: ButtonStyle {
+    var fullWidth = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        PrimaryButtonBody(configuration: configuration, fullWidth: fullWidth)
+    }
+}
+
+private struct PrimaryButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let fullWidth: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        configuration.label
+            .font(.system(size: 13, weight: .medium))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(maxWidth: fullWidth ? .infinity : nil)
+            .foregroundStyle(Theme.onAccent)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.control).fill(Theme.accent))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.82 : 1) : 0.35)
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.control))
+    }
+}
+
+/// Secondary actions: a hairline outline on the surface colour.
+struct QuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        QuietButtonBody(configuration: configuration)
+    }
+}
+
+private struct QuietButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        configuration.label
+            .font(.system(size: 13))
+            .padding(.horizontal, 12)
+            .padding(.vertical, 7)
+            .foregroundStyle(Theme.ink)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.control)
+                    .fill(configuration.isPressed ? Theme.well : Theme.surface)
+            )
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline))
+            .opacity(isEnabled ? 1 : 0.4)
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.control))
+    }
+}
+
+// MARK: - Small building blocks
+
+/// A 1-point divider in the hairline colour.
+struct Hairline: View {
+    var vertical = false
+
+    var body: some View {
+        Rectangle()
+            .fill(Theme.hairline)
+            .frame(width: vertical ? 1 : nil, height: vertical ? nil : 1)
+    }
+}
+
+/// The small line above a page title: icon + context.
+struct Eyebrow: View {
+    let symbol: String
+    let text: String
+
+    var body: some View {
+        Label(text, systemImage: symbol)
+            .font(.system(size: 12))
+            .foregroundStyle(Theme.secondaryInk)
+            .labelStyle(.titleAndIcon)
+    }
+}
+
+/// Eyebrow, a calm regular-weight title, and one explanatory line.
+struct PageTitle: View {
+    let eyebrowSymbol: String
+    let eyebrow: String
+    let title: String
+    let subtitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+            Eyebrow(symbol: eyebrowSymbol, text: eyebrow)
+            Text(title)
+                .font(.system(size: 30, weight: .regular))
+                .tracking(-0.4)
+                .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(subtitle)
+                .font(.system(size: 14))
+                .lineSpacing(3)
+                .foregroundStyle(Theme.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A section heading followed by a hairline, used instead of heavy group boxes.
+struct SectionHeading: View {
+    let title: String
+    var trailing: AnyView? = nil
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Theme.Space.s) {
+            HStack {
+                Text(title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+                Spacer()
+                if let trailing { trailing }
+            }
+            Hairline()
+        }
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+struct MetaItem: Identifiable {
+    let label: String
+    let value: String
+    var id: String { label }
+}
+
+/// Label/value columns split by hairlines, like a spec sheet.
+struct MetaRow: View {
+    let items: [MetaItem]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Hairline()
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    if index > 0 {
+                        Hairline(vertical: true).frame(height: 34)
+                    }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.label)
+                            .font(.system(size: 11))
+                            .foregroundStyle(Theme.secondaryInk)
+                        Text(item.value)
+                            .font(.system(size: 13))
+                            .foregroundStyle(Theme.ink)
+                            .monospacedDigit()
+                    }
+                    .padding(.horizontal, index == 0 ? 0 : Theme.Space.m)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(.vertical, Theme.Space.m)
+            Hairline()
+        }
+    }
+}
+
+/// A rounded drop area that lights up while files are dragged over it.
+struct DropWell<Content: View>: View {
+    let isTargeted: Bool
+    let dashed: Bool
+    let cornerRadius: CGFloat
+    let content: Content
+
+    init(isTargeted: Bool, dashed: Bool = true, cornerRadius: CGFloat = Theme.Radius.stage,
+         @ViewBuilder content: () -> Content) {
+        self.isTargeted = isTargeted
+        self.dashed = dashed
+        self.cornerRadius = cornerRadius
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .fill(isTargeted ? Theme.highlight.opacity(0.10) : Theme.well)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .strokeBorder(isTargeted ? Theme.highlight : Theme.hairline,
+                                  style: StrokeStyle(lineWidth: isTargeted ? 2 : 1, dash: dashed && !isTargeted ? [6, 5] : []))
+            )
+            .animation(.easeOut(duration: 0.15), value: isTargeted)
+    }
+}
+
+/// A tool's symbol on a softly tinted tile (the only place category colour appears).
+struct ToolIcon: View {
+    let tool: ToolID
+    var size: CGFloat = 32
+
+    var body: some View {
+        Image(systemName: tool.symbol)
+            .font(.system(size: size * 0.46, weight: .regular))
+            .foregroundStyle(tool.category.color)
+            .frame(width: size, height: size)
+            .background(
+                RoundedRectangle(cornerRadius: size * 0.28)
+                    .fill(tool.category.color.opacity(0.12))
+            )
+            .accessibilityHidden(true)
+    }
+}
+
+/// A quiet, clickable row for a tool: icon, title and one line of explanation.
+struct ToolRow: View {
+    let tool: ToolID
+    let highlighted: Bool
+    let action: () -> Void
+    @State private var isHovered = false
+
+    init(tool: ToolID, highlighted: Bool = false, action: @escaping () -> Void) {
+        self.tool = tool
+        self.highlighted = highlighted
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Theme.Space.m) {
+                ToolIcon(tool: tool, size: 30)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(tool.title)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Theme.ink)
+                    Text(tool.subtitle)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.secondaryInk)
+                        .lineLimit(1)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, Theme.Space.s)
+            .padding(.vertical, 6)
+            .background(
+                RoundedRectangle(cornerRadius: Theme.Radius.control)
+                    .fill(isHovered || highlighted ? Theme.ink.opacity(0.06) : Color.clear)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.control))
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .accessibilityLabel(tool.title)
+        .accessibilityHint(tool.subtitle)
+    }
+}

@@ -14,10 +14,12 @@ EXTRA=(-OneToolScreenshotFolder "$SHOTS" -OneToolScreenshotIndex "$PWD/$OUT/inde
 failures=0
 
 run_case() {
-  local name="$1" tool="$2" inputs="$3" autorun="$4" expect="$5" wait="${6:-9}"
+  local name="$1" tool="$2" inputs="$3" autorun="$4" expect="$5" wait="${6:-9}" quick="${7:-}"
+  local more=()
+  [ -n "$quick" ] && more=(-OneToolQuickAction "$quick")
   pkill -x "One Tool" 2>/dev/null; sleep 1
   "$BIN" -OneToolOpenTool "$tool" -OneToolPreloadFiles "$inputs" -OneToolAutoRun "$autorun" \
-         -ApplePersistenceIgnoreState YES "${EXTRA[@]}" > "$OUT/$name.log" 2>&1 &
+         -ApplePersistenceIgnoreState YES "${EXTRA[@]}" ${more[@]+"${more[@]}"} > "$OUT/$name.log" 2>&1 &
   local pid=$!
   sleep "$wait"
   if ! kill -0 "$pid" 2>/dev/null; then
@@ -58,6 +60,8 @@ run_case "21-pdf-to-text"     pdfToText       "$FILES/doc-stamped.pdf"          
 run_case "22-read-qr"         qrRead          "$FILES/qr.png"                      YES ""
 run_case "23-make-qr"         qrMake          ""                                   YES ""
 run_case "24-checksum"        checksum        "$FILES/doc.pdf"                     YES ""
+# Home: drop a file, pick "Under 1 MB" — the one-click path most people will use.
+run_case "25-home-quick-action" ""            "$FILES/photo2.png"                  YES "photo2-small.jpg" 12 underOneMB
 
 echo "Output folder:"; ls -la "$FILES"
 if [ "$failures" -gt 0 ]; then echo "$failures smoke check(s) failed"; exit 1; fi

@@ -212,6 +212,17 @@ enum ToolID: String, CaseIterable, Identifiable {
             || category.title.lowercased().contains(q) || keywords.contains { $0.contains(q) }
     }
 
+    /// Tools whose job is making files smaller (their savings count towards "Space saved").
+    var reducesSize: Bool {
+        switch self {
+        case .imageCompress, .imageResize, .pdfCompress, .videoCompress, .fitToSize: return true
+        default: return false
+        }
+    }
+
+    /// Shown on Home and in the command palette before anything is typed.
+    static let popular: [ToolID] = [.fitToSize, .imageCompress, .pdfMerge, .pdfCompress, .imageConvert, .copyText]
+
     /// Tools that work on files you drop in (the home screen suggests only these).
     var acceptsDroppedFiles: Bool {
         self != .screenshotLibrary && self != .cleanDesktop && self != .qrMake

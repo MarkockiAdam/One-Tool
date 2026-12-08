@@ -1,118 +1,130 @@
-# One Tool: UI improvement plan
+# One Tool: design spec
 
-**Goal:** make One Tool feel like Apple built it, and make every job take **one drag and one click**.
+> **The one rule:** a person arrives with a file and a goal ("make this small enough for Moodle").
+> One Tool should get them there with **one drop and one click**, and stay out of the way.
 
-One Tool now has **30 tools**. The current layout was designed for 15, so it needs to grow up.
-
----
-
-## 1. What's wrong today (from the CI screenshots)
-
-| Problem | Where | Why it matters |
-|---|---|---|
-| The sidebar is a long scrolling list of 30 tools | Every screen | Hard to scan. Students won't find "Fit to Size" or "Lock PDF". |
-| The home screen is mostly a wall of 30 cards | Home | The drop zone, the best part, is small and easy to miss. |
-| The file list shows generic icons, not thumbnails | Tool screens | You can't see *which* photo or page you're working on. |
-| Options, the button and the results are stacked in one tall column | Tool screens | The **Compress** button and the results often sit below the fold. |
-| Results are text only | Results | No preview, and you can't drag the result straight into Mail or Moodle. |
-| The title appears twice (window title + big header) | Tool screens | Wastes the most valuable space. |
-| There's no Settings window, no welcome screen and no favourites | App-wide | Every user gets the same app, and first-time users get no guidance. |
+Status: ✅ = built in this branch (not yet compiled, because CI is billing-locked) · ⏭ = next.
 
 ---
 
-## 2. The new design: 8 changes
+## 1. Principles (Apple's, applied to One Tool)
 
-### ① Home becomes "Drop anything" *(biggest impact)*
-- A **large drop area** fills the top half, with a soft animated outline when a file is dragged over it.
-- After a drop, show **action tiles for that file**, the way Zlurp does: `100 KB` · `PDF` · `JPG` · `Compress` · `Zip`. One click runs it immediately with smart defaults.
-- Under the drop area: **Recent results** (thumbnails you can drag out) and **Favourites** (tools you pinned).
-- A small line at the bottom builds trust and pride: *"You've saved 1.2 GB. Nothing was uploaded."*
+| Principle | What it means here |
+|---|---|
+| **Clarity** | One goal per screen. One primary button. Plain words: "Make smaller", not "Optimise". |
+| **Deference** | The user's files are the content, so show **real thumbnails**. Chrome is quiet: hairlines instead of boxes, monochrome icons, one accent colour. |
+| **Depth** | Home → tool → result. You always know where you are; the sidebar never moves. |
+| **Direct manipulation** | Drop files in and **drag results out** (to Mail, Messages, Finder). |
+| **Feedback** | Live progress in the bottom bar, then honest results: "6.4 MB → 2.7 MB (−58%)". |
+| **Forgiveness** | Originals are never touched. Every result can be shown, opened or moved to the Bin. |
+| **Simplicity** | Smart defaults first. Options are visible but never required. |
 
-### ② The sidebar: favourites first, folded categories
-- On top: **Home**, then **Favourites** (right-click any tool → *Pin*).
-- Below that: the 6 categories as **folding sections**, each showing its count ("PDF · 10"). Only the category you're in is open.
-- **⌘K command palette:** type "pdf 10mb" or "heic jpg" and press ↩. It is the fastest way for power users and keyboard users.
-
-### ③ The tool screen: two panes instead of one long column
-```
-┌──────────── Tool: Fit to Size ─────────────────────────────┐
-│  FILES (thumbnails)              │  OPTIONS (inspector)    │
-│  ┌────┐ ┌────┐ ┌────┐            │  Must be under: [10 MB] │
-│  │ 🖼 │ │ 📄 │ │ 🎬 │  + Add     │  ☐ Custom size          │
-│  └────┘ └────┘ └────┘            │                          │
-│  photo.jpg  essay.pdf  clip.mov  │  Save to: Same folder    │
-│                                  │                          │
-├──────────────────────────────────┴──────────────────────────┤
-│  3 files · 48 MB                      [ Make Smaller  ⌘↩ ]  │  ← always visible
-└─────────────────────────────────────────────────────────────┘
-```
-- **Real thumbnails** for every file, from Quick Look (`QLThumbnailGenerator`).
-- The **options sit in an inspector on the right**, so they never push the button down.
-- The **run bar is pinned to the bottom**, so the button is always visible.
-- After a run, each thumbnail flips to show its **result**: a size badge (`−73%`), a ✅, and a **drag handle**. Drag the result straight into Mail, Messages, Moodle or Finder.
-
-### ④ Before / after preview
-- **Images:** a draggable split slider (original | compressed) with the new file size, live as you move the quality slider.
-- **PDFs:** a page strip. This is where Rotate and the page editor will live.
-- **Video:** a scrubber with start/end handles for Trim and GIF, so nobody has to type "1:23".
-
-### ⑤ The Drop Shelf *(the "wow" feature, inspired by Zlurp's corner icon)*
-- Drag any file toward the **menu bar icon** or a **screen corner** and a small glass panel appears with 6 big targets: `100 KB` · `1 MB` · `PDF` · `JPG` · `Zip` · `Text`.
-- Drop on one and the result appears next to the original. There's no window and no clicks.
-- The targets can be customised in Settings.
-
-### ⑥ A visual language that feels native
-- **macOS 26 Liquid Glass:** use `.glassEffect()` for the run bar, the Drop Shelf and the palette (guarded with `if #available(macOS 26, *)`). Use `.regularMaterial` on macOS 14 and 15.
-- **Category colour = the icon tile colour** everywhere: sidebar, home and tool header. This is already started; we'll make it consistent.
-- **One spacing scale** (4 / 8 / 12 / 20 / 28 pt) and **one corner radius** (12 pt cards, 8 pt controls).
-- **SF Symbols with effects:** `.symbolEffect(.bounce)` on ✅ when a job finishes, and the drop arrow pulses while dragging. Turned off with *Reduce Motion*.
-- **Dark mode** checked on every screen (CI will screenshot both).
-
-### ⑦ Easy to read for everyone (dyslexia-friendly by design)
-- Short labels (2–4 words) and one idea per line. Keep the plain-language rule already in the plan.
-- Text is left-aligned, never italic, and never all caps (except watermark examples). Line length is under 70 characters.
-- High contrast: secondary text is at least 4.5:1 (some current grey captions fail this; fix them).
-- Supports **larger text** (Settings → Accessibility → Text size) with no clipping.
-- **VoiceOver:** every thumbnail, tile and button has a label; results are announced when a job finishes.
-- Every action has a **keyboard shortcut**: ⌘O add, ⌘↩ run, ⌘K palette, ⌘, Settings, ⌘⇧R show the result in Finder.
-
-### ⑧ Welcome, Settings and finishing touches
-- **Welcome (3 short screens):** "Drop anything" → "Nothing is uploaded" → "Turn on the menu bar helper". Skippable, shown once.
-- **Settings window (⌘,):**
-  - default save folder;
-  - what happens after a run (show in Finder / open / nothing);
-  - file name style (`photo-compressed.jpg` or `photo (small).jpg`);
-  - Drop Shelf targets;
-  - screenshot options;
-  - launch at login.
-- **Saved presets:** "Moodle upload = PDF under 10 MB". Shown as a tile on Home.
-- **Notifications** when a long job (video) finishes while you're in another app. **Progress on the Dock icon.**
-- **App icon:** the most important single design asset. Suggested direction: a rounded glass tile with a single bold multi-tool glyph in the 6 category colours.
+### Inspiration
+- **The reference screenshot** (SANROK): a warm paper sidebar with a folding tree, generous whitespace, a regular-weight headline with a small eyebrow above it, a hairline "meta row" (Date | Type | Version), and a dark primary button with a quiet outline button beside it.
+- **[Zlurp](https://zlurp.app/):** drop a file *on the result you want* ("100 KB", "PDF"). This became the Home **quick actions**.
+- **[xfiles.tech](https://xfiles.tech/):** many tools stay findable with clear groups, search, and a constant "no upload" promise.
 
 ---
 
-## 3. Build order
+## 2. Visual language ✅ (`App/Design/Theme.swift`)
 
-| Step | What | Size | Why first |
+**Colours: paper and ink, plus one green.** Every colour adapts to light and dark mode.
+
+| Token | Light | Dark | Used for |
 |---|---|---|---|
-| **U1** | Two-pane tool screen + pinned run bar + thumbnails + drag-out results | Medium | Fixes the biggest daily annoyance on every tool. |
-| **U2** | New Home (big drop area, action tiles, recents, favourites) + folding sidebar | Medium | First impression; makes 30 tools feel simple. |
-| **U3** | ⌘K palette + Settings window + Welcome | Small–medium | Polish that reviewers and power users notice. |
-| **U4** | Before/after previews + video scrubber | Medium | The "Apple Design Award" moments. |
-| **U5** | Drop Shelf (floating panel) + presets | Medium | The feature people tell friends about. Great for launch videos. |
-| **U6** | Liquid Glass pass, dark mode, accessibility audit, app icon | Small | Finishing pass before launch. |
+| `canvas` | #F7F5F1 | #1A1F1D | main content background |
+| `panel` | #EFECE6 | #212826 | sidebar, bottom bar |
+| `surface` | #FFFFFF | #252C2A | tiles, rows |
+| `well` | #F1EEE8 | #1F2523 | drop areas, search field |
+| `hairline` | ink 9% | white 10% | every divider (no heavy boxes) |
+| `ink` / `secondaryInk` | #1E2321 / #5C6460 | #E9EDEA / #A2ACA7 | text (secondary passes 4.5:1 contrast) |
+| `accent` | #2E4039 | #D3E2DA | the primary button (dark on paper, light on dark) |
+| `highlight` | #3F7A64 | #86C2A8 | focus, drop target, progress, success |
 
-## 4. How we'll know it works
-
-1. **CI screenshots** of every screen in light *and* dark mode, at normal and large text sizes.
-2. **Smoke tests** keep running every tool automatically (they already cover 24 cases).
-3. **5-student test:** ask "make this PDF small enough for Moodle" and time it. **Target: under 10 seconds** with no help.
-4. An accessibility audit with VoiceOver and Accessibility Inspector before launch.
+- **Type:** SF Pro. Page titles are 30 pt *regular* (calm, not shouty), with a 12 pt eyebrow above (icon + category). Body text is 13–14 pt with extra line spacing. No italics, no ALL CAPS, left-aligned (dyslexia-friendly).
+- **Spacing:** 4 · 8 · 12 · 20 · 28 · 40 pt. **Corners:** 8 pt for controls, 12 pt for tiles, 18 pt for the drop stage.
+- **Icons:** monochrome SF Symbols. Category colour appears only as a small tint on tool icons.
+- **Buttons:**
+  - **Primary:** filled ink, used once per screen.
+  - **Quiet:** an outline, for secondary actions.
+  - **Links:** for "Show in Finder".
 
 ---
 
-## 5. What we learned from the reference apps
+## 3. Structure
 
-- **[Zlurp](https://zlurp.app/):** its best idea is *drop the file on the result you want* ("100 KB", "MP4"). This is the model for the Home action tiles and the Drop Shelf.
-- **[xfiles.tech](https://xfiles.tech/):** hundreds of tools stay findable because of **clear categories + search + a constant "no upload" promise**. This is the model for the folding sidebar, the ⌘K palette and the "nothing was uploaded" line.
-- **[Clevershot](https://clevershot.app/):** it lives in the **menu bar** and works without opening a window. The Drop Shelf extends that idea from screenshots to every file.
+```
+┌─ Sidebar (paper) ─────┬─ Content (canvas) ────────────────────────────┐
+│ ◎ One Tool            │  eyebrow                                      │
+│ Private file tools…   │  Big calm title                               │
+│ [🔍 Find a tool  ⌘K]  │  one-line explanation                         │
+│                       │                                               │
+│ ⌂ Home                │  ┌──────── drop stage / files ─────────────┐  │
+│ ★ Favourites          │  │   thumbnails of YOUR files              │  │
+│ ▾ Screenshots         │  └─────────────────────────────────────────┘  │
+│ ▸ Images        4     │  Options (hairline section)                   │
+│ ▸ PDF          10     │  Results (thumbnail rows, drag out)           │
+│ ▸ Video & Audio 4     │                                               │
+│ ▸ Files         5     ├───────────────────────────────────────────────┤
+│ ▸ Utilities     3     │ 2 files · 7.9 MB   Save to ▾   [ Compress ⌘↩] │ ← always visible
+│ ⚙︎             ◐      │                                               │
+└───────────────────────┴───────────────────────────────────────────────┘
+```
+
+### 3.1 Sidebar ✅
+- A header with the app mark and a one-line promise ("Private file tools. Nothing leaves your Mac.").
+- A search field. **⌘K** opens the command palette from anywhere.
+- **Home**, **Favourites** (right-click any tool → *Add to Favourites*), and the 6 categories as **folding sections** with tool counts. The folding state is remembered.
+- Monochrome icons and a warm paper background.
+- Footer: Settings (⚙︎) and Appearance (◐ System / Light / Dark).
+
+### 3.2 Home: "What do you need to do?" ✅
+1. **The drop stage** is the hero. When idle it says "Drop files here" with *Choose Files…* (⌘O).
+2. **After a drop, it shows quick actions for those exact files**, each with a one-click outcome:
+   - **Images:** Make smaller · Under 1 MB · Convert to JPG (or PNG) · Make a PDF · Copy text · Zip
+   - **PDFs:** Make smaller · Under 10 MB · Combine (several) or Add page numbers (one) · Get text · Save pages as images · Zip
+   - **Videos:** Make smaller · Under 25 MB · Make a GIF · Get the audio · Zip
+   - **Archives:** Extract · **Mixed:** Combine into one PDF · Zip · **Anything else:** Zip
+
+   Results appear right there in the stage, ready to drag out. "**More tools for these files**" opens the full tool with the files already loaded, for fine control.
+3. **Recent results:** thumbnails you can drag straight into an email.
+4. **Popular tools:** 6 quiet rows. All 30 are in the sidebar.
+5. **A meta row footer:** `Tools 30 | Space saved 1.2 GB | Files uploaded None`.
+
+### 3.3 Tool screen ✅ (shared by all 30 tools)
+- Eyebrow (category) → title → one-line explanation.
+- **Files:** a drop well when empty. With files, it shows a **thumbnail grid** (Quick Look thumbnails), or a reorderable list for Merge and Images to PDF, where order matters.
+- **Options:** a hairline-separated section, never a heavy box.
+- **Results:** rows with a thumbnail, the size change, *Show in Finder*, and **drag to share**. The context menu has Open, Show in Finder and Move to Bin.
+- **A bottom bar that is always visible:** summary · *Save to* · progress · the one primary button (⌘↩).
+
+### 3.4 Command palette ✅ (⌘K)
+Type "pdf small" or "heic" and press ↩. Use ↑ and ↓ to move and Esc to close. With no query it shows favourites and popular tools.
+
+### 3.5 Settings ✅ (⌘,)
+- Appearance.
+- What happens when a job finishes (nothing / show in Finder).
+- Default save folder.
+- Menu bar icon.
+- Open at login.
+- Clear recent results.
+
+---
+
+## 4. Accessibility ✅
+- Text colours meet 4.5:1 contrast. Layouts work with larger text.
+- Every control has a VoiceOver label. Thumbnails are decorative and labelled by their file name.
+- Every key action has a keyboard shortcut: ⌘O add, ⌘↩ run, ⌘K find, ⌘0 Home, ⌘, Settings.
+- Hover states never carry the only meaning. Motion is limited to short fades and respects *Reduce Motion*.
+
+## 5. Next ⏭
+1. **Before/after preview:** a split slider for images and a page strip for PDFs.
+2. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
+3. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
+4. **Welcome** (3 screens) and the **app icon**.
+5. **Video scrubber** with handles for Trim and GIF, so nobody types times.
+
+## 6. How we check it
+- CI screenshots of every screen (light and dark).
+- 25 automated smoke runs, including a Home quick action.
+- **5-student test:** "make this PDF small enough for Moodle". Target: **under 10 seconds**, no help.

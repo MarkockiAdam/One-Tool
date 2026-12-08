@@ -13,12 +13,24 @@ struct OneToolApp: App {
             ContentView()
                 .environmentObject(appState)
                 .environmentObject(screenshots)
-                .frame(minWidth: 880, minHeight: 580)
+                .frame(minWidth: 900, minHeight: 600)
         }
-        .defaultSize(width: 1120, height: 740)
+        .defaultSize(width: 1180, height: 780)
+        .windowToolbarStyle(.unifiedCompact)
         .commands {
             SidebarCommands()
             CommandGroup(replacing: .newItem) {}
+            CommandMenu("Go") {
+                Button("Home") { appState.selection = .home }
+                    .keyboardShortcut("0", modifiers: .command)
+                Button("Find a Tool…") { appState.showPalette = true }
+                    .keyboardShortcut("k", modifiers: .command)
+            }
+        }
+
+        Settings {
+            SettingsView()
+                .environmentObject(screenshots)
         }
 
         MenuBarExtra("One Tool", systemImage: "camera.viewfinder", isInserted: $showMenuBarIcon) {
@@ -39,6 +51,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.activate(ignoringOtherApps: true)
         MainActor.assumeIsolated {
+            AppearanceChoice.current.apply()
             ScreenshotService.shared.start()
         }
     }

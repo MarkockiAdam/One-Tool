@@ -6,18 +6,23 @@ enum SidebarItem: Hashable {
     case tool(ToolID)
 }
 
-/// App-wide navigation plus files handed from the home screen to a tool.
+/// App-wide navigation, favourites, and files handed from Home to a tool.
 @MainActor
 final class AppState: ObservableObject {
     @Published var selection: SidebarItem? = .home
+    @Published var showPalette = false
+    @Published private(set) var favourites: [ToolID] = []
     private var pendingFiles: [URL] = []
     private var autoRun = false
+    /// A Home quick action the automated UI test asked for.
+    private(set) var pendingQuickAction: QuickAction?
     /// True when launched by the automated UI test.
     let isAutomated: Bool
 
     init() {
         // Launch arguments used by the automated UI smoke test (see scripts/smoke-test.sh):
         //   -OneToolOpenTool imageCompress -OneToolPreloadFiles "/a.png|/b.png" -OneToolAutoRun YES
+        //   -OneToolQuickAction underOneMB (with no tool: runs a Home quick action)
         let defaults = UserDefaults.standard
         isAutomated = defaults.bool(forKey: "OneToolAutoRun")
         if let raw = defaults.string(forKey: "OneToolOpenTool"), let tool = ToolID(rawValue: raw) {
@@ -26,7 +31,11 @@ final class AppState: ObservableObject {
         if let files = defaults.string(forKey: "OneToolPreloadFiles"), !files.isEmpty {
             pendingFiles = files.split(separator: "|").map { URL(fileURLWithPath: String($0)) }
         }
+        pendingQuickAction = defaults.string(forKey: "OneToolQuickAction").flatMap(QuickAction.init(rawValue:))
         autoRun = isAutomated
+        favourites = (defaults.string(forKey: PrefKey.favourites) ?? "")
+            .split(separator: ",")
+            .compactMap { ToolID(rawValue: String($0)) }
     }
 
     func open(_ tool: ToolID, with files: [URL] = []) {
@@ -42,5 +51,23 @@ final class AppState: ObservableObject {
     func takeAutoRun() -> Bool {
         defer { autoRun = false }
         return autoRun
+    }
+
+    func takeQuickAction() -> QuickAction? {
+        defer { pendingQuickAction = nil }
+        return pendingQuickAction
+    }
+
+    // MARK: Favourites
+
+    func isFavourite(_ tool: ToolID) -> Bool { favourites.contains(tool) }
+
+    func toggleFavourite(_ tool: ToolID) {
+        if let index = favourites.firstIndex(of: tool) {
+            favourites.remove(at: index)
+        } else {
+            favourites.append(tool)
+        }
+        UserDefaults.standard.set(favourites.map(\.rawValue).joined(separator: ","), forKey: PrefKey.favourites)
     }
 }

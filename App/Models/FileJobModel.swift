@@ -104,6 +104,11 @@ final class FileJobModel: ObservableObject {
 
     init(policy: InputPolicy) {
         self.policy = policy
+        // Settings → "Save results to" (empty means next to the original).
+        if let path = UserDefaults.standard.string(forKey: PrefKey.defaultOutputFolder), !path.isEmpty,
+           FileInfo.isDirectory(URL(fileURLWithPath: path)) {
+            outputFolder = URL(fileURLWithPath: path)
+        }
     }
 
     var totalInputBytes: Int64 { inputs.reduce(0) { $0 + FileInfo.size(of: $1) } }
@@ -146,6 +151,13 @@ final class FileJobModel: ObservableObject {
         inputs = []
         results = []
         notice = nil
+    }
+
+    /// Keeps the files, forgets the last run (to try something else with the same files).
+    func clearResults() {
+        guard !isRunning else { return }
+        results = []
+        progress = 0
     }
 
     func chooseFiles() {

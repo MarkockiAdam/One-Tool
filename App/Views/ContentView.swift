@@ -2,59 +2,214 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject private var appState: AppState
-    @State private var searchText = ""
+    @AppStorage(PrefKey.appearance) private var appearance = AppearanceChoice.system.rawValue
 
     var body: some View {
         NavigationSplitView {
-            SidebarView(selection: $appState.selection, searchText: searchText)
-                .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 300)
+            SidebarView()
+                .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 320)
         } detail: {
-            switch appState.selection {
-            case .tool(let tool):
-                ToolDetailView(tool: tool)
-                    .id(tool) // fresh state for each tool
-            case .home, .none:
-                HomeView()
+            Group {
+                switch appState.selection {
+                case .tool(let tool):
+                    ToolDetailView(tool: tool)
+                        .id(tool) // fresh state for each tool
+                case .home, .none:
+                    HomeView()
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Theme.canvas)
         }
-        .searchable(text: $searchText, placement: .sidebar, prompt: "Search tools")
+        .tint(Theme.highlight)
+        .sheet(isPresented: $appState.showPalette) {
+            CommandPalette()
+                .environmentObject(appState)
+        }
+        .onAppear { (AppearanceChoice(rawValue: appearance) ?? .system).apply() }
+        .onChange(of: appearance) { _, value in (AppearanceChoice(rawValue: value) ?? .system).apply() }
     }
 }
 
+// MARK: - Sidebar
+
 struct SidebarView: View {
-    @Binding var selection: SidebarItem?
-    let searchText: String
+    @EnvironmentObject private var appState: AppState
+    @AppStorage(PrefKey.collapsedCategories) private var collapsedRaw = ""
+    @AppStorage(PrefKey.appearance) private var appearance = AppearanceChoice.system.rawValue
+
+    private var collapsed: Set<String> {
+        Set(collapsedRaw.split(separator: ",").map(String.init))
+    }
 
     var body: some View {
-        List(selection: $selection) {
-            if searchText.isEmpty {
-                Label("All Tools", systemImage: "square.grid.2x2")
-                    .tag(SidebarItem.home)
-            }
-            ForEach(ToolCategory.allCases) { category in
-                let tools = category.tools.filter { $0.matches(searchText) }
-                if !tools.isEmpty {
-                    Section(category.title) {
-                        ForEach(tools) { tool in
-                            Label {
-                                Text(tool.title)
-                            } icon: {
-                                Image(systemName: tool.symbol).foregroundStyle(category.color)
-                            }
-                            .tag(SidebarItem.tool(tool))
+        VStack(spacing: 0) {
+            header
+            FindToolButton { appState.showPalette = true }
+                .padding(.horizontal, 12)
+                .padding(.bottom, Theme.Space.s)
+            List(selection: $appState.selection) {
+                Label {
+                    Text("Home")
+                } icon: {
+                    Image(systemName: "house").foregroundStyle(Theme.secondaryInk)
+                }
+                .tag(SidebarItem.home)
+
+                if !appState.favourites.isEmpty {
+                    Section("Favourites") {
+                        ForEach(appState.favourites) { tool in
+                            ToolSidebarRow(tool: tool)
+                        }
+                    }
+                }
+
+                ForEach(ToolCategory.allCases) { category in
+                    Section(isExpanded: isExpanded(category)) {
+                        ForEach(category.tools) { tool in
+                            ToolSidebarRow(tool: tool)
+                        }
+                    } header: {
+                        HStack {
+                            Text(category.title)
+                            Spacer()
+                            Text("\(category.tools.count)")
+                                .monospacedDigit()
+                                .foregroundStyle(Theme.secondaryInk)
                         }
                     }
                 }
             }
+            .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
+            Hairline()
+            footer
         }
-        .listStyle(.sidebar)
-        .overlay {
-            if !searchText.isEmpty && ToolID.allCases.allSatisfy({ !$0.matches(searchText) }) {
-                ContentUnavailableView.search(text: searchText)
+        .background(Theme.panel)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: Theme.Space.s) {
+                AppMark(size: 22)
+                Text("One Tool")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.ink)
+            }
+            Text("Private file tools for your Mac. Nothing is uploaded.")
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.secondaryInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.top, Theme.Space.s)
+        .padding(.bottom, Theme.Space.m)
+    }
+
+    private var footer: some View {
+        HStack {
+            SettingsLink {
+                Image(systemName: "gearshape")
+            }
+            .buttonStyle(.borderless)
+            .help("Settings (⌘,)")
+            .accessibilityLabel("Settings")
+            Spacer()
+            Menu {
+                Picker("Appearance", selection: $appearance) {
+                    ForEach(AppearanceChoice.allCases) { choice in
+                        Label(choice.title, systemImage: choice.symbol).tag(choice.rawValue)
+                    }
+                }
+                .pickerStyle(.inline)
+            } label: {
+                Image(systemName: (AppearanceChoice(rawValue: appearance) ?? .system).symbol)
+            }
+            .menuStyle(.button)
+            .buttonStyle(.borderless)
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help("Appearance")
+            .accessibilityLabel("Appearance")
+        }
+        .foregroundStyle(Theme.secondaryInk)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+    }
+
+    private func isExpanded(_ category: ToolCategory) -> Binding<Bool> {
+        Binding(
+            get: { !collapsed.contains(category.rawValue) },
+            set: { expanded in
+                var set = collapsed
+                if expanded { set.remove(category.rawValue) } else { set.insert(category.rawValue) }
+                collapsedRaw = set.sorted().joined(separator: ",")
+            }
+        )
+    }
+}
+
+private struct ToolSidebarRow: View {
+    let tool: ToolID
+    @EnvironmentObject private var appState: AppState
+
+    var body: some View {
+        Label {
+            Text(tool.title)
+        } icon: {
+            Image(systemName: tool.symbol).foregroundStyle(Theme.secondaryInk)
+        }
+        .tag(SidebarItem.tool(tool))
+        .contextMenu {
+            Button(appState.isFavourite(tool) ? "Remove from Favourites" : "Add to Favourites") {
+                appState.toggleFavourite(tool)
             }
         }
     }
 }
+
+/// Looks like a search field; opens the command palette (one way to search, everywhere).
+struct FindToolButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                Text("Find a tool")
+                Spacer()
+                Text("⌘K").font(.system(size: 11))
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(Theme.secondaryInk)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(RoundedRectangle(cornerRadius: Theme.Radius.control).fill(Theme.well))
+            .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(Theme.hairline))
+            .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.control))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Find a tool")
+        .accessibilityHint("Opens search. Shortcut: Command K.")
+    }
+}
+
+/// The app's mark: a small ink tile.
+struct AppMark: View {
+    var size: CGFloat = 22
+
+    var body: some View {
+        Image(systemName: "square.grid.2x2")
+            .font(.system(size: size * 0.5, weight: .medium))
+            .foregroundStyle(Theme.onAccent)
+            .frame(width: size, height: size)
+            .background(RoundedRectangle(cornerRadius: size * 0.28).fill(Theme.accent))
+            .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Tool routing
 
 struct ToolDetailView: View {
     let tool: ToolID

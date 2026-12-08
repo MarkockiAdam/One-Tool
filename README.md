@@ -23,7 +23,15 @@
 | **Files** | Fit to Size (e.g. under 100 KB or 25 MB) · Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
 | **Utilities** | Make QR code (link, text, Wi-Fi) · Read QR & barcodes · File checksum (SHA-256, SHA-1, MD5) |
 
-> 🎨 UI redesign plan: [docs/UI-PLAN.md](docs/UI-PLAN.md)
+## How it works
+
+1. **Drop files on Home.** One Tool sees what they are and offers the few jobs that make sense: *Make smaller*, *Under 1 MB*, *Combine into PDF*, *Copy text*…
+2. **Click one.** The result appears with a preview. Drag it straight into Mail, Slack or a browser.
+3. Need control? **Fine-tune** opens the full tool with every option. Press **⌘K** to find any tool by typing what you want to do.
+
+Originals are never changed. Everything runs on your Mac.
+
+> 🎨 Design spec: [docs/UI-PLAN.md](docs/UI-PLAN.md)
 
 ## Run it on your Mac
 
