@@ -33,6 +33,7 @@
   }
   a { color: inherit; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  [hidden] { display: none !important; }
   hr, .rule { border: 0; height: 1px; background: var(--hairline); margin: 0; }
 
   /* Nav */
@@ -63,13 +64,18 @@
   .btn:active { transform: scale(.98); }
   .btn-primary { background: var(--accent); color: var(--on-accent); }
   .btn-primary:hover { opacity: .92; }
-  .btn-primary[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+  /* Before the first release: a calm outline, full-strength text, not clickable. */
+  .btn.soon { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); cursor: default; }
+  .btn.soon:hover { opacity: 1; }
+  .btn.soon:active { transform: none; }
+  .btn.soon svg { display: none; }
   .btn-quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); font-weight: 500; }
   .btn-quiet:hover { background: var(--well); }
   .btn svg { width: 18px; height: 18px; }
   .fineprint { font-size: 13px; color: var(--ink2); margin-top: 14px; min-height: 20px; }
   .notice { display: none; margin-top: 16px; padding: 12px 16px; border-radius: 10px; background: var(--well); font-size: 15px; color: var(--ink2); max-width: 560px; }
   .notice.show { display: block; }
+  .notice a { color: var(--ink); font-weight: 500; }
 
   /* Meta row */
   .meta { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 56px; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
@@ -172,7 +178,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
         Download for Mac
       </a>
-      <a class="btn btn-quiet" href="#install">How to install</a>
+      <a id="how-to-install" class="btn btn-quiet" href="#install">How to install</a>
     </div>
     <div id="fineprint" class="fineprint">macOS 14 Sonoma or later · Apple silicon and Intel</div>
     <div id="notice" class="notice" role="status"></div>
@@ -240,7 +246,7 @@
     <span class="eyebrow">Install</span>
     <h2>Ready in under a minute.</h2>
     <ol>
-      <li><span>Click <b>Download for Mac</b> above, then open <b>One-Tool.dmg</b> from your Downloads.</span></li>
+      <li><span id="step1">Click <b>Download for Mac</b> above, then open <b>One-Tool.dmg</b> from your Downloads.</span></li>
       <li><span>Drag <b>One Tool</b> into the <b>Applications</b> folder.</span></li>
       <li><span>Open One Tool from Launchpad or Applications, and drop your first file.</span></li>
     </ol>
@@ -277,10 +283,36 @@
     var isMac = /Macintosh|Mac OS X/.test(navigator.userAgent) && !('ontouchend' in document);
     var onPhone = /iPhone|iPad|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
 
+    var repo = 'https://github.com/MarkockiAdam/One-Tool';
+    var phoneText = 'One Tool is a Mac app. Open this page on your Mac to download it.';
+
     function say(text) { notice.textContent = text; notice.classList.add('show'); }
     function mb(bytes) { return (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0) + ' MB'; }
 
-    if (onPhone) say('One Tool is a Mac app. Open this page on your Mac to download it.');
+    // No release yet: one clear message, no dead link, no "—" placeholders.
+    function comingSoon() {
+      button.removeAttribute('href');           // not a link any more, so it can't be clicked or tabbed to
+      button.setAttribute('aria-disabled', 'true');
+      button.classList.remove('btn-primary');
+      button.classList.add('soon');
+      button.lastChild.textContent = ' Coming soon';
+      document.getElementById('how-to-install').hidden = true;   // nothing to install yet
+      document.getElementById('m-version').textContent = 'Soon';
+      document.getElementById('m-size').textContent = 'Soon';
+      document.getElementById('step1').innerHTML =
+        'When it’s ready, click <b>Download for Mac</b> above. Then open <b>One-Tool.dmg</b> from your Downloads.';
+      notice.textContent = onPhone
+        ? 'One Tool is a Mac app. The first version is almost ready. '
+        : 'The first version is almost ready. ';
+      var watch = document.createElement('a');
+      watch.href = repo;
+      watch.textContent = 'Watch on GitHub';
+      notice.appendChild(watch);
+      notice.appendChild(document.createTextNode(' to hear when it’s out.'));
+      notice.classList.add('show');
+    }
+
+    if (onPhone) say(phoneText);
 
     fetch('https://api.github.com/repos/MarkockiAdam/One-Tool/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
@@ -296,11 +328,7 @@
           'Version ' + version + ' · ' + mb(asset.size) + ' · ' + date + ' · macOS 14 Sonoma or later · Apple silicon and Intel';
       })
       .catch(function (why) {
-        if (why === 404 || why === 'no-dmg') {
-          button.setAttribute('aria-disabled', 'true');
-          button.lastChild.textContent = ' Coming soon';
-          if (!onPhone) say('The first version is being prepared. Check back soon.');
-        }
+        if (why === 404 || why === 'no-dmg') comingSoon();
         // Any other error (offline, rate limit): keep the direct download link, it still works.
       });
     if (!isMac && !onPhone) document.getElementById('fineprint').textContent += ' · You’re not on a Mac right now';
