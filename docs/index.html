@@ -54,6 +54,7 @@
     mix-blend-mode: multiply;
   }
   @media (prefers-color-scheme: dark) { body::before { mix-blend-mode: screen; } }
+  a, button, summary { -webkit-tap-highlight-color: transparent; }
   a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   :focus-visible { outline: 2px solid var(--highlight); outline-offset: 3px; border-radius: 4px; }
   .wrap { max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; }
@@ -70,7 +71,7 @@
     border-bottom: 1px solid var(--hairline);
   }
   .top .wrap { display: flex; align-items: center; gap: 28px; height: 60px; font-size: 15px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; margin-right: auto; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; text-decoration: none; margin-right: auto; white-space: nowrap; }
   .brand img { width: 26px; height: 26px; display: block; }
   .top nav { display: flex; gap: 24px; }
   .top nav a { text-decoration: none; color: var(--ink2); }
@@ -85,7 +86,7 @@
   }
   .btn:hover { background: color-mix(in srgb, var(--accent) 88%, var(--canvas)); }
   .btn:active { transform: translateY(1px); }
-  .btn-small { height: 34px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
+  .btn-small { white-space: nowrap; height: 34px; padding: 0 14px; font-size: 14px; border-radius: 8px; }
   .btn .ico { width: 18px; height: 18px; stroke-width: 2; }
   /* Before the first release: a calm outline, full-strength text, not clickable. */
   .btn.soon { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline); cursor: default; }
@@ -111,27 +112,20 @@
   .notice.show { display: block; }
   .notice a { color: var(--ink); }
 
-  /* ---------- Demo band ---------- */
+  /* ---------- The app, big ---------- */
   .band { background: var(--panel); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); overflow: hidden; }
-  .band .wrap { padding-top: 64px; }
-  .try { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 0 0 40px; }
-  .try .lead { font-family: var(--serif); font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; margin-right: 6px; }
-  .try button {
-    border: 0; background: none; padding: 4px 0; cursor: pointer; color: var(--ink2);
-    font: 500 17px/1.2 var(--sans); border-bottom: 1.5px solid transparent; transition: color .2s ease, border-color .2s ease;
-  }
-  .try button:hover { color: var(--ink); }
-  .try button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--ink); }
-
+  .band .wrap { padding-top: 72px; padding-bottom: 64px; }
   .shot { margin: 0; }
   .shot img {
     display: block; width: 100%; max-width: 1000px; height: auto; margin: 0 auto;
     filter: drop-shadow(0 30px 40px rgba(36,52,46,.28)) drop-shadow(0 4px 10px rgba(36,52,46,.14));
-    transition: opacity .25s ease;
   }
-  .shot img.fade { opacity: 0; }
-  .shot figcaption { max-width: 1000px; margin: 28px auto 0; padding-bottom: 64px; font-size: 15px; color: var(--ink2); }
   @media (prefers-color-scheme: dark) { .shot img { filter: drop-shadow(0 30px 40px rgba(0,0,0,.55)); } }
+  /* Three steps under the screenshot */
+  .flow { list-style: none; margin: 48px auto 0; padding: 0; max-width: 1000px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: f; }
+  .flow li { counter-increment: f; padding-top: 16px; border-top: 1px solid var(--ink); color: var(--ink2); font-size: 16px; }
+  .flow li b { display: block; color: var(--ink); font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1; margin-bottom: 6px; }
+  .flow li b::before { content: counter(f) ". "; color: var(--highlight); }
 
   /* ---------- Sections: label on the left, content on the right ---------- */
   .sec { padding-top: 120px; }
@@ -141,20 +135,43 @@
   .sec-body { display: grid; grid-template-columns: repeat(12, 1fr); gap: 32px; }
   .sec-body > .content { grid-column: 4 / span 9; }
 
-  /* What it does: four plain examples with real numbers */
-  .uses { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; }
-  .use { padding: 26px 0 34px; border-top: 1px solid var(--hairline); }
-  .use h3 { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.1; margin: 0 0 10px; }
-  .use p { margin: 0 0 18px; color: var(--ink2); max-width: 38ch; }
-  .receipt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font: 13.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+  /* What it does: one real screen per job, text and picture side by side */
+  .tour { display: grid; row-gap: 120px; }
+  .chapter { display: grid; grid-template-columns: repeat(12, 1fr); gap: 32px; align-items: center; }
+  .chapter .text { grid-column: 1 / span 4; }
+  .chapter .stage { grid-column: 5 / span 8; }
+  .chapter.flip .text { grid-column: 9 / span 4; grid-row: 1; }
+  .chapter.flip .stage { grid-column: 1 / span 8; grid-row: 1; }
+  .chapter .n { font: 13px/1 var(--mono); color: var(--highlight); margin: 0 0 14px; }
+  .chapter h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 3.6vw, 46px); line-height: 1.02; letter-spacing: -.015em; margin: 0 0 16px; text-wrap: balance; }
+  .chapter p { margin: 0 0 20px; color: var(--ink2); max-width: 34ch; text-wrap: pretty; }
+  .chapter .uses-tool { font-size: 14.5px; color: var(--ink2); padding-top: 12px; border-top: 1px solid var(--hairline); max-width: 34ch; }
+  .chapter .uses-tool b { color: var(--ink); font-weight: 500; }
+  .stage { margin: 0; background: var(--panel); border-radius: 18px; padding: clamp(20px, 4vw, 48px); display: flex; justify-content: center; align-items: center; }
+  .stage img {
+    display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px var(--hairline), 0 24px 40px -18px rgba(36,52,46,.35);
+  }
+  .stage.small img { width: auto; max-width: 100%; border-radius: 14px; }
+  @media (prefers-color-scheme: dark) { .stage img { box-shadow: 0 0 0 1px var(--hairline), 0 24px 40px -18px rgba(0,0,0,.6); } }
+  .receipt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 20px; font: 13.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; color: var(--ink); }
   .receipt .arrow { color: var(--highlight); }
   .receipt .muted { color: var(--ink2); }
+  /* Small facts after the tour */
+  .facts { list-style: none; margin: 120px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .facts li { padding-top: 16px; border-top: 1px solid var(--hairline); color: var(--ink2); }
+  .facts b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+  kbd { font: 500 .9em var(--sans); padding: 1px 6px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--hairline); background: var(--surface); color: var(--ink); }
 
   /* All 30 tools: an index */
   .index { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 40px; row-gap: 44px; align-items: start; }
-  .group h3 { font-size: 15px; font-weight: 600; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); }
+  .group summary { display: flex; align-items: baseline; gap: 10px; list-style: none; pointer-events: none; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--hairline); }
+  .group summary::-webkit-details-marker { display: none; }
+  .group h3 { font-size: 15px; font-weight: 600; margin: 0; }
+  .group .count, .group .chev { display: none; }
   .group ol { list-style: none; margin: 0; padding: 0; }
-  .group li { display: grid; grid-template-columns: 34px 1fr; padding: 7px 0; border-bottom: 1px solid var(--hairline); font-size: 15.5px; }
+  .group li { display: grid; grid-template-columns: 34px 1fr; padding: 10px 0 11px; border-bottom: 1px solid var(--hairline); font-size: 15.5px; line-height: 1.4; }
+  .group li span:last-child { font-weight: 500; }
+  .group li small { display: block; font-size: 14px; font-weight: 400; color: var(--ink2); margin-top: 2px; }
   .group li .num { color: var(--ink2); font-size: 12.5px; padding-top: 3px; }
 
   /* Privacy statement */
@@ -192,25 +209,59 @@
     .sec-head { row-gap: 14px; margin-bottom: 44px; }
     .sec-body > .content { grid-column: 1 / -1; }
     .index { grid-template-columns: 1fr 1fr; }
+    .chapter .text, .chapter.flip .text { grid-column: 1 / -1; grid-row: 1; }
+    .chapter .stage, .chapter.flip .stage { grid-column: 1 / -1; grid-row: 2; }
+    .chapter p, .chapter .uses-tool { max-width: 52ch; }
+    .tour { row-gap: 88px; }
+    .facts { grid-template-columns: 1fr; gap: 20px; margin-top: 88px; }
     .statement .proof p { grid-column: 1 / span 10; }
     .closing h2, .closing .cta { grid-column: 1 / -1; }
   }
   @media (max-width: 640px) {
-    .wrap { padding-left: 20px; padding-right: 20px; }
     .top nav { display: none; }
+    .top .wrap { gap: 12px; }
     .hero { padding-top: 56px; padding-bottom: 64px; }
     h1 { margin-bottom: 36px; }
-    .band .wrap { padding-top: 44px; padding-left: 12px; padding-right: 12px; }
-    .try { padding: 0 8px; gap: 4px 18px; }
-    .try .lead { width: 100%; margin-bottom: 4px; }
+    .band .wrap { padding-top: 36px; padding-bottom: 44px; }
+    .flow { grid-template-columns: 1fr; gap: 20px; margin-top: 32px; }
+    .flow li b { font-size: 26px; }
     .sec { padding-top: 88px; }
-    .uses { grid-template-columns: 1fr; }
+    .stage { border-radius: 14px; }
     .index { grid-template-columns: 1fr; }
-    .steps { grid-template-columns: 1fr; row-gap: 28px; }
+    .steps { grid-template-columns: 1fr; }
     .help { grid-template-columns: 1fr; gap: 16px; }
     .statement { padding-top: 104px; }
     .statement .proof p { grid-column: 1 / -1; }
     .closing { padding-top: 112px; }
+    /* Phone: bigger headline, closer screenshots, tap-friendly lists */
+    /* 12 columns with 32px gaps need 352px, wider than a phone: use one column */
+    .hero-grid, .sec-head, .sec-body, .chapter, .statement .proof, .closing { grid-template-columns: minmax(0, 1fr); column-gap: 0; }
+    .hero-grid { row-gap: 32px; }
+    .chapter { row-gap: 28px; }
+    .hero-grid > *, .sec-head > *, .sec-body > *, .chapter > *, .statement .proof > *, .closing > * { grid-column: 1 / -1 !important; }
+    h1 { font-size: 16.4vw; letter-spacing: -.03em; }
+    .lede { font-size: 19px; }
+    .cta .btn { flex: 1 1 100%; height: 56px; font-size: 17px; }
+    .cta .side-link { flex: 1 1 100%; text-align: center; padding: 4px 0; }
+    .shot img { border-radius: 12px; filter: none; box-shadow: 0 0 0 1px var(--hairline), 0 18px 36px -16px rgba(36,52,46,.4); }
+    .stage { margin: 0 -8px; padding: 14px; }
+    .stage.small { padding: 24px 14px; }
+    .chapter h3 { font-size: 36px; }
+    .chapter .text { padding-top: 0; }
+    .sec-head h2 { font-size: 44px; }
+    .group summary { pointer-events: auto; cursor: pointer; margin: 0; padding: 16px 0; align-items: center; }
+    .group h3 { font-size: 17px; }
+    .group .count { display: inline; margin-left: auto; font-size: 14px; color: var(--ink2); }
+    .group .chev { display: block; color: var(--ink2); transition: transform .2s ease; }
+    .group[open] .chev { transform: rotate(180deg); }
+    .group[open] ol { padding-bottom: 12px; }
+    .index { row-gap: 0; }
+    .steps li { display: grid; grid-template-columns: 44px 1fr; align-items: baseline; padding-top: 14px; }
+    .steps li::before { font-size: 34px; margin: 0; }
+    .steps { row-gap: 18px; }
+    .closing .cta .btn { flex: 1 1 100%; }
+    .wrap { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+    footer.wrap { padding-bottom: max(44px, env(safe-area-inset-bottom)); flex-direction: column; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -224,6 +275,8 @@
 <!-- Icon -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 </svg>
 
 <header class="top">
@@ -255,66 +308,97 @@
     </div>
   </section>
 
-  <!-- Real screenshots of the app, light or dark to match the visitor's Mac -->
-  <section class="band" aria-label="See the app">
+  <!-- The real app, light or dark to match the visitor's Mac -->
+  <section class="band" aria-label="How it works">
     <div class="wrap">
-      <div class="try" role="group" aria-label="Pick a screen">
-        <span class="lead">This is the real app.</span>
-        <button type="button" data-shot="home" aria-pressed="true">Drop a photo</button>
-        <button type="button" data-shot="compress" aria-pressed="false">Make it smaller</button>
-        <button type="button" data-shot="merge" aria-pressed="false">Merge PDFs</button>
-      </div>
       <figure class="shot">
         <picture>
-          <source id="shot-dark" srcset="screenshots/home-dark.webp" media="(prefers-color-scheme: dark)">
-          <img id="shot-img" src="screenshots/home-light.webp" width="1200" height="820" alt="One Tool's Home screen with a photo dropped in. It shows six jobs that fit a photo, like Make smaller and Under 1 MB.">
+          <source srcset="screenshots/home-phone-dark.webp" media="(max-width: 640px) and (prefers-color-scheme: dark)" width="500" height="426"><source srcset="screenshots/home-phone-light.webp" media="(max-width: 640px)" width="500" height="426"><source srcset="screenshots/home-dark.webp" media="(prefers-color-scheme: dark)">
+          <img src="screenshots/home-light.webp" width="1200" height="820" alt="One Tool’s Home screen with a photo dropped in. It shows six jobs that fit a photo, like Make smaller and Under 1 MB.">
         </picture>
-        <figcaption id="shot-caption" aria-live="polite">Drop a photo on Home. One Tool shows only the jobs that fit it.</figcaption>
       </figure>
+      <ol class="flow">
+        <li><b>Drop a file.</b>A photo, a PDF, a video or a whole folder.</li>
+        <li><b>Pick a job.</b>One Tool shows only the jobs that fit what you dropped.</li>
+        <li><b>Get a new file.</b>It’s saved next to the old one. Drag it straight into Mail.</li>
+      </ol>
     </div>
   </section>
 
   <section id="uses" class="sec wrap" aria-labelledby="uses-title">
     <div class="sec-head"><span class="label">What it does</span><h2 id="uses-title">The jobs you used to search the web for.</h2></div>
-    <div class="sec-body"><div class="content uses">
-      <article class="use">
-        <h3>Get it under the limit</h3>
-        <p>The form says 10 MB at most? Pick “Under 10 MB”. One Tool keeps the best quality that still fits.</p>
-        <div class="receipt"><span>Lease-2026.pdf</span><span class="muted">18.6 MB</span><span class="arrow">→</span><span>9.7 MB</span></div>
+    <div class="tour">
+      <article class="chapter">
+        <div class="text">
+          <p class="n">01</p>
+          <h3>Get it under the size limit.</h3>
+          <p>The form says 1 MB at most? Pick the size. One Tool keeps the best quality that still fits. Then drag the slider to compare before and after.</p>
+          <div class="receipt"><span>IMG_2041.jpg</span><span class="muted">5.1 MB</span><span class="arrow">→</span><span>945 KB</span></div>
+          <p class="uses-tool">Tool: <b>Fit to Size</b>. Works with photos, PDFs and videos.</p>
+        </div>
+        <figure class="stage"><picture><source srcset="screenshots/fit-phone-dark.webp" media="(max-width: 640px) and (prefers-color-scheme: dark)" width="480" height="660"><source srcset="screenshots/fit-phone-light.webp" media="(max-width: 640px)" width="480" height="660"><source srcset="screenshots/fit-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/fit-light.webp" width="924" height="770" loading="lazy" alt="Fit to Size after a run. The photo went from 5.1 MB to 945 KB, and a slider compares before and after."></picture></figure>
       </article>
-      <article class="use">
-        <h3>Copy the words out of a picture</h3>
-        <p>Screenshots, a photo of a whiteboard, a scanned letter. The text goes to your clipboard, ready to paste.</p>
-        <div class="receipt"><span>Screenshot at 09.41.png</span><span class="arrow">→</span><span>214 words copied</span></div>
+      <article class="chapter flip">
+        <div class="text">
+          <p class="n">02</p>
+          <h3>Copy the words out of a picture.</h3>
+          <p>A screenshot, a photo of a whiteboard, a scanned letter. One Tool reads the text and puts it on your clipboard, ready to paste.</p>
+          <div class="receipt"><span>Lunch notes.png</span><span class="arrow">→</span><span>6 lines copied</span></div>
+          <p class="uses-tool">Tool: <b>Copy Text from Image</b>. PDF to Text does the same for scans.</p>
+        </div>
+        <figure class="stage"><picture><source srcset="screenshots/copytext-phone-dark.webp" media="(max-width: 640px) and (prefers-color-scheme: dark)" width="480" height="365"><source srcset="screenshots/copytext-phone-light.webp" media="(max-width: 640px)" width="480" height="365"><source srcset="screenshots/copytext-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/copytext-light.webp" width="924" height="788" loading="lazy" alt="Copy Text from Image. A photo of lunch notes has been read, and its six lines of text are shown and copied."></picture></figure>
       </article>
-      <article class="use">
-        <h3>Do a whole folder at once</h3>
-        <p>Drop one photo or two hundred. Every file is done the same way, while you get on with your day.</p>
-        <div class="receipt"><span>212 photos</span><span class="muted">1.38 GB</span><span class="arrow">→</span><span>402 MB</span></div>
+      <article class="chapter">
+        <div class="text">
+          <p class="n">03</p>
+          <h3>No window needed.</h3>
+          <p>Start dragging any file, and a small shelf slides in at the edge of your screen. Drop the file on it, pick a job, then drag the result out.</p>
+          <p class="uses-tool">Feature: <b>Drop Shelf</b>. You can switch it off in Settings.</p>
+        </div>
+        <figure class="stage small"><picture><source srcset="screenshots/shelf-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/shelf-light.webp" width="300" height="339" loading="lazy" alt="The Drop Shelf with a photo on it. It offers Make smaller, Under 1 MB, Convert to PNG and Make a PDF."></picture></figure>
       </article>
-      <article class="use">
-        <h3>Your original stays as it was</h3>
-        <p>Every result is a new file, saved next to the old one. Nothing you drop is changed or deleted.</p>
-        <div class="receipt"><span>Lease-2026.pdf</span><span class="arrow">+</span><span>Lease-2026-smaller.pdf</span></div>
+      <article class="chapter flip">
+        <div class="text">
+          <p class="n">04</p>
+          <h3>Cut a clip by dragging.</h3>
+          <p>Drag the two green handles to keep just the part you want. Videos are cut without losing quality. Make a GIF the same way.</p>
+          <p class="uses-tool">Tools: <b>Trim Video or Audio</b> and <b>Video to GIF</b>.</p>
+        </div>
+        <figure class="stage"><picture><source srcset="screenshots/trim-phone-dark.webp" media="(max-width: 640px) and (prefers-color-scheme: dark)" width="480" height="405"><source srcset="screenshots/trim-phone-light.webp" media="(max-width: 640px)" width="480" height="405"><source srcset="screenshots/trim-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/trim-light.webp" width="924" height="516" loading="lazy" alt="Trim Video or Audio with a 12-second clip. A filmstrip with two green handles picks the part to keep."></picture></figure>
       </article>
-    </div></div>
+      <article class="chapter">
+        <div class="text">
+          <p class="n">05</p>
+          <h3>Put files together.</h3>
+          <p>PDFs and photos, in the order you choose. You see every page of the new PDF straight away.</p>
+          <div class="receipt"><span>A PDF + a photo</span><span class="arrow">→</span><span>Merged.pdf</span><span class="muted">4 pages</span></div>
+          <p class="uses-tool">Tool: <b>Merge PDFs</b>. Split PDF does the opposite.</p>
+        </div>
+        <figure class="stage"><picture><source srcset="screenshots/merge-detail-phone-dark.webp" media="(max-width: 640px) and (prefers-color-scheme: dark)" width="480" height="540"><source srcset="screenshots/merge-detail-phone-light.webp" media="(max-width: 640px)" width="480" height="540"><source srcset="screenshots/merge-detail-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/merge-detail-light.webp" width="924" height="660" loading="lazy" alt="Merge PDFs with a PDF and a photo in order. The finished PDF is ready, and its pages are shown below."></picture></figure>
+      </article>
+    </div>
+    <ul class="facts">
+      <li><b>Your original stays as it was.</b>Every result is a new file. Nothing you drop is changed or deleted.</li>
+      <li><b>Do a whole folder at once.</b>Drop one photo or two hundred. Each one is done the same way.</li>
+      <li><b>Find any tool by typing.</b>Press <kbd>⌘K</kbd> and type what you want, like “smaller” or “GIF”.</li>
+    </ul>
   </section>
 
   <section id="tools" class="sec wrap" aria-labelledby="tools-title">
     <div class="sec-head"><span class="label">All 30 tools</span><h2 id="tools-title">One app instead of thirty websites.</h2></div>
     <div class="index">
-      <div class="group"><h3>Screenshots</h3><ol>
-        <li><span class="num">01</span>Screenshot Library</li><li><span class="num">02</span>Mark Up &amp; Redact</li><li><span class="num">03</span>Copy Text from Image</li><li><span class="num">04</span>Clean Up Desktop</li></ol></div>
-      <div class="group"><h3>Images</h3><ol>
-        <li><span class="num">05</span>Compress Images</li><li><span class="num">06</span>Convert Images</li><li><span class="num">07</span>Resize Images</li><li><span class="num">08</span>Crop Image</li></ol></div>
-      <div class="group"><h3>PDF</h3><ol>
-        <li><span class="num">09</span>Merge PDFs</li><li><span class="num">10</span>Images to PDF</li><li><span class="num">11</span>Split PDF</li><li><span class="num">12</span>Compress PDF</li><li><span class="num">13</span>PDF to Images</li><li><span class="num">14</span>PDF to Text</li><li><span class="num">15</span>Watermark &amp; Page Numbers</li><li><span class="num">16</span>Rotate PDF Pages</li><li><span class="num">17</span>Lock PDF with Password</li><li><span class="num">18</span>Unlock PDF</li></ol></div>
-      <div class="group"><h3>Video &amp; Audio</h3><ol>
-        <li><span class="num">19</span>Compress Video</li><li><span class="num">20</span>Trim Video or Audio</li><li><span class="num">21</span>Video to GIF</li><li><span class="num">22</span>Extract Audio</li></ol></div>
-      <div class="group"><h3>Files &amp; Archives</h3><ol>
-        <li><span class="num">23</span>Fit to Size</li><li><span class="num">24</span>Zip Files</li><li><span class="num">25</span>Unzip / Extract</li><li><span class="num">26</span>Split Large File</li><li><span class="num">27</span>Join Split Files</li></ol></div>
-      <div class="group"><h3>Utilities</h3><ol>
-        <li><span class="num">28</span>Make QR Code</li><li><span class="num">29</span>Read QR &amp; Barcodes</li><li><span class="num">30</span>Check File Fingerprint</li></ol></div>
+      <details class="group" open><summary><h3>Screenshots</h3><span class="count">4 tools</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><ol>
+        <li><span class="num">01</span><span>Screenshot Library<small>Every screenshot, named for what’s in it. Search by the words inside.</small></span></li><li><span class="num">02</span><span>Mark Up &amp; Redact<small>Arrows, boxes, highlights and text. Hide private details.</small></span></li><li><span class="num">03</span><span>Copy Text from Image<small>Get the text from a screenshot, photo or scan.</small></span></li><li><span class="num">04</span><span>Clean Up Desktop<small>Move screenshots off your Desktop into monthly folders.</small></span></li></ol></details>
+      <details class="group" open><summary><h3>Images</h3><span class="count">4 tools</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><ol>
+        <li><span class="num">05</span><span>Compress Images<small>Smaller photos for email, uploads and storage.</small></span></li><li><span class="num">06</span><span>Convert Images<small>HEIC, PNG, JPEG, TIFF, GIF and BMP, any way round.</small></span></li><li><span class="num">07</span><span>Resize Images<small>To a size or a percentage. Crop to a shape if you like.</small></span></li><li><span class="num">08</span><span>Crop Image<small>Drag to crop one image exactly.</small></span></li></ol></details>
+      <details class="group" open><summary><h3>PDF</h3><span class="count">10 tools</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><ol>
+        <li><span class="num">09</span><span>Merge PDFs<small>PDFs and images into one PDF, in your order.</small></span></li><li><span class="num">10</span><span>Images to PDF<small>Photos or scans into a single PDF.</small></span></li><li><span class="num">11</span><span>Split PDF<small>Into single pages, chunks or the pages you pick.</small></span></li><li><span class="num">12</span><span>Compress PDF<small>Smaller PDFs that fit upload limits.</small></span></li><li><span class="num">13</span><span>PDF to Images<small>Save every page as a PNG or JPEG.</small></span></li><li><span class="num">14</span><span>PDF to Text<small>All the text in a PDF as a text file. Scans too.</small></span></li><li><span class="num">15</span><span>Watermark &amp; Page Numbers<small>Add “DRAFT”, your name or page numbers.</small></span></li><li><span class="num">16</span><span>Rotate PDF Pages<small>Turn sideways pages the right way up.</small></span></li><li><span class="num">17</span><span>Lock PDF with Password<small>Only people with the password can open it.</small></span></li><li><span class="num">18</span><span>Unlock PDF<small>Remove a password you know.</small></span></li></ol></details>
+      <details class="group" open><summary><h3>Video &amp; Audio</h3><span class="count">4 tools</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><ol>
+        <li><span class="num">19</span><span>Compress Video<small>Smaller videos, using your Mac’s video chip.</small></span></li><li><span class="num">20</span><span>Trim Video or Audio<small>Keep just the part you need.</small></span></li><li><span class="num">21</span><span>Video to GIF<small>A short clip as a looping GIF.</small></span></li><li><span class="num">22</span><span>Extract Audio<small>Save the sound of a video as an .m4a file.</small></span></li></ol></details>
+      <details class="group" open><summary><h3>Files &amp; Archives</h3><span class="count">5 tools</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><ol>
+        <li><span class="num">23</span><span>Fit to Size<small>Get a file under a size you pick, like 1 MB.</small></span></li><li><span class="num">24</span><span>Zip Files<small>Files and folders into one .zip.</small></span></li><li><span class="num">25</span><span>Unzip / Extract<small>Open zip, 7z, rar, tar.gz and more.</small></span></li><li><span class="num">26</span><span>Split Large File<small>Cut a huge file into parts.</small></span></li><li><span class="num">27</span><span>Join Split Files<small>Put the parts back into one file.</small></span></li></ol></details>
+      <details class="group" open><summary><h3>Utilities</h3><span class="count">3 tools</span><svg class="ico chev" aria-hidden="true"><use href="#i-chev"/></svg></summary><ol>
+        <li><span class="num">28</span><span>Make QR Code<small>For a link, some text or your Wi-Fi.</small></span></li><li><span class="num">29</span><span>Read QR &amp; Barcodes<small>Find the link or text inside a code.</small></span></li><li><span class="num">30</span><span>Check File Fingerprint<small>Prove a download or copy is exactly the same.</small></span></li></ol></details>
     </div>
   </section>
 
@@ -328,8 +412,8 @@
     <div class="sec-body"><div class="content">
       <ol class="steps">
         <li><span id="step1">Click <b>Download for Mac</b>. Then open <b>One-Tool.dmg</b> from your Downloads.</span></li>
-        <li>Drag <b>One Tool</b> into the <b>Applications</b> folder.</li>
-        <li>Open One Tool from Launchpad or Applications. Drop your first file.</li>
+        <li><span>Drag <b>One Tool</b> into the <b>Applications</b> folder.</span></li>
+        <li><span>Open One Tool from Launchpad or Applications. Drop your first file.</span></li>
       </ol>
       <div class="help">
         <div><h3>macOS says it can’t check the app?</h3><p>This can happen with apps from outside the App Store. You only need to do this once.</p></div>
@@ -354,37 +438,13 @@
 </footer>
 
 <script>
-  // ---------- Screenshot switcher ----------
+  // ---------- Tool list: tap to open a group on phones ----------
   (function () {
-    var SHOTS = {
-      home:     ['One Tool’s Home screen with a photo dropped in. It shows six jobs that fit a photo, like Make smaller and Under 1 MB.',
-                 'Drop a photo on Home. One Tool shows only the jobs that fit it.'],
-      compress: ['Compress Images after a run. A before-and-after slider shows the photo went from 5.1 MB to 2.9 MB.',
-                 'Compress Images: 5.1 MB down to 2.9 MB. Drag the slider to compare before and after.'],
-      merge:    ['Merge PDFs with a PDF and a photo in order, and the finished PDF’s pages below.',
-                 'Merge PDFs: put the files in order and get one PDF. The original files stay as they were.']
-    };
-    var img = document.getElementById('shot-img');
-    var dark = document.getElementById('shot-dark');
-    var caption = document.getElementById('shot-caption');
-    var buttons = document.querySelectorAll('.try button');
-    function show(name) {
-      img.classList.add('fade');
-      setTimeout(function () {
-        img.src = 'screenshots/' + name + '-light.webp';
-        dark.srcset = 'screenshots/' + name + '-dark.webp';
-        img.alt = SHOTS[name][0];
-        caption.textContent = SHOTS[name][1];
-        img.classList.remove('fade');
-      }, 150);
-      buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.shot === name)); });
-    }
-    buttons.forEach(function (b) { b.addEventListener('click', function () { show(b.dataset.shot); }); });
-    // Fetch the other screens once the page has loaded, so switching is instant.
-    window.addEventListener('load', function () {
-      var mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      ['compress', 'merge'].forEach(function (n) { new Image().src = 'screenshots/' + n + '-' + mode + '.webp'; });
-    });
+    var phone = matchMedia('(max-width: 640px)');
+    var groups = document.querySelectorAll('.group');
+    function fit() { groups.forEach(function (g, i) { g.open = !phone.matches || i === 0; }); }
+    fit();
+    phone.addEventListener('change', fit);
   })();
 
   // ---------- Download: newest release, or a clear "Coming soon" ----------
@@ -400,7 +460,7 @@
 
     // No release yet: one clear message, no dead links.
     function comingSoon() {
-      buttons.forEach(function (b) {
+      if (!onPhone) buttons.forEach(function (b) {
         b.removeAttribute('href');               // not a link any more, so it can't be clicked or tabbed to
         b.setAttribute('aria-disabled', 'true');
         b.classList.add('soon');
@@ -420,14 +480,29 @@
       notice.classList.add('show');
     }
 
-    if (onPhone) say('One Tool is a Mac app. Open this page on your Mac to download it.');
+    // On a phone you can't install a Mac app, so the buttons send this page to your Mac instead.
+    function sendToMac() {
+      var url = location.href.split('#')[0];
+      buttons.forEach(function (b) {
+        b.href = url;
+        b.querySelector('use').setAttribute('href', '#i-share');
+        b.querySelector('.label').textContent = b.classList.contains('btn-small') ? 'Send to Mac' : 'Send to my Mac';
+        b.addEventListener('click', function (e) {
+          e.preventDefault();
+          if (navigator.share) { navigator.share({ title: 'One Tool for Mac', url: url }).catch(function () {}); return; }
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { b.querySelector('.label').textContent = 'Link copied'; });
+        });
+      });
+      say('One Tool is a Mac app. Send this page to your Mac, then download it there.');
+    }
+    if (onPhone) sendToMac();
 
     fetch('https://api.github.com/repos/MarkockiAdam/One-Tool/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
       .then(function (release) {
         var asset = (release.assets || []).filter(function (a) { return /\.dmg$/i.test(a.name); })[0];
         if (!asset) throw 'no-dmg';
-        buttons.forEach(function (b) { b.href = asset.browser_download_url; });
+        if (!onPhone) buttons.forEach(function (b) { b.href = asset.browser_download_url; });
         version.textContent = (release.tag_name || '').replace(/^v/, '') + ' · ' + mb(asset.size);
       })
       .catch(function (why) {
