@@ -38,8 +38,9 @@ enum Theme {
         static let stage: CGFloat = 18
     }
 
-    /// Readable line length for the main column.
-    static let contentWidth: CGFloat = 820
+    /// The main column, margins included. The window has one fixed size (`MainWindow`),
+    /// so this fills the space beside the 270 pt sidebar evenly.
+    static let contentWidth: CGFloat = 930
 }
 
 extension Color {

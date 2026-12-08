@@ -13,9 +13,11 @@ struct OneToolApp: App {
             ContentView()
                 .environmentObject(appState)
                 .environmentObject(screenshots)
-                .frame(minWidth: 900, minHeight: 600)
+                // One fixed size, so every screen looks the way it was designed.
+                .frame(width: MainWindow.size.width, height: MainWindow.size.height)
+                .background(MainWindow.Configurator())
         }
-        .defaultSize(width: 1180, height: 780)
+        .windowResizability(.contentSize)
         .windowToolbarStyle(.unifiedCompact)
         .commands {
             CommandGroup(replacing: .newItem) {}
@@ -39,6 +41,32 @@ struct OneToolApp: App {
             MenuBarContent()
                 .environmentObject(appState)
                 .environmentObject(screenshots)
+        }
+    }
+}
+
+/// The main window has one size. It can't be resized or made full screen.
+enum MainWindow {
+    /// Large and roomy. On a small screen it shrinks just enough to fit.
+    static let size: CGSize = {
+        let ideal = CGSize(width: 1200, height: 780)
+        guard let screen = NSScreen.main?.visibleFrame.size else { return ideal }
+        return CGSize(width: min(ideal.width, screen.width - 40), height: min(ideal.height, screen.height - 20))
+    }()
+
+    /// Turns off full screen and the green zoom button for the window it sits in.
+    struct Configurator: NSViewRepresentable {
+        func makeNSView(context: Context) -> NSView { WindowHook() }
+        func updateNSView(_ nsView: NSView, context: Context) {}
+
+        private final class WindowHook: NSView {
+            override func viewDidMoveToWindow() {
+                super.viewDidMoveToWindow()
+                guard let window else { return }
+                window.collectionBehavior.remove(.fullScreenPrimary)
+                window.collectionBehavior.insert(.fullScreenNone)
+                window.standardWindowButton(.zoomButton)?.isEnabled = false
+            }
         }
     }
 }

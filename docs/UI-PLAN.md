@@ -131,6 +131,11 @@ Five short pages on first launch. Reopen from **Help → Welcome to One Tool**.
 **Skip** jumps to Set up, so nobody misses it. On first launch the screenshot watcher does not start until Welcome is done, so no macOS prompt appears without a reason. **Start using One Tool** asks for the folder if it was not asked yet.
 The usage text macOS shows is set in `project.yml` (`NSDesktopFolderUsageDescription` and friends).
 
+### 3.16 One window size ✅ (`MainWindow` in `App/OneToolApp.swift`)
+The main window is always 1200 × 780: big and easy to read. It can't be resized, and full screen is off (the green button is greyed out).
+On a screen too small for it, the window shrinks just enough to fit.
+The sidebar is fixed at 270 pt. The main column (`Theme.contentWidth`, 930 pt with margins) fills the rest evenly.
+
 ### 3.15 Installer window ✅ (`scripts/make-dmg.sh`)
 The `.dmg` opens to a 660 × 400 window on paper: the mark, "Install One Tool", the app on the left, an arrow, and Applications on the right. `scripts/make-dmg-background.swift` draws the picture (1x and 2x). The release script uses it.
 

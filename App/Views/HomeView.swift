@@ -157,7 +157,7 @@ struct HomeView: View {
             Text(actions.isEmpty ? "One Tool can’t do anything with these yet." : "Pick the result you want")
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.secondaryInk)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 180), spacing: Theme.Space.s)], alignment: .leading,
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: Theme.Space.s)], alignment: .leading,
                       spacing: Theme.Space.s) {
                 ForEach(Array(actions.enumerated()), id: \.element) { index, action in
                     QuickActionTile(action: action, isFirst: index == 0) { start(action) }

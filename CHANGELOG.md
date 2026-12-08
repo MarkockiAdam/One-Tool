@@ -2,6 +2,13 @@
 
 Every release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Changed
+
+- The window has one fixed size, 1200 × 780. It can't be resized or made full screen, so every screen always looks right.
+- The sidebar has a fixed width, and long tool names fit.
+
 ## [0.2.0] - 2026-12-08
 
 ### Added

@@ -14,7 +14,8 @@ struct ContentView: View {
                 // Without this the sidebar refuses to shrink, the window content grows taller than the window,
                 // and the bottom bar and sidebar footer are cut off.
                 .frame(minHeight: 0, maxHeight: .infinity)
-                .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 320)
+                // A fixed width, so the sidebar can't be dragged wider or narrower.
+                .navigationSplitViewColumnWidth(min: 270, ideal: 270, max: 270)
         } detail: {
             Group {
                 switch appState.selection {
