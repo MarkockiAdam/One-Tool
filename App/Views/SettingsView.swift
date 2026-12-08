@@ -10,6 +10,7 @@ struct SettingsView: View {
     @AppStorage(PrefKey.afterRun) private var afterRun = AfterRunChoice.nothing.rawValue
     @AppStorage(PrefKey.defaultOutputFolder) private var outputPath = ""
     @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
+    @AppStorage(PrefKey.dropShelf) private var dropShelf = true
 
     var body: some View {
         Form {
@@ -48,6 +49,15 @@ struct SettingsView: View {
                 ))
             }
 
+            Section {
+                Toggle("Show the Drop Shelf when you drag files", isOn: $dropShelf)
+            } header: {
+                Text("Drop Shelf")
+            } footer: {
+                Text("Start dragging any file and a small shelf appears at the right of the screen. Drop the file on it, then pick what you want.")
+                    .foregroundStyle(Theme.secondaryInk)
+            }
+
             Section("Recent results") {
                 LabeledContent("Space saved so far", value: FileInfo.formatted(recents.savedBytes))
                 Button("Clear Recent Results") { recents.clear() }
@@ -56,7 +66,7 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 500)
+        .frame(width: 480, height: 600)
         .tint(Theme.control)
     }
 

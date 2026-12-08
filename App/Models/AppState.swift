@@ -14,6 +14,8 @@ final class AppState: ObservableObject {
     /// The 3-page Welcome. Shown once, on first launch (never during the automated UI test).
     @Published var showWelcome = false
     @Published private(set) var favourites: [ToolID] = []
+    /// Goes up each time files are handed to Home from outside (the Drop Shelf), so Home picks them up.
+    @Published private(set) var homeFilesToken = 0
     private var pendingFiles: [URL] = []
     private var autoRun = false
     /// A Home quick action the automated UI test asked for.
@@ -44,6 +46,12 @@ final class AppState: ObservableObject {
     func open(_ tool: ToolID, with files: [URL] = []) {
         pendingFiles = files
         selection = .tool(tool)
+    }
+
+    func openHome(with files: [URL]) {
+        pendingFiles = files
+        selection = .home
+        homeFilesToken += 1
     }
 
     func takePendingFiles() -> [URL] {

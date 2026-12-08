@@ -13,6 +13,7 @@ enum PrefKey {
     static let recentResults = "recentResults"
     static let savedBytes = "savedBytes"
     static let hasSeenWelcome = "hasSeenWelcome"
+    static let dropShelf = "dropShelf"
 }
 
 enum AppearanceChoice: String, CaseIterable, Identifiable {
