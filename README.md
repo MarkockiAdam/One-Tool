@@ -35,14 +35,14 @@ Originals are never changed. Everything runs on your Mac.
 
 ## Download
 
-**[Download One Tool for Mac →](https://markockiadam.github.io/one-tool/)** (macOS 14 or later, Apple silicon and Intel)
+**[Download One Tool for Mac →](https://markockiadam.github.io/One-Tool/)** (macOS 14 or later, Apple silicon and Intel)
 
 ## Run it on your Mac
 
 Requirements: macOS 14+, Xcode 26+, [Homebrew](https://brew.sh).
 
 ```bash
-git clone https://github.com/markockiadam/one-tool.git One-Tool
+git clone https://github.com/MarkockiAdam/One-Tool.git One-Tool
 cd One-Tool
 make setup   # installs XcodeGen, makes the Xcode project
 make open    # then press ⌘R

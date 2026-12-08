@@ -19,7 +19,7 @@ It **never** touches your own files.
 
 ## 2. Install it the normal way
 
-1. Open the website in **Safari**: https://markockiadam.github.io/one-tool/
+1. Open the website in **Safari**: https://markockiadam.github.io/One-Tool/
 2. Click **Download for Mac**.
 3. Open **One-Tool.dmg** from Downloads.
 4. Drag **One Tool** into **Applications**.

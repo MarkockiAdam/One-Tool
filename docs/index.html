@@ -156,7 +156,7 @@
       <li><a href="#how">How it works</a></li>
       <li><a href="#tools">Tools</a></li>
       <li><a href="#install">Install</a></li>
-      <li><a href="https://github.com/markockiadam/one-tool">GitHub</a></li>
+      <li><a href="https://github.com/MarkockiAdam/One-Tool">GitHub</a></li>
     </ul>
   </nav>
   <hr>
@@ -166,7 +166,7 @@
     <h1>Every file job, one drop away.</h1>
     <p class="lede">Make files smaller, turn photos into a PDF, copy text from a screenshot. Drop the files, pick the job, done.</p>
     <div class="actions">
-      <a id="download" class="btn btn-primary" href="https://github.com/markockiadam/one-tool/releases/latest/download/One-Tool.dmg">
+      <a id="download" class="btn btn-primary" href="https://github.com/MarkockiAdam/One-Tool/releases/latest/download/One-Tool.dmg">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
         Download for Mac
       </a>
@@ -263,7 +263,7 @@
 
   <footer>
     <span>© 2026 One Tool</span>
-    <span><a href="https://github.com/markockiadam/one-tool/releases">All versions</a> · <a href="https://github.com/markockiadam/one-tool">Source code</a></span>
+    <span><a href="https://github.com/MarkockiAdam/One-Tool/releases">All versions</a> · <a href="https://github.com/MarkockiAdam/One-Tool">Source code</a></span>
   </footer>
 </div>
 
@@ -280,7 +280,7 @@
 
     if (onPhone) say('One Tool is a Mac app. Open this page on your Mac to download it.');
 
-    fetch('https://api.github.com/repos/markockiadam/one-tool/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+    fetch('https://api.github.com/repos/MarkockiAdam/One-Tool/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
       .then(function (release) {
         var asset = (release.assets || []).filter(function (a) { return /\.dmg$/i.test(a.name); })[0];

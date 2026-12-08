@@ -30,7 +30,7 @@ Open **Terminal** and paste these lines one at a time. Replace `MySSD` with your
 
 ```bash
 cd /Volumes/MySSD
-git clone https://github.com/markockiadam/one-tool.git One-Tool
+git clone https://github.com/MarkockiAdam/One-Tool.git One-Tool
 cd One-Tool
 make setup
 ```
