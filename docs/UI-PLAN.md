@@ -127,12 +127,22 @@ Three short pages on first launch. Reopen from **Help → Welcome to One Tool**.
 Four paper tiles on ink green. The top-left tile is lit in the accent green: one tool for the job.
 The sidebar mark and the website use the same design. To change it, edit the script and run `swift scripts/make-icon.swift`.
 
+### 3.8 Polish pass ✅ (December 2026)
+All 28 screens were checked in light and dark mode. Fixed:
+- **The bottom bar was cut off on every tool.** The sidebar refused to shrink, so the window content was 55 pt taller than the window. The main button and the sidebar footer are visible again.
+- **One green everywhere.** The app's accent colour (`AccentColor`) and `Theme.control` (#3F7A64) replace system blue in the sidebar selection, links, toggles and segmented controls. White text on it passes contrast in both modes.
+- **Text links** use `TextLinkStyle` (accent green, underline on hover).
+- **Drop-down menus** show their text in ink, not green.
+- **Selected sidebar rows** keep their icon (it turns white).
+- **Make QR, Clean Up Desktop and Screenshot Library** now use the shared `ToolPage` layout: same margins, hairline sections instead of boxes, one primary button in the bottom bar.
+- **No repeats:** the file count shows once (bottom bar), result rows don't repeat the file name, and tools that make no files hide "Save to".
+- **Home chips** wrap to fit full tool names (`FlowLayout`) instead of cutting them off.
+
 ## 5. Next ⏭
-1. **Polish pass:** a design review of every screen in light and dark, then fixes.
-2. **Before/after preview:** a split slider for images and a page strip for PDFs.
-3. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
-4. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
-5. **Video scrubber** with handles for Trim and GIF, so nobody types times.
+1. **Before/after preview:** a split slider for images and a page strip for PDFs.
+2. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
+3. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
+4. **Video scrubber** with handles for Trim and GIF, so nobody types times.
 
 ## 6. How we check it
 - CI screenshots of every screen (light and dark).

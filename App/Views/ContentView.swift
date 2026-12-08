@@ -7,6 +7,9 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             SidebarView()
+                // Without this the sidebar refuses to shrink, the window content grows taller than the window,
+                // and the bottom bar and sidebar footer are cut off.
+                .frame(minHeight: 0, maxHeight: .infinity)
                 .navigationSplitViewColumnWidth(min: 220, ideal: 250, max: 320)
         } detail: {
             Group {
@@ -21,7 +24,7 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.canvas)
         }
-        .tint(Theme.highlight)
+        .tint(Theme.control)
         .sheet(isPresented: $appState.showPalette) {
             CommandPalette()
                 .environmentObject(appState)
@@ -55,7 +58,7 @@ struct SidebarView: View {
                 Label {
                     Text("Home")
                 } icon: {
-                    Image(systemName: "house").foregroundStyle(Theme.secondaryInk)
+                    Image(systemName: "house").foregroundStyle(.secondary)
                 }
                 .tag(SidebarItem.home)
 
@@ -162,7 +165,7 @@ private struct ToolSidebarRow: View {
         Label {
             Text(tool.title)
         } icon: {
-            Image(systemName: tool.symbol).foregroundStyle(Theme.secondaryInk)
+            Image(systemName: tool.symbol).foregroundStyle(.secondary)
         }
         .tag(SidebarItem.tool(tool))
         .contextMenu {

@@ -31,7 +31,7 @@ struct WelcomeView: View {
         }
         .frame(width: 580, height: 470)
         .background(Theme.canvas)
-        .tint(Theme.highlight)
+        .tint(Theme.control)
     }
 
     // MARK: Pages
@@ -107,7 +107,7 @@ struct WelcomeView: View {
             Spacer()
             if !isLastPage {
                 Button("Skip") { finish() }
-                    .buttonStyle(.link)
+                    .buttonStyle(TextLinkStyle())
                     .foregroundStyle(Theme.secondaryInk)
                     .keyboardShortcut(.cancelAction)
             }
