@@ -36,7 +36,7 @@ The website lives in `docs/index.html`. To publish it:
 
 1. Open the repo on GitHub, then go to **Settings → Pages**.
 2. Under **Source**, choose **Deploy from a branch**.
-3. Choose the branch `claude/sleepy-cori-203an5` (or `main` once merged) and the folder **/docs**. Click **Save**.
+3. Choose the branch `main` and the folder **/docs**. Click **Save**.
 4. After about a minute, the site is live at **https://markockiadam.github.io/one-tool/**.
 
 > GitHub Pages builds the site on GitHub's own servers. If your GitHub account has a billing lock, Pages may wait until it is cleared. To check the site without publishing it, open `docs/index.html` on your Mac.

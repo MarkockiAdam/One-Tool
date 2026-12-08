@@ -30,7 +30,7 @@ Open **Terminal** and paste these lines one at a time. Replace `MySSD` with your
 
 ```bash
 cd /Volumes/MySSD
-git clone -b claude/sleepy-cori-203an5 https://github.com/markockiadam/one-tool.git One-Tool
+git clone https://github.com/markockiadam/one-tool.git One-Tool
 cd One-Tool
 make setup
 ```
@@ -40,8 +40,6 @@ make setup
 - checks that Xcode is installed;
 - installs **XcodeGen**, which makes the Xcode project, and **gh**, the GitHub command-line tool;
 - creates `OneTool.xcodeproj`.
-
-> Once this branch is merged into `main`, leave out `-b claude/sleepy-cori-203an5`.
 
 ## 4. Run the app
 
