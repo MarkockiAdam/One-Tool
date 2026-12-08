@@ -3,10 +3,13 @@ import SwiftUI
 struct ContentView: View {
     @EnvironmentObject private var appState: AppState
     @AppStorage(PrefKey.appearance) private var appearance = AppearanceChoice.system.rawValue
+    /// The sidebar is always shown: it is how people find every tool.
+    @State private var columns = NavigationSplitViewVisibility.all
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             SidebarView()
+                .toolbar(removing: .sidebarToggle)
                 // Without this the sidebar refuses to shrink, the window content grows taller than the window,
                 // and the bottom bar and sidebar footer are cut off.
                 .frame(minHeight: 0, maxHeight: .infinity)
@@ -23,6 +26,10 @@ struct ContentView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.canvas)
+        }
+        .onChange(of: columns) { _, value in
+            // Dragging the divider shut (or any other path) springs the sidebar back.
+            if value != .all { columns = .all }
         }
         .tint(Theme.control)
         .sheet(isPresented: $appState.showPalette) {
