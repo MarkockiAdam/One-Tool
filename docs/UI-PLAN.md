@@ -160,10 +160,16 @@ All 28 screens were checked in light and dark mode. Fixed:
 - **Several results:** click a row to preview it.
 - Works on Home quick actions too. Code: `App/Views/PreviewViews.swift`.
 
+### 3.12 Liquid Glass ✅
+- One helper, `glassSurface(in:)` in `Theme.swift`. It uses Liquid Glass on macOS 26 and later, and a frosted material on macOS 14 and 15.
+- **Bottom bar:** a floating glass pane, inset from the edges. The page scrolls on underneath it. A light paper tint keeps the text behind it quiet. Its corner radius is the button radius plus the padding, so the corners nest.
+- **⌘K palette:** sits on glass (the sheet behind it is clear).
+- **Before/after:** the size labels and the slider knob are glass.
+- Older macOS keeps the hairline and bar background.
+
 ## 5. Next ⏭
-1. **Liquid Glass** (macOS 26) for the bottom bar and palette, falling back to materials on macOS 14 and 15.
-2. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
-3. **Video scrubber** with handles for Trim and GIF, so nobody types times.
+1. **The Drop Shelf:** drag any file to a screen corner or the menu bar icon, then drop it on "100 KB", "PDF" or "Zip" without opening the window.
+2. **Video scrubber** with handles for Trim and GIF, so nobody types times.
 
 ## 6. How we check it
 - CI screenshots of every screen (light and dark).

@@ -76,7 +76,7 @@ struct CommandPalette: View {
             .padding(.vertical, 10)
         }
         .frame(width: 540)
-        .background(Theme.canvas)
+        .modifier(PaletteBackground())
         .onAppear { focused = true }
         .onChange(of: query) { highlighted = 0 }
         .onExitCommand { dismiss() }
@@ -90,5 +90,18 @@ struct CommandPalette: View {
     private func open(_ tool: ToolID) {
         appState.open(tool)
         dismiss()
+    }
+}
+
+/// Liquid Glass behind the palette on macOS 26 and later (the sheet itself is made clear); plain paper before that.
+private struct PaletteBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26, *) {
+            content
+                .glassSurface(in: RoundedRectangle(cornerRadius: Theme.Radius.stage, style: .continuous))
+                .presentationBackground(.clear)
+        } else {
+            content.background(Theme.canvas)
+        }
     }
 }

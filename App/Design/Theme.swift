@@ -486,3 +486,19 @@ struct FlowLayout: Layout {
         return rows
     }
 }
+
+// MARK: - Liquid Glass
+
+extension View {
+    /// Liquid Glass on macOS 26 and later; a frosted material on macOS 14 and 15.
+    @ViewBuilder
+    /// `tint` washes the glass with paper, for bars that sit over busy text.
+    func glassSurface<S: Shape>(in shape: S, interactive: Bool = false, tint: Color? = nil) -> some View {
+        if #available(macOS 26, *) {
+            let glass: Glass = tint.map { Glass.regular.tint($0) } ?? .regular
+            glassEffect(interactive ? glass.interactive() : glass, in: shape)
+        } else {
+            background(shape.fill(.regularMaterial))
+        }
+    }
+}
