@@ -2,6 +2,12 @@
 
 Every release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **AI apps (MCP):** Claude and other AI apps can use 7 of One Tool's tools on your Mac. Click Settings → AI apps → Copy Setup for AI Apps. See [docs/AI-APPS.md](docs/AI-APPS.md).
+
 ## [0.2.1] - 2026-12-08
 
 ### Changed

@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(PrefKey.defaultOutputFolder) private var outputPath = ""
     @AppStorage("showMenuBarIcon") private var showMenuBarIcon = true
     @AppStorage(PrefKey.dropShelf) private var dropShelf = true
+    @State private var copiedSetup = false
 
     var body: some View {
         Form {
@@ -58,6 +59,16 @@ struct SettingsView: View {
                     .foregroundStyle(Theme.secondaryInk)
             }
 
+            Section {
+                Button(copiedSetup ? "Copied" : "Copy Setup for AI Apps") { copyAISetup() }
+                    .foregroundStyle(Theme.ink)
+            } header: {
+                Text("AI apps")
+            } footer: {
+                Text("Lets Claude and other AI apps use One Tool on this Mac. Paste the setup into the AI app's MCP settings. Files are still never uploaded.")
+                    .foregroundStyle(Theme.secondaryInk)
+            }
+
             Section("Recent results") {
                 LabeledContent("Space saved so far", value: FileInfo.formatted(recents.savedBytes))
                 Button("Clear Recent Results") { recents.clear() }
@@ -68,6 +79,15 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 480, height: 600)
         .tint(Theme.control)
+    }
+
+    /// The MCP setup AI apps need: start this app with `--mcp`.
+    private func copyAISetup() {
+        let setup: [String: Any] = ["mcpServers": ["one-tool": ["command": Bundle.main.executablePath ?? "", "args": ["--mcp"]]]]
+        let data = (try? JSONSerialization.data(withJSONObject: setup, options: [.prettyPrinted, .withoutEscapingSlashes])) ?? Data()
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(String(decoding: data, as: UTF8.self), forType: .string)
+        copiedSetup = true
     }
 
     private func chooseFolder() {

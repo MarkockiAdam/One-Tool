@@ -1,7 +1,20 @@
 import AppKit
+import OneToolKit
 import SwiftUI
 
+/// `One Tool --mcp` runs the MCP server for AI apps, with no window. Otherwise the normal app starts.
 @main
+enum Entry {
+    static func main() {
+        guard CommandLine.arguments.contains("--mcp") else { return OneToolApp.main() }
+        Task {
+            await MCPServer.run()
+            exit(0)
+        }
+        dispatchMain()
+    }
+}
+
 struct OneToolApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var appState = AppState()

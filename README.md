@@ -55,6 +55,7 @@ Originals are never changed. Everything runs on your Mac.
 - **Before and after.** When a job is done, drag a slider to compare the old and new image. New PDFs show every page in a row.
 - **Drag, don't type.** Trim and Video to GIF have a filmstrip with two handles. Drag them to pick the part you want.
 - **Clear "Done".** Every job ends with how many files are ready, how much smaller they got and where they are.
+- **Works with AI apps.** Claude and other AI apps can use One Tool's tools through MCP. See [Use One Tool from AI apps](docs/AI-APPS.md).
 - **Liquid Glass** on macOS 26 and later. Light and dark mode.
 
 ## Download
@@ -96,6 +97,7 @@ make open    # then press ⌘R
 | [Set up on your Mac (and an SSD)](docs/SETUP-ON-YOUR-MAC.md) | First-time setup, daily commands, fixes |
 | [Put a new version on the website](docs/RELEASING.md) | `make release`: sign, notarize, publish the .dmg |
 | [Test like a new user](docs/TESTING-FROM-ZERO.md) | `make reset`, then download and try everything |
+| [Use One Tool from AI apps](docs/AI-APPS.md) | Set up MCP for Claude and other AI apps |
 | [Product plan](docs/PLAN.md) and [design spec](docs/UI-PLAN.md) | What One Tool is for, and how it looks |
 
 ## Project layout
