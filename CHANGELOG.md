@@ -2,7 +2,7 @@
 
 Every release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.2.2] - 2026-12-09
 
 ### Added
 
@@ -44,6 +44,7 @@ The first release.
 - ⌘K to find any tool by typing.
 - A 3-page Welcome on first launch.
 
+[0.2.2]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.2.2
 [0.2.1]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.2.1
 [0.2.0]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.2.0
 [0.1.0]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.1.0
