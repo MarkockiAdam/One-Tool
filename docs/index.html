@@ -153,6 +153,9 @@
   .lede { font-size: clamp(19px, 2vw, 22px); line-height: 1.5; margin: 0 0 28px; max-width: 30ch; text-wrap: pretty; }
   .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; }
   .cta .side-link { font-size: 15px; color: var(--ink2); }
+  .closing .listed { flex: 1 1 100%; line-height: 0; }
+  .closing .listed img { display: inline-block; transition: opacity .2s; }
+  .closing .listed:hover img { opacity: .8; }
   .notice { display: none; font-size: 15px; color: var(--ink2); margin: 16px 0 0; max-width: 40ch; }
   .notice.show { display: block; }
   .notice a { color: var(--ink); }
@@ -343,6 +346,7 @@
     .steps li::before { font-size: 34px; margin: 0; }
     .steps { row-gap: 18px; }
     .closing .cta .btn { flex: 1 1 100%; }
+    .closing .listed { text-align: center; }
     .wrap { padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
     footer.site { padding-bottom: max(44px, env(safe-area-inset-bottom)); }
   }
@@ -530,7 +534,8 @@
 
   <section class="closing wrap" aria-label="Download">
     <h2>Get One Tool for your Mac.</h2>
-    <div class="cta"><a class="btn dl" href="https://github.com/MarkockiAdam/One-Tool/releases/latest/download/One-Tool.dmg"><svg class="ico"><use href="#i-down"/></svg><span class="label">Download for Mac</span></a></div>
+    <div class="cta"><a class="btn dl" href="https://github.com/MarkockiAdam/One-Tool/releases/latest/download/One-Tool.dmg"><svg class="ico"><use href="#i-down"/></svg><span class="label">Download for Mac</span></a>
+      <a class="listed" href="https://macbrowse.com"><picture><source srcset="https://macbrowse.com/badge/listed-dark.svg" media="(prefers-color-scheme: dark)"><img src="https://macbrowse.com/badge/listed-light.svg" alt="Listed on Mac Browse" width="220" height="48"></picture></a></div>
   </section>
 </main>
 
