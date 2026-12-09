@@ -295,7 +295,7 @@ struct QuickWheelView: View {
             ForEach(Array(actions.enumerated()), id: \.element) { index, action in
                 let angle = Double(index) / Double(actions.count) * 2 * .pi - .pi / 2
                 WheelChoice(action: action) { urls in drop(action, urls) }
-                    .offset(x: cos(angle) * 112, y: sin(angle) * 112)
+                    .position(x: Self.size / 2 + cos(angle) * 112, y: Self.size / 2 + sin(angle) * 112)
             }
         }
         .frame(width: Self.size, height: Self.size)

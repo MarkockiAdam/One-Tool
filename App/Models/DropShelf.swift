@@ -59,7 +59,8 @@ final class DropShelfController: ObservableObject {
 
     private func dragEnded() {
         dragFiles = nil
-        hideWheel()
+        // The mouse-up arrives just before the drop: wait, so a drop on the wheel still lands.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.hideWheel() }
         guard shownByDrag else { return }
         // Give a drop on the shelf a moment to arrive before deciding nothing was dropped.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
