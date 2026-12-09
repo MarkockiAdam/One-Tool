@@ -265,3 +265,67 @@ private struct ShelfActionRow: View {
         .accessibilityLabel("\(action.title). \(action.subtitle)")
     }
 }
+
+// MARK: - Quick Wheel
+
+/// Opens under the mouse when you hold Shift while dragging files. Drop on a choice and it runs straight away.
+struct QuickWheelView: View {
+    static let size: CGFloat = 340
+
+    let actions: [QuickAction]
+    let drop: (QuickAction, [URL]) -> Void
+    let dismiss: () -> Void
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Theme.canvas.opacity(0.94))
+                .glassSurface(in: Circle())
+                .overlay(Circle().strokeBorder(Theme.hairline))
+                // Dropping on the empty part of the wheel does nothing and closes it.
+                .onDrop(of: [.fileURL], isTargeted: nil) { _ in
+                    dismiss()
+                    return false
+                }
+            Text("Drop on\na choice")
+                .font(.system(size: 12, weight: .medium))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(Theme.secondaryInk)
+                .allowsHitTesting(false)
+            ForEach(Array(actions.enumerated()), id: \.element) { index, action in
+                let angle = Double(index) / Double(actions.count) * 2 * .pi - .pi / 2
+                WheelChoice(action: action) { urls in drop(action, urls) }
+                    .offset(x: cos(angle) * 112, y: sin(angle) * 112)
+            }
+        }
+        .frame(width: Self.size, height: Self.size)
+    }
+}
+
+private struct WheelChoice: View {
+    let action: QuickAction
+    let drop: ([URL]) -> Void
+    @State private var isTargeted = false
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Image(systemName: action.symbol)
+                .font(.system(size: 18))
+            Text(action.title)
+                .font(.system(size: 11, weight: .medium))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+        }
+        .foregroundStyle(isTargeted ? Theme.onControl : Theme.ink)
+        .frame(width: 92, height: 64)
+        .background(RoundedRectangle(cornerRadius: Theme.Radius.tile).fill(isTargeted ? Theme.control : Theme.surface))
+        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.tile).strokeBorder(Theme.hairline))
+        .scaleEffect(isTargeted ? 1.08 : 1)
+        .animation(.easeOut(duration: 0.12), value: isTargeted)
+        .onDrop(of: [.fileURL], isTargeted: $isTargeted) { providers in
+            FileDrop.load(providers) { urls in drop(urls) }
+            return true
+        }
+        .accessibilityLabel(action.title)
+    }
+}

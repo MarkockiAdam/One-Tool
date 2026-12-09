@@ -111,6 +111,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 DropShelfController.shared.model.add(files)
                 DropShelfController.shared.show()
             }
+            // Screenshots: -OneToolWheel YES opens the Quick Wheel for -OneToolShelfFiles.
+            if UserDefaults.standard.bool(forKey: "OneToolWheel") {
+                let files = (UserDefaults.standard.string(forKey: "OneToolShelfFiles") ?? "")
+                    .split(separator: "|").map { URL(fileURLWithPath: String($0)) }
+                DropShelfController.shared.showWheel(for: files)
+            }
         }
     }
 }

@@ -10,6 +10,7 @@ Every release, newest first. Versions follow [Semantic Versioning](https://semve
 - **Remove Location & Info:** remove where and when a photo was taken, and the camera, before you share it. No quality loss.
 - **Screenshot Background:** put a screenshot on a colour background with space, soft corners and a shadow.
 - **AVIF** in Convert Images.
+- **Quick Wheel:** hold Shift while dragging a file, and the choices open right under your mouse. Drop on one and it runs.
 - **Drop Shelf:** send files with AirDrop, or copy their path.
 - AI apps can use Remove Background and Remove Location & Info too.
 

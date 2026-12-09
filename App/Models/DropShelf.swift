@@ -3,6 +3,7 @@ import SwiftUI
 
 /// The Drop Shelf: a small floating panel at the edge of the screen.
 /// It appears when you start dragging files anywhere on the Mac. Drop them on it, pick what you want, drag the result out.
+/// Hold Shift while dragging and the Quick Wheel opens under the mouse instead: drop on a choice and it runs straight away.
 @MainActor
 final class DropShelfController: ObservableObject {
     static let shared = DropShelfController()
@@ -15,6 +16,9 @@ final class DropShelfController: ObservableObject {
     var openInApp: (([URL]) -> Void)?
 
     private var panel: NSPanel?
+    private var wheel: NSPanel?
+    /// The files being dragged right now (nil when no file drag is going on).
+    private var dragFiles: [URL]?
     private var monitors: [Any] = []
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
     /// Shown because a drag started (so it hides again if nothing is dropped), not opened from the menu bar.
@@ -38,16 +42,24 @@ final class DropShelfController: ObservableObject {
     }
 
     private func dragMoved() {
+        guard Self.isEnabled else { return }
         let pasteboard = NSPasteboard(name: .drag)
-        guard pasteboard.changeCount != dragChangeCount else { return }
-        dragChangeCount = pasteboard.changeCount
-        guard Self.isEnabled, panel?.isVisible != true,
-              pasteboard.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
-        else { return }
-        show(byDrag: true)
+        if pasteboard.changeCount != dragChangeCount {
+            // A new drag started.
+            dragChangeCount = pasteboard.changeCount
+            let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]
+            dragFiles = urls?.isEmpty == false ? urls : nil
+            if dragFiles != nil, panel?.isVisible != true { show(byDrag: true) }
+        }
+        // Mouse events need no permission, and reading the modifier keys doesn't either.
+        if let files = dragFiles, wheel?.isVisible != true, NSEvent.modifierFlags.contains(.shift) {
+            showWheel(for: files)
+        }
     }
 
     private func dragEnded() {
+        dragFiles = nil
+        hideWheel()
         guard shownByDrag else { return }
         // Give a drop on the shelf a moment to arrive before deciding nothing was dropped.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
@@ -91,25 +103,63 @@ final class DropShelfController: ObservableObject {
         })
     }
 
+    // MARK: Quick Wheel
+
+    func showWheel(for files: [URL]) {
+        let actions = Array(QuickAction.suggestions(for: files).prefix(6))
+        guard !actions.isEmpty else { return }
+        let wheel = self.wheel ?? makeFloatingPanel(size: QuickWheelView.size)
+        self.wheel = wheel
+        wheel.contentViewController = NSHostingController(rootView: QuickWheelView(actions: actions) { [weak self] action, urls in
+            self?.wheelDrop(action, urls: urls)
+        } dismiss: { [weak self] in
+            self?.hideWheel()
+        })
+        let mouse = NSEvent.mouseLocation
+        let size = QuickWheelView.size
+        wheel.level = .popUpMenu // above the Drop Shelf
+        wheel.setFrame(NSRect(x: mouse.x - size / 2, y: mouse.y - size / 2, width: size, height: size), display: true)
+        wheel.orderFrontRegardless()
+    }
+
+    func hideWheel() {
+        wheel?.orderOut(nil)
+    }
+
+    /// Files dropped on a wheel choice: run it, and show the result on the shelf.
+    private func wheelDrop(_ action: QuickAction, urls: [URL]) {
+        hideWheel()
+        guard !urls.isEmpty, !model.isRunning else { return }
+        startOver()
+        model.add(urls)
+        show()
+        run(action)
+    }
+
     /// Files were dropped: the shelf stays until it is closed.
     func keep() { shownByDrag = false }
 
     private func makePanel() -> NSPanel {
-        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
+        let panel = makeFloatingPanel(size: 300)
+        panel.isMovableByWindowBackground = true
+        let host = NSHostingController(rootView: DropShelfView(controller: self, model: model))
+        host.sizingOptions = .preferredContentSize
+        panel.contentViewController = host
+        return panel
+    }
+
+    private func makeFloatingPanel(size: CGFloat) -> NSPanel {
+        let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: size, height: size),
                             styleMask: [.nonactivatingPanel, .borderless, .fullSizeContentView],
                             backing: .buffered, defer: true)
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         panel.hidesOnDeactivate = false
-        panel.isMovableByWindowBackground = true
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = true
         panel.isReleasedWhenClosed = false
-        let host = NSHostingController(rootView: DropShelfView(controller: self, model: model))
-        host.sizingOptions = .preferredContentSize
-        panel.contentViewController = host
         return panel
     }
 

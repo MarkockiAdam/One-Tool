@@ -51,7 +51,7 @@ Originals are never changed. Everything runs on your Mac.
 
 ## Made to be easy
 
-- **Drop Shelf.** Start dragging any file, and a small shelf appears at the right of the screen. Drop the file on it, pick what you want, then drag the result out. You don't need to open the window. Switch it off in Settings.
+- **Drop Shelf.** Start dragging any file, and a small shelf appears at the right of the screen. Drop the file on it, pick what you want, then drag the result out. You don't need to open the window. Hold **Shift** while dragging and the **Quick Wheel** opens right under your mouse: drop on a choice and it runs. Switch both off in Settings.
 - **Before and after.** When a job is done, drag a slider to compare the old and new image. New PDFs show every page in a row.
 - **Drag, don't type.** Trim and Video to GIF have a filmstrip with two handles. Drag them to pick the part you want.
 - **Clear "Done".** Every job ends with how many files are ready, how much smaller they got and where they are.

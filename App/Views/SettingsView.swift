@@ -55,7 +55,7 @@ struct SettingsView: View {
             } header: {
                 Text("Drop Shelf")
             } footer: {
-                Text("Start dragging any file and a small shelf appears at the right of the screen. Drop the file on it, then pick what you want.")
+                Text("Start dragging any file and a small shelf appears at the right of the screen. Drop the file on it, then pick what you want. Hold Shift while dragging to get the Quick Wheel under your mouse.")
                     .foregroundStyle(Theme.secondaryInk)
             }
 

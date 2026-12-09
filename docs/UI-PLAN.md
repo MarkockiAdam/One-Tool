@@ -189,6 +189,7 @@ All 28 screens were checked in light and dark mode. Fixed:
 - **Click one,** then drag the result straight out of the shelf into Mail, Messages or a folder.
 - **Nothing dropped?** The shelf hides itself when you let go.
 - Also in the menu bar: Show Drop Shelf. Switch it off in Settings › Drop Shelf.
+- **Quick Wheel:** hold Shift while dragging files and up to 6 quick actions open in a circle under the mouse. Drop on one and it runs; the result shows on the shelf. Dropping anywhere else closes it.
 - It floats above other windows, never takes focus, and shows on every Space.
 - Code: `App/Models/DropShelf.swift` and `App/Views/DropShelfView.swift`. `-OneToolShelf YES -OneToolShelfFiles "a|b"` opens it for screenshots.
 
