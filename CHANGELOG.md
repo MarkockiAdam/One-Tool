@@ -2,6 +2,17 @@
 
 Every release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Remove Background:** cut the person, pet or object out of a photo. You get a see-through PNG.
+- **Remove Location & Info:** remove where and when a photo was taken, and the camera, before you share it. No quality loss.
+- **Screenshot Background:** put a screenshot on a colour background with space, soft corners and a shadow.
+- **AVIF** in Convert Images.
+- **Drop Shelf:** send files with AirDrop, or copy their path.
+- AI apps can use Remove Background and Remove Location & Info too.
+
 ## [0.2.2] - 2026-12-09
 
 ### Added

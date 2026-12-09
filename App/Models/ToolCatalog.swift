@@ -44,8 +44,8 @@ enum ToolCategory: String, CaseIterable, Identifiable {
 }
 
 enum ToolID: String, CaseIterable, Identifiable {
-    case screenshotLibrary, markup, copyText, cleanDesktop
-    case imageCompress, imageConvert, imageResize, imageCrop
+    case screenshotLibrary, markup, screenshotFrame, copyText, cleanDesktop
+    case imageCompress, imageConvert, imageResize, imageCrop, removeBackground, removePhotoInfo
     case pdfMerge, imagesToPDF, pdfSplit, pdfCompress, pdfToImages, pdfToText, pdfStamp, pdfRotate, pdfProtect, pdfUnlock
     case videoCompress, trimMedia, videoToGIF, extractAudio
     case fitToSize, zip, unzip, splitFile, joinFiles
@@ -55,8 +55,8 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     var category: ToolCategory {
         switch self {
-        case .screenshotLibrary, .markup, .copyText, .cleanDesktop: return .screenshots
-        case .imageCompress, .imageConvert, .imageResize, .imageCrop: return .images
+        case .screenshotLibrary, .markup, .screenshotFrame, .copyText, .cleanDesktop: return .screenshots
+        case .imageCompress, .imageConvert, .imageResize, .imageCrop, .removeBackground, .removePhotoInfo: return .images
         case .pdfMerge, .imagesToPDF, .pdfSplit, .pdfCompress, .pdfToImages,
              .pdfToText, .pdfStamp, .pdfRotate, .pdfProtect, .pdfUnlock: return .pdf
         case .videoCompress, .trimMedia, .videoToGIF, .extractAudio: return .media
@@ -69,12 +69,15 @@ enum ToolID: String, CaseIterable, Identifiable {
         switch self {
         case .screenshotLibrary: return "Screenshot Library"
         case .markup: return "Mark Up & Redact"
+        case .screenshotFrame: return "Screenshot Background"
         case .copyText: return "Copy Text from Image"
         case .cleanDesktop: return "Clean Up Desktop"
         case .imageCompress: return "Compress Images"
         case .imageConvert: return "Convert Images"
         case .imageResize: return "Resize Images"
         case .imageCrop: return "Crop Image"
+        case .removeBackground: return "Remove Background"
+        case .removePhotoInfo: return "Remove Location & Info"
         case .pdfMerge: return "Merge PDFs"
         case .imagesToPDF: return "Images to PDF"
         case .pdfSplit: return "Split PDF"
@@ -104,12 +107,15 @@ enum ToolID: String, CaseIterable, Identifiable {
         switch self {
         case .screenshotLibrary: return "Every screenshot, named for what’s in it and searchable by its text."
         case .markup: return "Arrows, boxes, highlights, text — and hide private info automatically."
+        case .screenshotFrame: return "Put a screenshot on a colour background with space and soft corners, ready to post."
         case .copyText: return "Grab the text from any screenshot, photo or scan."
         case .cleanDesktop: return "Move screenshots off your Desktop into tidy monthly folders."
         case .imageCompress: return "Make photos smaller for email, uploads and storage."
-        case .imageConvert: return "HEIC, PNG, JPEG, TIFF, GIF, BMP — in any direction."
+        case .imageConvert: return "HEIC, AVIF, PNG, JPEG, TIFF, GIF, BMP — in any direction."
         case .imageResize: return "Resize to a size or percentage, optionally crop to a ratio."
         case .imageCrop: return "Drag to crop one image precisely."
+        case .removeBackground: return "Cut out the person, pet or object. You get a see-through PNG."
+        case .removePhotoInfo: return "Remove where and when a photo was taken before you share it. No quality loss."
         case .pdfMerge: return "Combine PDFs and images into one PDF, in your order."
         case .imagesToPDF: return "Turn photos or scans into a single PDF."
         case .pdfSplit: return "Split into pages, chunks or custom ranges."
@@ -139,12 +145,15 @@ enum ToolID: String, CaseIterable, Identifiable {
         switch self {
         case .screenshotLibrary: return "photo.on.rectangle.angled"
         case .markup: return "pencil.tip.crop.circle"
+        case .screenshotFrame: return "rectangle.inset.filled"
         case .copyText: return "text.viewfinder"
         case .cleanDesktop: return "sparkles"
         case .imageCompress: return "arrow.down.right.and.arrow.up.left"
         case .imageConvert: return "arrow.triangle.2.circlepath"
         case .imageResize: return "arrow.up.left.and.arrow.down.right"
         case .imageCrop: return "crop"
+        case .removeBackground: return "person.and.background.dotted"
+        case .removePhotoInfo: return "location.slash"
         case .pdfMerge: return "doc.on.doc"
         case .imagesToPDF: return "photo.on.rectangle"
         case .pdfSplit: return "square.split.1x2"
@@ -173,13 +182,16 @@ enum ToolID: String, CaseIterable, Identifiable {
     var keywords: [String] {
         switch self {
         case .screenshotLibrary: return ["screenshot", "capture", "search", "rename", "organize", "find"]
+        case .screenshotFrame: return ["frame", "background", "gradient", "beautify", "mockup", "post", "share", "padding"]
         case .markup: return ["annotate", "arrow", "redact", "blur", "hide", "privacy", "highlight", "screenshot"]
         case .copyText: return ["ocr", "text", "recognize", "scan", "copy", "extract"]
         case .cleanDesktop: return ["tidy", "organize", "desktop", "screenshots", "move", "clutter"]
         case .imageCompress: return ["shrink", "reduce", "optimize", "photo", "jpg", "smaller"]
-        case .imageConvert: return ["heic", "png", "jpg", "jpeg", "format", "change", "photo"]
+        case .imageConvert: return ["heic", "avif", "png", "jpg", "jpeg", "format", "change", "photo"]
         case .imageResize: return ["scale", "dimensions", "pixels", "photo", "instagram"]
         case .imageCrop: return ["cut", "trim", "photo", "square"]
+        case .removeBackground: return ["background", "cut out", "transparent", "subject", "sticker", "png"]
+        case .removePhotoInfo: return ["metadata", "exif", "gps", "location", "privacy", "strip", "camera", "date"]
         case .pdfMerge: return ["combine", "join", "append"]
         case .imagesToPDF: return ["scan", "photo", "convert", "jpg to pdf"]
         case .pdfSplit: return ["pages", "extract", "separate", "cut"]
@@ -257,6 +269,10 @@ enum ToolID: String, CaseIterable, Identifiable {
             return InputPolicy(types: [.audiovisualContent], hint: "Drop videos or audio files")
         case .markup:
             return InputPolicy(types: [.image], allowsMultiple: false, hint: "Drop a screenshot or image")
+        case .screenshotFrame:
+            return InputPolicy(types: [.image], hint: "Drop screenshots")
+        case .removeBackground, .removePhotoInfo:
+            return InputPolicy(types: [.image], hint: "Drop photos or folders of photos")
         case .copyText:
             return InputPolicy(types: [.image], hint: "Drop screenshots, photos or scans")
         case .imageCompress, .imageConvert, .imageResize:

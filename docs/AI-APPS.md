@@ -31,7 +31,9 @@ The setup looks like this:
 | Tool | What it does |
 |---|---|
 | `compress_image` | Makes images smaller. Skips any that are already small. |
-| `convert_image` | Converts images to JPEG, PNG, HEIC, TIFF, GIF or BMP. |
+| `convert_image` | Converts images to JPEG, PNG, HEIC, AVIF, TIFF, GIF or BMP. |
+| `remove_background` | Cuts the person, pet or object out of photos. |
+| `remove_photo_info` | Removes the location, camera and date from photos. |
 | `combine_pdfs` | Combines PDFs and images into one PDF. |
 | `pdf_to_text` | Gets all the text from a PDF, and reads scanned pages too. |
 | `fit_to_size` | Makes an image, PDF or video fit under a size, such as 10 MB. |

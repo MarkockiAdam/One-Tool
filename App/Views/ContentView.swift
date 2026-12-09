@@ -285,6 +285,9 @@ struct ToolDetailView: View {
         switch tool {
         case .screenshotLibrary: ScreenshotLibraryView()
         case .markup: MarkupView()
+        case .screenshotFrame: ScreenshotFrameView()
+        case .removeBackground: RemoveBackgroundView()
+        case .removePhotoInfo: RemovePhotoInfoView()
         case .copyText: CopyTextView()
         case .cleanDesktop: CleanDesktopView()
         case .imageCompress: ImageToolView(mode: .compress)

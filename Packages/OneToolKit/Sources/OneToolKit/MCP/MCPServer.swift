@@ -114,6 +114,25 @@ private let tools: [Tool] = [
         }.joined(separator: "\n")
     },
 
+    Tool(name: "remove_background",
+         description: "Cut the person, pet or object out of photos. Saves name-no-background.png (see-through) next to each original.",
+         properties: ["paths": paths], required: ["paths"]) { args in
+        try args.files("paths").map { try BackgroundRemover.removeBackground($0).path }.joined(separator: "\n")
+    },
+
+    Tool(name: "remove_photo_info",
+         description: "Remove the location, camera, date and other hidden info from photos before sharing. No quality loss. Saves name-clean.ext next to each original.",
+         properties: ["paths": paths,
+                      "only_location": ["type": "boolean", "description": "Remove only the location. Default false (remove everything)."]],
+         required: ["paths"]) { args in
+        let mode: PhotoInfoRemover.Mode = (args.values["only_location"] as? Bool) == true ? .locationOnly : .everything
+        return try args.files("paths").map { url in
+            let found = PhotoInfoRemover.info(in: url)
+            let output = try PhotoInfoRemover.clean(url, mode: mode)
+            return "\(output.path): removed \(found.isEmpty ? "nothing (it had no hidden info)" : found.joined(separator: ", "))"
+        }.joined(separator: "\n")
+    },
+
     Tool(name: "combine_pdfs",
          description: "Combine PDFs and images, in the order given, into one PDF next to the first file.",
          properties: ["paths": paths,

@@ -121,6 +121,7 @@ struct DropShelfView: View {
                 Button("Open in One Tool") { controller.openFilesInApp() }
                     .buttonStyle(TextLinkStyle())
                 Spacer()
+                ShelfFileButtons(files: files)
                 Button("Start Over") { controller.startOver() }
                     .buttonStyle(TextLinkStyle())
                     .foregroundStyle(Theme.secondaryInk)
@@ -186,6 +187,7 @@ struct DropShelfView: View {
                 if !outputs.isEmpty {
                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(outputs) }
                         .buttonStyle(QuietButtonStyle())
+                    ShelfFileButtons(files: outputs)
                 }
                 Spacer()
                 Button("Start Over") { controller.startOver() }
@@ -193,6 +195,37 @@ struct DropShelfView: View {
                     .font(.system(size: 12))
             }
         }
+    }
+}
+
+/// Send with AirDrop, or copy the full paths (one per line). Works for any file, even ones no tool can open.
+private struct ShelfFileButtons: View {
+    let files: [URL]
+    @State private var copied = false
+
+    var body: some View {
+        HStack(spacing: Theme.Space.m) {
+            Button {
+                NSSharingService(named: .sendViaAirDrop)?.perform(withItems: files)
+            } label: {
+                Image(systemName: "square.and.arrow.up")
+            }
+            .help("Send with AirDrop")
+            .accessibilityLabel("Send with AirDrop")
+            Button {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(files.map(\.path).joined(separator: "\n"), forType: .string)
+                copied = true
+            } label: {
+                Image(systemName: copied ? "checkmark" : "doc.on.doc")
+            }
+            .help(copied ? "Path copied" : "Copy path")
+            .accessibilityLabel(copied ? "Path copied" : "Copy path")
+        }
+        .buttonStyle(.plain)
+        .font(.system(size: 13))
+        .foregroundStyle(Theme.secondaryInk)
+        .onChange(of: files) { copied = false }
     }
 }
 

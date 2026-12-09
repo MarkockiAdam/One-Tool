@@ -29,7 +29,7 @@ final class MCPTests: XCTestCase {
         let list = try await call(["jsonrpc": "2.0", "id": "a", "method": "tools/list"])
         XCTAssertEqual(list["id"] as? String, "a")
         let tools = try XCTUnwrap((list["result"] as? [String: Any])?["tools"] as? [[String: Any]])
-        XCTAssertEqual(tools.count, 7)
+        XCTAssertEqual(tools.count, 9)
     }
 
     func testCompressMakesNewFileAndKeepsOriginal() async throws {

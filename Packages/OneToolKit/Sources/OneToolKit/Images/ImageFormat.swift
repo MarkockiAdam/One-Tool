@@ -3,7 +3,7 @@ import ImageIO
 import UniformTypeIdentifiers
 
 public enum ImageFormat: String, CaseIterable, Identifiable, Sendable {
-    case jpeg, png, heic, tiff, gif, bmp
+    case jpeg, png, heic, avif, tiff, gif, bmp
 
     public var id: String { rawValue }
 
@@ -12,6 +12,7 @@ public enum ImageFormat: String, CaseIterable, Identifiable, Sendable {
         case .jpeg: return "JPEG"
         case .png: return "PNG"
         case .heic: return "HEIC"
+        case .avif: return "AVIF"
         case .tiff: return "TIFF"
         case .gif: return "GIF"
         case .bmp: return "BMP"
@@ -23,6 +24,7 @@ public enum ImageFormat: String, CaseIterable, Identifiable, Sendable {
         case .jpeg: return .jpeg
         case .png: return .png
         case .heic: return .heic
+        case .avif: return UTType("public.avif") ?? .image
         case .tiff: return .tiff
         case .gif: return .gif
         case .bmp: return .bmp
@@ -34,6 +36,7 @@ public enum ImageFormat: String, CaseIterable, Identifiable, Sendable {
         case .jpeg: return "jpg"
         case .png: return "png"
         case .heic: return "heic"
+        case .avif: return "avif"
         case .tiff: return "tiff"
         case .gif: return "gif"
         case .bmp: return "bmp"
@@ -41,11 +44,11 @@ public enum ImageFormat: String, CaseIterable, Identifiable, Sendable {
     }
 
     /// Lossy formats respect the quality slider.
-    public var isLossy: Bool { self == .jpeg || self == .heic }
+    public var isLossy: Bool { self == .jpeg || self == .heic || self == .avif }
 
     public var supportsTransparency: Bool {
         switch self {
-        case .png, .heic, .tiff, .gif: return true
+        case .png, .heic, .avif, .tiff, .gif: return true
         case .jpeg, .bmp: return false
         }
     }
