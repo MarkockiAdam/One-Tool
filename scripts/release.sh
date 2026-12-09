@@ -19,6 +19,14 @@ APP="build/Build/Products/Release/One Tool.app"
 DMG="dist/One-Tool.dmg"
 
 step() { printf "\n\033[1m%s\033[0m\n" "$1"; }
+# Apple's time server sometimes doesn't answer. Try again a few times before giving up.
+sign() {
+  for try in 1 2 3; do
+    codesign "$@" && return 0
+    [ "$try" -lt 3 ] && { echo "Apple's time server didn't answer. Trying again in 10 seconds…"; sleep 10; }
+  done
+  return 1
+}
 
 if [ -n "$(git status --porcelain)" ]; then
   echo "⚠️  You have uncommitted changes. The release will include them, but GitHub won't have the matching code."
@@ -37,7 +45,7 @@ step "2/5  Signing"
 SIGN_ID="${SIGN_ID:-$(security find-identity -v -p codesigning 2>/dev/null \
   | awk -F'"' '/Developer ID Application/{print $2; exit}' || true)}"
 if [ -n "$SIGN_ID" ]; then
-  codesign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$APP"
+  sign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$APP"
   echo "Signed with: $SIGN_ID"
 else
   codesign --force --deep --sign - "$APP"
@@ -49,7 +57,7 @@ codesign --verify --strict "$APP" && echo "Signature OK"
 step "3/5  Making $DMG"
 rm -rf dist && mkdir -p dist
 scripts/make-dmg.sh "$APP" "$DMG"
-[ -n "$SIGN_ID" ] && codesign --force --timestamp --sign "$SIGN_ID" "$DMG"
+[ -n "$SIGN_ID" ] && sign --force --timestamp --sign "$SIGN_ID" "$DMG"
 
 step "4/5  Notarizing"
 if [ -n "$SIGN_ID" ] && xcrun notarytool history --keychain-profile "$NOTARY_PROFILE" >/dev/null 2>&1; then
