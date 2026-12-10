@@ -274,7 +274,6 @@ struct QuickWheelView: View {
 
     let actions: [QuickAction]
     let drop: (QuickAction, [URL]) -> Void
-    let dismiss: () -> Void
 
     var body: some View {
         ZStack {
@@ -282,11 +281,6 @@ struct QuickWheelView: View {
                 .fill(Theme.canvas.opacity(0.94))
                 .glassSurface(in: Circle())
                 .overlay(Circle().strokeBorder(Theme.hairline))
-                // Dropping on the empty part of the wheel does nothing and closes it.
-                .onDrop(of: [.fileURL], isTargeted: nil) { _ in
-                    dismiss()
-                    return false
-                }
             Text("Drop on\na choice")
                 .font(.system(size: 12, weight: .medium))
                 .multilineTextAlignment(.center)
@@ -322,10 +316,46 @@ private struct WheelChoice: View {
         .overlay(RoundedRectangle(cornerRadius: Theme.Radius.tile).strokeBorder(Theme.hairline))
         .scaleEffect(isTargeted ? 1.08 : 1)
         .animation(.easeOut(duration: 0.12), value: isTargeted)
-        .onDrop(of: [.fileURL], isTargeted: $isTargeted) { providers in
-            FileDrop.load(providers) { urls in drop(urls) }
+        .overlay(FileDropArea(isTargeted: $isTargeted) { urls in drop(urls) })
+        .accessibilityLabel(action.title)
+    }
+}
+
+/// A drop area built on AppKit. SwiftUI's `onDrop` makes One Tool the active app, which pulls the main window
+/// to the front. A plain AppKit drop doesn't, so the Quick Wheel stays out of the way.
+private struct FileDropArea: NSViewRepresentable {
+    @Binding var isTargeted: Bool
+    let drop: ([URL]) -> Void
+
+    func makeNSView(context: Context) -> DropView {
+        let view = DropView()
+        view.registerForDraggedTypes([.fileURL])
+        return view
+    }
+
+    func updateNSView(_ view: DropView, context: Context) {
+        view.target = { isTargeted = $0 }
+        view.drop = drop
+    }
+
+    final class DropView: NSView {
+        var target: (Bool) -> Void = { _ in }
+        var drop: ([URL]) -> Void = { _ in }
+
+        override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+            target(true)
+            return .copy
+        }
+
+        override func draggingExited(_ sender: NSDraggingInfo?) { target(false) }
+
+        override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+            target(false)
+            let urls = sender.draggingPasteboard.readObjects(forClasses: [NSURL.self],
+                                                              options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+            guard !urls.isEmpty else { return false }
+            drop(urls)
             return true
         }
-        .accessibilityLabel(action.title)
     }
 }

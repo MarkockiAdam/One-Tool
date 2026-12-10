@@ -91,6 +91,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return !showsMenuBarIcon
     }
 
+    /// Finder → Open With → One Tool: the files open on Home with the jobs that fit them.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        MainActor.assumeIsolated { DropShelfController.shared.open(urls) }
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.activate(ignoringOtherApps: true)
         MainActor.assumeIsolated {

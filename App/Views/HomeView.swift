@@ -160,7 +160,7 @@ struct HomeView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: Theme.Space.s)], alignment: .leading,
                       spacing: Theme.Space.s) {
                 ForEach(Array(actions.enumerated()), id: \.element) { index, action in
-                    QuickActionTile(action: action, isFirst: index == 0) { start(action) }
+                    QuickActionTile(action: action, isFirst: index == 0, number: index < 9 ? index + 1 : nil) { start(action) }
                 }
             }
         }
@@ -302,6 +302,8 @@ struct HomeView: View {
 private struct QuickActionTile: View {
     let action: QuickAction
     let isFirst: Bool
+    /// ⌘1, ⌘2… runs this action from the keyboard.
+    let number: Int?
     let run: () -> Void
     @State private var isHovered = false
 
@@ -322,6 +324,12 @@ private struct QuickActionTile: View {
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
+                if let number {
+                    Text("⌘\(number)")
+                        .font(.system(size: 11))
+                        .monospacedDigit()
+                        .foregroundStyle(isFirst ? Theme.onAccent.opacity(0.8) : Theme.secondaryInk)
+                }
             }
             .padding(Theme.Space.m)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -333,6 +341,7 @@ private struct QuickActionTile: View {
             .contentShape(RoundedRectangle(cornerRadius: Theme.Radius.tile))
         }
         .buttonStyle(.plain)
+        .keyboardShortcut(number.map { KeyboardShortcut(KeyEquivalent(Character(String($0))), modifiers: .command) })
         .onHover { isHovered = $0 }
         .accessibilityLabel(action.title)
         .accessibilityHint(action.subtitle)

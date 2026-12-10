@@ -35,7 +35,7 @@
 | **Screenshots** | Library with text search · Auto-naming · Mark Up & Redact · Screenshot background · Copy Text · Clean Up Desktop · Menu bar capture |
 | **Images** | Compress · Convert (HEIC, AVIF…) · Resize · Crop · Remove background · Remove location & info |
 | **PDF** | Merge · Images→PDF · Split · Compress · PDF→Images · PDF→Text (reads scans) · Watermark & page numbers · Rotate · Lock with password · Unlock |
-| **Video & Audio** | Compress video · Trim video or audio · Video→GIF · Extract audio |
+| **Video & Audio** | Compress video · Trim video or audio · Video→GIF · Extract audio · Transcribe speech to text |
 | **Files** | Fit to Size (e.g. under 100 KB or 25 MB) · Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
 | **Utilities** | Make QR code (link, text, Wi-Fi) · Read QR & barcodes · File checksum (SHA-256, SHA-1, MD5) |
 
@@ -55,6 +55,7 @@ Originals are never changed. Everything runs on your Mac.
 - **Before and after.** When a job is done, drag a slider to compare the old and new image. New PDFs show every page in a row.
 - **Drag, don't type.** Trim and Video to GIF have a filmstrip with two handles. Drag them to pick the part you want.
 - **Clear "Done".** Every job ends with how many files are ready, how much smaller they got and where they are.
+- **Right-click any file in Finder**, choose Open With → One Tool, and it opens with the jobs that fit. On Home, press **⌘1 to ⌘6** to run a job without the mouse.
 - **Works with AI apps.** Claude and other AI apps can use One Tool's tools through MCP. See [Use One Tool from AI apps](docs/AI-APPS.md).
 - **Liquid Glass** on macOS 26 and later. Light and dark mode.
 

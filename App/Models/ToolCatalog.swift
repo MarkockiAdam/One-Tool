@@ -47,7 +47,7 @@ enum ToolID: String, CaseIterable, Identifiable {
     case screenshotLibrary, markup, screenshotFrame, copyText, cleanDesktop
     case imageCompress, imageConvert, imageResize, imageCrop, removeBackground, removePhotoInfo
     case pdfMerge, imagesToPDF, pdfSplit, pdfCompress, pdfToImages, pdfToText, pdfStamp, pdfRotate, pdfProtect, pdfUnlock
-    case videoCompress, trimMedia, videoToGIF, extractAudio
+    case videoCompress, trimMedia, videoToGIF, extractAudio, transcribe
     case fitToSize, zip, unzip, splitFile, joinFiles
     case qrMake, qrRead, checksum
 
@@ -59,7 +59,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .imageCompress, .imageConvert, .imageResize, .imageCrop, .removeBackground, .removePhotoInfo: return .images
         case .pdfMerge, .imagesToPDF, .pdfSplit, .pdfCompress, .pdfToImages,
              .pdfToText, .pdfStamp, .pdfRotate, .pdfProtect, .pdfUnlock: return .pdf
-        case .videoCompress, .trimMedia, .videoToGIF, .extractAudio: return .media
+        case .videoCompress, .trimMedia, .videoToGIF, .extractAudio, .transcribe: return .media
         case .fitToSize, .zip, .unzip, .splitFile, .joinFiles: return .files
         case .qrMake, .qrRead, .checksum: return .utilities
         }
@@ -85,6 +85,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .pdfToImages: return "PDF to Images"
         case .videoCompress: return "Compress Video"
         case .extractAudio: return "Extract Audio"
+        case .transcribe: return "Transcribe Speech"
         case .zip: return "Zip Files"
         case .unzip: return "Unzip / Extract"
         case .splitFile: return "Split Large File"
@@ -123,6 +124,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .pdfToImages: return "Save every page as PNG or JPEG."
         case .videoCompress: return "Re-encode videos with the Mac’s hardware encoder."
         case .extractAudio: return "Save the sound of a video as an .m4a file."
+        case .transcribe: return "Turn what people say in a recording or video into text. Works without the internet."
         case .zip: return "Bundle files and folders into a .zip."
         case .unzip: return "Open zip, 7z, rar, tar.gz and more."
         case .splitFile: return "Cut a huge file into parts (.001, .002…)."
@@ -161,6 +163,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .pdfToImages: return "photo.stack"
         case .videoCompress: return "film"
         case .extractAudio: return "waveform"
+        case .transcribe: return "captions.bubble"
         case .zip: return "archivebox"
         case .unzip: return "shippingbox"
         case .splitFile: return "square.split.2x1"
@@ -199,6 +202,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .pdfToImages: return ["png", "jpg", "export", "pages", "convert"]
         case .videoCompress: return ["mp4", "mov", "shrink", "convert", "hevc", "h264"]
         case .extractAudio: return ["sound", "m4a", "music", "mp3"]
+        case .transcribe: return ["transcript", "speech", "text", "subtitles", "captions", "voice", "dictation", "meeting", "podcast", "lecture"]
         case .zip: return ["compress", "archive", "bundle"]
         case .unzip: return ["extract", "decompress", "rar", "7z", "archive"]
         case .splitFile: return ["chunk", "parts", "large", "email", "usb"]
@@ -289,6 +293,8 @@ enum ToolID: String, CaseIterable, Identifiable {
             return InputPolicy(types: [.movie], extensions: MediaTools.videoExtensions, hint: "Drop videos (MOV, MP4, M4V)")
         case .extractAudio:
             return InputPolicy(types: [.audiovisualContent], hint: "Drop videos or audio files")
+        case .transcribe:
+            return InputPolicy(types: [.audiovisualContent], hint: "Drop recordings or videos with people talking")
         case .zip:
             return InputPolicy(types: [.item], acceptsFolders: true, expandsFolders: false, hint: "Drop files and folders")
         case .unzip:

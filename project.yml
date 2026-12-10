@@ -16,6 +16,17 @@ targets:
       - path: App
     dependencies:
       - package: OneToolKit
+    # Right-click any file in Finder → Open With → One Tool. "Alternate" means One Tool is never made the default app.
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Any file
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [public.item]
     scheme:
       gatherCoverageData: false
     settings:
@@ -35,6 +46,7 @@ targets:
         INFOPLIST_KEY_NSHumanReadableCopyright: "© 2026 One Tool"
         INFOPLIST_KEY_NSDesktopFolderUsageDescription: "One Tool reads new screenshots here to give them clear names, and opens files you drop from here. Nothing is uploaded."
         INFOPLIST_KEY_NSDocumentsFolderUsageDescription: "One Tool opens and saves the files you choose here. Nothing is uploaded."
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: "One Tool turns speech in your recordings and videos into text, on this Mac. Nothing is uploaded."
         INFOPLIST_KEY_NSDownloadsFolderUsageDescription: "One Tool opens and saves the files you choose here. Nothing is uploaded."
         ENABLE_HARDENED_RUNTIME: YES
         ENABLE_APP_SANDBOX: NO

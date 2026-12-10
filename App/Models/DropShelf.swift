@@ -13,7 +13,18 @@ final class DropShelfController: ObservableObject {
     @Published var activeAction: QuickAction?
     @Published var clipboardNotice: String?
     /// Set by the main window: opens these files on Home.
-    var openInApp: (([URL]) -> Void)?
+    var openInApp: (([URL]) -> Void)? {
+        didSet {
+            // Files from Finder's Open With can arrive before the window is ready.
+            if let openInApp, !waitingFiles.isEmpty { openInApp(waitingFiles); waitingFiles = [] }
+        }
+    }
+    private var waitingFiles: [URL] = []
+
+    /// Opens files on Home: from the shelf, or from Finder's Open With.
+    func open(_ urls: [URL]) {
+        if let openInApp { openInApp(urls) } else { waitingFiles = urls }
+    }
 
     private var panel: NSPanel?
     private var wheel: NSPanel?
@@ -113,8 +124,6 @@ final class DropShelfController: ObservableObject {
         self.wheel = wheel
         wheel.contentViewController = NSHostingController(rootView: QuickWheelView(actions: actions) { [weak self] action, urls in
             self?.wheelDrop(action, urls: urls)
-        } dismiss: { [weak self] in
-            self?.hideWheel()
         })
         let mouse = NSEvent.mouseLocation
         let size = QuickWheelView.size

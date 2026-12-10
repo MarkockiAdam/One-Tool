@@ -9,6 +9,9 @@ Every release, newest first. Versions follow [Semantic Versioning](https://semve
 - **Remove Background:** cut the person, pet or object out of a photo. You get a see-through PNG.
 - **Remove Location & Info:** remove where and when a photo was taken, and the camera, before you share it. No quality loss.
 - **Screenshot Background:** put a screenshot on a colour background with space, soft corners and a shadow.
+- **Transcribe Speech:** turn what people say in a recording or video into a text file. Works without the internet.
+- **Open With from Finder:** right-click any file, choose Open With → One Tool, and it opens on Home with the jobs that fit.
+- **Number keys on Home:** press ⌘1 to ⌘6 to run a quick action.
 - **AVIF** in Convert Images.
 - **Quick Wheel:** hold Shift while dragging a file, and the choices open right under your mouse. Drop on one and it runs.
 - **Drop Shelf:** send files with AirDrop, or copy their path.
