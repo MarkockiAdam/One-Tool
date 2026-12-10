@@ -151,3 +151,134 @@ struct ScreenshotFrameView: View {
         preview = NSImage(cgImage: framed, size: NSSize(width: framed.width, height: framed.height))
     }
 }
+
+// MARK: - Rotate & Flip
+
+struct RotateImagesView: View {
+    @StateObject private var model = FileJobModel(policy: ToolID.imageRotate.inputPolicy)
+    @State private var turn: ImageTurn = .right
+
+    var body: some View {
+        ToolScaffold(tool: .imageRotate, model: model, actionTitle: "Rotate") {
+            Picker("Turn", selection: $turn) {
+                ForEach(ImageTurn.allCases) { Text($0.title).tag($0) }
+            }
+            .fixedSize()
+            .tint(Theme.ink)
+            Text("Every image gets the same turn. Your originals stay as they are.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        } run: {
+            let turn = turn
+            model.runEach(concurrency: 4) { url, folder, _ in
+                let output = try ImageRotator.rotate(url, turn: turn, outputFolder: folder)
+                return JobOutput(files: [output], detail: "\(output.lastPathComponent) · \(turn.title.lowercased())")
+            }
+        }
+    }
+}
+
+// MARK: - Blur Faces
+
+struct BlurFacesView: View {
+    @StateObject private var model = FileJobModel(policy: ToolID.blurFaces.inputPolicy)
+
+    var body: some View {
+        ToolScaffold(tool: .blurFaces, model: model, actionTitle: "Blur Faces") {
+            Text("One Tool finds every face and pixelates it. The location is removed too. To hide other things, use Mark Up & Redact.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        } run: {
+            model.runEach(concurrency: 2) { url, folder, _ in
+                let result = try FaceBlurrer.blurFaces(url, outputFolder: folder)
+                return JobOutput(files: [result.output],
+                                 detail: "\(result.output.lastPathComponent) · \(result.faces) face\(result.faces == 1 ? "" : "s") hidden")
+            }
+        }
+    }
+}
+
+// MARK: - Watermark Images
+
+struct WatermarkImagesView: View {
+    @StateObject private var model = FileJobModel(policy: ToolID.imageWatermark.inputPolicy)
+    @AppStorage("watermarkText") private var text = ""
+    @State private var place: WatermarkPlace = .bottomRight
+    @State private var opacity = 0.6
+
+    var body: some View {
+        ToolScaffold(tool: .imageWatermark, model: model, actionTitle: "Add Watermark",
+                     canRun: !text.trimmingCharacters(in: .whitespaces).isEmpty) {
+            TextField("Words", text: $text, prompt: Text("For example: © Your Name"))
+                .textFieldStyle(.roundedBorder)
+                .frame(maxWidth: 320)
+            Picker("Place", selection: $place) {
+                ForEach(WatermarkPlace.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            HStack {
+                Text("Strength")
+                Slider(value: $opacity, in: 0.2...1)
+                    .frame(maxWidth: 200)
+                Text("\(Int(opacity * 100))%")
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+        } run: {
+            let text = text, place = place, opacity = opacity
+            model.runEach(concurrency: 4) { url, folder, _ in
+                let output = try ImageWatermarker.watermark(url, text: text, place: place, opacity: opacity, outputFolder: folder)
+                return JobOutput(files: [output], detail: output.lastPathComponent)
+            }
+        }
+    }
+}
+
+// MARK: - Images to GIF
+
+struct ImagesToGIFView: View {
+    enum Speed: Double, CaseIterable, Identifiable {
+        case fast = 0.25, medium = 0.6, slow = 1.5
+        var id: Double { rawValue }
+        var title: String {
+            switch self {
+            case .fast: return "Fast"
+            case .medium: return "Medium"
+            case .slow: return "Slow"
+            }
+        }
+    }
+
+    @StateObject private var model = FileJobModel(policy: ToolID.imagesToGIF.inputPolicy)
+    @State private var speed: Speed = .medium
+    @State private var size = 800
+
+    var body: some View {
+        ToolScaffold(tool: .imagesToGIF, model: model, actionTitle: "Make GIF", canRun: model.inputs.count >= 2) {
+            Picker("Speed", selection: $speed) {
+                ForEach(Speed.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            Picker("Size", selection: $size) {
+                Text("Small (480 px)").tag(480)
+                Text("Medium (800 px)").tag(800)
+                Text("Large (1200 px)").tag(1200)
+            }
+            .fixedSize()
+            .tint(Theme.ink)
+            Text("The images play in the order of the list, then start again. Use the arrows to change the order.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+        } run: {
+            let seconds = speed.rawValue, size = size
+            model.runAll(title: "Animation.gif") { inputs, folder, _ in
+                let directory = folder ?? inputs[0].deletingLastPathComponent()
+                let output = OutputNaming.uniqueURL(in: directory, baseName: "Animation", pathExtension: "gif")
+                try GIFMaker.makeGIF(inputs, secondsPerImage: seconds, maxSize: size, to: output)
+                return JobOutput(files: [output], detail: "\(inputs.count) images · \(FileInfo.formatted(FileInfo.size(of: output)))")
+            }
+        }
+    }
+}

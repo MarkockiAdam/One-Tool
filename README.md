@@ -33,7 +33,7 @@
 | Category | Tools |
 |---|---|
 | **Screenshots** | Library with text search · Auto-naming · Mark Up & Redact · Screenshot background · Copy Text · Clean Up Desktop · Menu bar capture |
-| **Images** | Compress · Convert (HEIC, AVIF…) · Resize · Crop · Remove background · Remove location & info |
+| **Images** | Compress · Convert (HEIC, AVIF…) · Resize · Crop · Rotate & flip · Remove background · Remove location & info · Blur faces · Watermark · Images→GIF |
 | **PDF** | Merge · Images→PDF · Split · Compress · PDF→Images · PDF→Text (reads scans) · Watermark & page numbers · Rotate · Lock with password · Unlock |
 | **Video & Audio** | Compress video · Trim video or audio · Video→GIF · Extract audio · Transcribe speech to text |
 | **Files** | Fit to Size (e.g. under 100 KB or 25 MB) · Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |

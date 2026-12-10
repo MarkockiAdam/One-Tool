@@ -45,7 +45,8 @@ enum ToolCategory: String, CaseIterable, Identifiable {
 
 enum ToolID: String, CaseIterable, Identifiable {
     case screenshotLibrary, markup, screenshotFrame, copyText, cleanDesktop
-    case imageCompress, imageConvert, imageResize, imageCrop, removeBackground, removePhotoInfo
+    case imageCompress, imageConvert, imageResize, imageCrop, imageRotate, removeBackground, removePhotoInfo, blurFaces,
+         imageWatermark, imagesToGIF
     case pdfMerge, imagesToPDF, pdfSplit, pdfCompress, pdfToImages, pdfToText, pdfStamp, pdfRotate, pdfProtect, pdfUnlock
     case videoCompress, trimMedia, videoToGIF, extractAudio, transcribe
     case fitToSize, zip, unzip, splitFile, joinFiles
@@ -56,7 +57,8 @@ enum ToolID: String, CaseIterable, Identifiable {
     var category: ToolCategory {
         switch self {
         case .screenshotLibrary, .markup, .screenshotFrame, .copyText, .cleanDesktop: return .screenshots
-        case .imageCompress, .imageConvert, .imageResize, .imageCrop, .removeBackground, .removePhotoInfo: return .images
+        case .imageCompress, .imageConvert, .imageResize, .imageCrop, .imageRotate, .removeBackground, .removePhotoInfo, .blurFaces,
+             .imageWatermark, .imagesToGIF: return .images
         case .pdfMerge, .imagesToPDF, .pdfSplit, .pdfCompress, .pdfToImages,
              .pdfToText, .pdfStamp, .pdfRotate, .pdfProtect, .pdfUnlock: return .pdf
         case .videoCompress, .trimMedia, .videoToGIF, .extractAudio, .transcribe: return .media
@@ -76,6 +78,10 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .imageConvert: return "Convert Images"
         case .imageResize: return "Resize Images"
         case .imageCrop: return "Crop Image"
+        case .imageRotate: return "Rotate & Flip"
+        case .blurFaces: return "Blur Faces"
+        case .imageWatermark: return "Watermark Images"
+        case .imagesToGIF: return "Images to GIF"
         case .removeBackground: return "Remove Background"
         case .removePhotoInfo: return "Remove Location & Info"
         case .pdfMerge: return "Merge PDFs"
@@ -115,6 +121,10 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .imageConvert: return "HEIC, AVIF, PNG, JPEG, TIFF, GIF, BMP — in any direction."
         case .imageResize: return "Resize to a size or percentage, optionally crop to a ratio."
         case .imageCrop: return "Drag to crop one image precisely."
+        case .imageRotate: return "Turn images the right way up, or mirror them."
+        case .blurFaces: return "Find every face and hide it before you share a photo."
+        case .imageWatermark: return "Put your name or © on many images at once."
+        case .imagesToGIF: return "Play images one after another as a looping GIF."
         case .removeBackground: return "Cut out the person, pet or object. You get a see-through PNG."
         case .removePhotoInfo: return "Remove where and when a photo was taken before you share it. No quality loss."
         case .pdfMerge: return "Combine PDFs and images into one PDF, in your order."
@@ -154,6 +164,10 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .imageConvert: return "arrow.triangle.2.circlepath"
         case .imageResize: return "arrow.up.left.and.arrow.down.right"
         case .imageCrop: return "crop"
+        case .imageRotate: return "rotate.right"
+        case .blurFaces: return "face.dashed"
+        case .imageWatermark: return "signature"
+        case .imagesToGIF: return "photo.stack"
         case .removeBackground: return "person.and.background.dotted"
         case .removePhotoInfo: return "location.slash"
         case .pdfMerge: return "doc.on.doc"
@@ -193,6 +207,10 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .imageConvert: return ["heic", "avif", "png", "jpg", "jpeg", "format", "change", "photo"]
         case .imageResize: return ["scale", "dimensions", "pixels", "photo", "instagram"]
         case .imageCrop: return ["cut", "trim", "photo", "square"]
+        case .imageRotate: return ["turn", "flip", "mirror", "upside down", "sideways", "orientation"]
+        case .blurFaces: return ["face", "pixelate", "hide", "privacy", "anonymous", "censor", "blur"]
+        case .imageWatermark: return ["copyright", "name", "logo", "stamp", "brand", "text", "©"]
+        case .imagesToGIF: return ["animation", "slideshow", "animated", "frames", "loop"]
         case .removeBackground: return ["background", "cut out", "transparent", "subject", "sticker", "png"]
         case .removePhotoInfo: return ["metadata", "exif", "gps", "location", "privacy", "strip", "camera", "date"]
         case .pdfMerge: return ["combine", "join", "append"]
@@ -275,8 +293,10 @@ enum ToolID: String, CaseIterable, Identifiable {
             return InputPolicy(types: [.image], allowsMultiple: false, hint: "Drop a screenshot or image")
         case .screenshotFrame:
             return InputPolicy(types: [.image], hint: "Drop screenshots")
-        case .removeBackground, .removePhotoInfo:
+        case .removeBackground, .removePhotoInfo, .blurFaces, .imageWatermark, .imageRotate:
             return InputPolicy(types: [.image], hint: "Drop photos or folders of photos")
+        case .imagesToGIF:
+            return InputPolicy(types: [.image], isOrdered: true, hint: "Drop two or more images, then put them in order")
         case .copyText:
             return InputPolicy(types: [.image], hint: "Drop screenshots, photos or scans")
         case .imageCompress, .imageConvert, .imageResize:
