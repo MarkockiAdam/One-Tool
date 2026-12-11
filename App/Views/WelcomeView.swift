@@ -93,7 +93,7 @@ private struct WelcomeIntroPage: View {
             AppMark(size: 56)
             PageTitle(eyebrowSymbol: "hand.wave", eyebrow: "Welcome",
                       title: "One app for every file job",
-                      subtitle: "Make files smaller. Change their type. Merge PDFs, trim videos, zip folders and more. 38 tools in one place.")
+                      subtitle: "Make files smaller. Change their type. Merge PDFs, trim videos, zip folders and more. 39 tools in one place.")
             VStack(alignment: .leading, spacing: Theme.Space.m) {
                 PromiseRow(symbol: "lock.shield", title: "Private", text: "Everything runs on your Mac. Nothing is uploaded.")
                 PromiseRow(symbol: "doc.on.doc", title: "Safe", text: "Your original files never change. You get a new copy.")

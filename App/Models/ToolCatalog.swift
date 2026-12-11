@@ -48,7 +48,7 @@ enum ToolID: String, CaseIterable, Identifiable {
     case imageCompress, imageConvert, imageResize, imageCrop, imageRotate, removeBackground, removePhotoInfo, blurFaces,
          imageWatermark, imagesToGIF
     case pdfMerge, imagesToPDF, pdfSplit, pdfCompress, pdfToImages, pdfToText, pdfStamp, pdfRotate, pdfProtect, pdfUnlock
-    case videoCompress, trimMedia, videoToGIF, extractAudio, transcribe
+    case videoCompress, trimMedia, videoToGIF, extractAudio, transcribe, downloadVideo
     case fitToSize, zip, unzip, splitFile, joinFiles
     case qrMake, qrRead, checksum
 
@@ -61,7 +61,7 @@ enum ToolID: String, CaseIterable, Identifiable {
              .imageWatermark, .imagesToGIF: return .images
         case .pdfMerge, .imagesToPDF, .pdfSplit, .pdfCompress, .pdfToImages,
              .pdfToText, .pdfStamp, .pdfRotate, .pdfProtect, .pdfUnlock: return .pdf
-        case .videoCompress, .trimMedia, .videoToGIF, .extractAudio, .transcribe: return .media
+        case .videoCompress, .trimMedia, .videoToGIF, .extractAudio, .transcribe, .downloadVideo: return .media
         case .fitToSize, .zip, .unzip, .splitFile, .joinFiles: return .files
         case .qrMake, .qrRead, .checksum: return .utilities
         }
@@ -92,6 +92,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .videoCompress: return "Compress Video"
         case .extractAudio: return "Extract Audio"
         case .transcribe: return "Transcribe Speech"
+        case .downloadVideo: return "Download Video"
         case .zip: return "Zip Files"
         case .unzip: return "Unzip / Extract"
         case .splitFile: return "Split Large File"
@@ -134,6 +135,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .pdfToImages: return "Save every page as PNG or JPEG."
         case .videoCompress: return "Re-encode videos with the Mac’s hardware encoder."
         case .extractAudio: return "Save the sound of a video as an .m4a file."
+        case .downloadVideo: return "Paste a YouTube link and save the video or its sound to your Mac."
         case .transcribe: return "Turn what people say in a recording or video into text. Works without the internet."
         case .zip: return "Bundle files and folders into a .zip."
         case .unzip: return "Open zip, 7z, rar, tar.gz and more."
@@ -178,6 +180,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .videoCompress: return "film"
         case .extractAudio: return "waveform"
         case .transcribe: return "captions.bubble"
+        case .downloadVideo: return "arrow.down.circle"
         case .zip: return "archivebox"
         case .unzip: return "shippingbox"
         case .splitFile: return "square.split.2x1"
@@ -220,6 +223,7 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .pdfToImages: return ["png", "jpg", "export", "pages", "convert"]
         case .videoCompress: return ["mp4", "mov", "shrink", "convert", "hevc", "h264"]
         case .extractAudio: return ["sound", "m4a", "music", "mp3"]
+        case .downloadVideo: return ["youtube", "download", "save", "link", "url", "offline", "mp4", "music", "vimeo"]
         case .transcribe: return ["transcript", "speech", "text", "subtitles", "captions", "voice", "dictation", "meeting", "podcast", "lecture"]
         case .zip: return ["compress", "archive", "bundle"]
         case .unzip: return ["extract", "decompress", "rar", "7z", "archive"]
@@ -267,14 +271,14 @@ enum ToolID: String, CaseIterable, Identifiable {
 
     /// Tools that work on files you drop in (the home screen suggests only these).
     var acceptsDroppedFiles: Bool {
-        self != .screenshotLibrary && self != .cleanDesktop && self != .qrMake
+        self != .screenshotLibrary && self != .cleanDesktop && self != .qrMake && self != .downloadVideo
     }
 
     var inputPolicy: InputPolicy {
         switch self {
         case .screenshotLibrary, .cleanDesktop:
             return InputPolicy(types: [.image], hint: "Drop screenshots")
-        case .qrMake:
+        case .qrMake, .downloadVideo:
             return InputPolicy(types: [], hint: "")
         case .qrRead:
             return InputPolicy(types: [.image], hint: "Drop images or screenshots with a QR code or barcode")

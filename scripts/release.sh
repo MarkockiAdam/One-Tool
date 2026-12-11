@@ -34,25 +34,33 @@ fi
 
 step "1/5  Building One Tool $VERSION ($BUILD) for Apple silicon and Intel"
 command -v xcodegen >/dev/null || { echo "Run 'make setup' first."; exit 1; }
+# Download Video's helper: always ship the newest yt-dlp, because YouTube changes often.
+scripts/fetch-yt-dlp.sh --update
 xcodegen generate --quiet
 xcodebuild -project OneTool.xcodeproj -scheme OneTool -configuration Release \
   -derivedDataPath build -destination 'generic/platform=macOS' \
   CURRENT_PROJECT_VERSION="$BUILD" build > build.log 2>&1 || {
     grep -E "error:" build.log | sort -u; echo "Build failed. Full log: build.log"; exit 1; }
 lipo -info "$APP/Contents/MacOS/One Tool"
+HELPER="$APP/Contents/Helpers/yt-dlp"
+[ -x "$HELPER" ] || { echo "❌ The yt-dlp helper is missing from the app."; exit 1; }
 
 step "2/5  Signing"
 SIGN_ID="${SIGN_ID:-$(security find-identity -v -p codesigning 2>/dev/null \
   | awk -F'"' '/Developer ID Application/{print $2; exit}' || true)}"
 if [ -n "$SIGN_ID" ]; then
-  sign --force --deep --options runtime --timestamp --sign "$SIGN_ID" "$APP"
+  # The helper first, with its own entitlement. Then the app, which seals it in. No --deep, so the helper keeps it.
+  sign --force --options runtime --timestamp --entitlements App/YtDlpHelper.entitlements --sign "$SIGN_ID" "$HELPER"
+  sign --force --options runtime --timestamp --sign "$SIGN_ID" "$APP"
   echo "Signed with: $SIGN_ID"
 else
-  codesign --force --deep --sign - "$APP"
+  codesign --force --options runtime --entitlements App/YtDlpHelper.entitlements --sign - "$HELPER"
+  codesign --force --sign - "$APP"
   echo "⚠️  No 'Developer ID Application' certificate found, so the app is only ad-hoc signed."
   echo "   It works, but macOS will block the first open (see docs/RELEASING.md → 'Without a Developer ID')."
 fi
-codesign --verify --strict "$APP" && echo "Signature OK"
+codesign --verify --strict --deep "$APP" && echo "Signature OK"
+"$HELPER" --version >/dev/null && echo "Download helper starts OK"
 
 step "3/5  Making $DMG"
 rm -rf dist && mkdir -p dist

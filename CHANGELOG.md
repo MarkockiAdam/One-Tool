@@ -9,6 +9,7 @@ Every release, newest first. Versions follow [Semantic Versioning](https://semve
 - **Remove Background:** cut the person, pet or object out of a photo. You get a see-through PNG.
 - **Remove Location & Info:** remove where and when a photo was taken, and the camera, before you share it. No quality loss.
 - **Screenshot Background:** put a screenshot on a colour background with space, soft corners and a shadow.
+- **Download Video:** paste a YouTube link and save the video (up to 1080p) or just its sound. It uses the yt-dlp helper inside the app. This is the only tool that needs the internet.
 - **Four new image tools:** Rotate & Flip, Blur Faces (finds every face and pixelates it), Watermark Images (your words on many images at once) and Images to GIF.
 - **Transcribe Speech:** turn what people say in a recording or video into a text file. Works without the internet.
 - **Open With from Finder:** right-click any file, choose Open With → One Tool, and it opens on Home with the jobs that fit.

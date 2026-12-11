@@ -27,12 +27,14 @@ open: project
 	@open OneTool.xcodeproj
 
 build: project
+	@scripts/fetch-yt-dlp.sh
 	@set -o pipefail; xcodebuild -project OneTool.xcodeproj -scheme OneTool -configuration Release \
 	  -derivedDataPath build -destination 'generic/platform=macOS' build 2>&1 \
 	  | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" | sort -u
 	@echo "Full log: build.log"
 
 run: project
+	@scripts/fetch-yt-dlp.sh
 	@set -o pipefail; xcodebuild -project OneTool.xcodeproj -scheme OneTool -configuration Debug \
 	  -derivedDataPath build -destination 'platform=macOS' build 2>&1 \
 	  | tee build.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" | sort -u

@@ -35,7 +35,7 @@
 | **Screenshots** | Library with text search · Auto-naming · Mark Up & Redact · Screenshot background · Copy Text · Clean Up Desktop · Menu bar capture |
 | **Images** | Compress · Convert (HEIC, AVIF…) · Resize · Crop · Rotate & flip · Remove background · Remove location & info · Blur faces · Watermark · Images→GIF |
 | **PDF** | Merge · Images→PDF · Split · Compress · PDF→Images · PDF→Text (reads scans) · Watermark & page numbers · Rotate · Lock with password · Unlock |
-| **Video & Audio** | Compress video · Trim video or audio · Video→GIF · Extract audio · Transcribe speech to text |
+| **Video & Audio** | Compress video · Trim video or audio · Video→GIF · Extract audio · Transcribe speech to text · Download video from a YouTube link |
 | **Files** | Fit to Size (e.g. under 100 KB or 25 MB) · Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
 | **Utilities** | Make QR code (link, text, Wi-Fi) · Read QR & barcodes · File checksum (SHA-256, SHA-1, MD5) |
 
@@ -117,3 +117,5 @@ Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](C
 ## License
 
 [MIT](LICENSE) © 2026 Adam Markocki
+
+Download Video uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) (public domain, The Unlicense), which ships inside the app. `make build` gets it into `Vendor/` with `scripts/fetch-yt-dlp.sh`, and checks it against yt-dlp's own checksum.

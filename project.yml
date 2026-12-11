@@ -14,6 +14,7 @@ targets:
     platform: macOS
     sources:
       - path: App
+        excludes: ["YtDlpHelper.entitlements"]
     dependencies:
       - package: OneToolKit
     # Right-click any file in Finder → Open With → One Tool. "Alternate" means One Tool is never made the default app.
@@ -27,6 +28,21 @@ targets:
             CFBundleTypeRole: Viewer
             LSHandlerRank: Alternate
             LSItemContentTypes: [public.item]
+    # Download Video's helper goes in Contents/Helpers, signed with its own small entitlement.
+    postBuildScripts:
+      - name: Add the yt-dlp helper
+        basedOnDependencyAnalysis: false
+        script: |
+          HELPER="$SRCROOT/Vendor/yt-dlp"
+          if [ ! -x "$HELPER" ]; then
+            echo "warning: Vendor/yt-dlp is missing, so Download Video won't work. Run scripts/fetch-yt-dlp.sh"
+            exit 0
+          fi
+          DEST="$TARGET_BUILD_DIR/$CONTENTS_FOLDER_PATH/Helpers"
+          mkdir -p "$DEST"
+          cp -f "$HELPER" "$DEST/yt-dlp"
+          codesign --force --options runtime --entitlements "$SRCROOT/App/YtDlpHelper.entitlements" \
+            --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" "$DEST/yt-dlp"
     scheme:
       gatherCoverageData: false
     settings:

@@ -306,6 +306,7 @@ struct ToolDetailView: View {
         case .videoCompress: VideoCompressView()
         case .extractAudio: ExtractAudioView()
         case .transcribe: TranscribeView()
+        case .downloadVideo: DownloadVideoView()
         case .zip: ZipView()
         case .unzip: UnzipView()
         case .splitFile: SplitFileView()
