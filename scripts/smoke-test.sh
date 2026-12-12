@@ -7,6 +7,12 @@ BIN="$APP/Contents/MacOS/One Tool"
 OUT="${SMOKE_OUT:-smoke}"
 FILES="$PWD/$OUT/files"
 SHOTS="$PWD/$OUT/screenshots"
+# Start empty, so a file from an older run can't count as a pass.
+if [ "$OUT" = smoke ]; then
+  rm -rf smoke
+elif [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then
+  echo "$OUT is not empty. Choose an empty folder for SMOKE_OUT."; exit 1
+fi
 mkdir -p "$OUT/shots" "$FILES" "$SHOTS"
 swift scripts/make-fixtures.swift "$FILES" "$SHOTS" || exit 1
 # Keep the app away from the runner's real Desktop and Application Support.
@@ -21,14 +27,20 @@ run_case() {
   "$BIN" -OneToolOpenTool "$tool" -OneToolPreloadFiles "$inputs" -OneToolAutoRun "$autorun" \
          -ApplePersistenceIgnoreState YES "${EXTRA[@]}" ${more[@]+"${more[@]}"} > "$OUT/$name.log" 2>&1 &
   local pid=$!
+  local pattern=""
+  if [ -n "$expect" ]; then pattern="$expect"; [[ "$pattern" == /* ]] || pattern="$FILES/$expect"; fi
   sleep "$wait"
+  # Reading text can be slow on a busy Mac. Give a missing file up to 30 more seconds.
+  local extra=0
+  while [ -n "$pattern" ] && [ "$extra" -lt 30 ] && kill -0 "$pid" 2>/dev/null && ! compgen -G "$pattern" >/dev/null; do
+    sleep 1; extra=$((extra+1))
+  done
   if ! kill -0 "$pid" 2>/dev/null; then
     echo "::error::$name — app quit or crashed"; cat "$OUT/$name.log"; failures=$((failures+1))
   fi
   screencapture -x "$OUT/shots/$name.png" 2>/dev/null || echo "screencapture unavailable"
   kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
   if [ -n "$expect" ]; then
-    local pattern="$expect"; [[ "$pattern" == /* ]] || pattern="$FILES/$expect"
     if compgen -G "$pattern" >/dev/null; then echo "✅ $name produced: $(basename "$(compgen -G "$pattern" | head -1)")"
     else echo "::error::$name — expected output '$expect' not found"; ls -la "$FILES"; failures=$((failures+1)); fi
   else
