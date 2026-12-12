@@ -2,7 +2,7 @@
 
 Every release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-12
 
 ### Added
 
@@ -24,6 +24,7 @@ Every release, newest first. Versions follow [Semantic Versioning](https://semve
 - **Quick Wheel:** hold Shift while dragging a file, and the choices open right under your mouse. Drop on one and it runs.
 - **Drop Shelf:** send files with AirDrop, or copy their path.
 - AI apps can use Remove Background and Remove Location & Info too.
+- **Give feedback:** Help → Give Feedback or Ask for a Tool opens the feedback board.
 
 ## [0.2.2] - 2026-12-09
 
@@ -67,6 +68,7 @@ The first release.
 - ⌘K to find any tool by typing.
 - A 3-page Welcome on first launch.
 
+[0.3.0]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.3.0
 [0.2.2]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.2.2
 [0.2.1]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.2.1
 [0.2.0]: https://github.com/MarkockiAdam/One-Tool/releases/tag/v0.2.0
