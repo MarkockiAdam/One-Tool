@@ -14,6 +14,7 @@
   <a href="#how-it-works">How it works</a> ·
   <a href="https://markockiadam.github.io/One-Tool/guides/">Docs</a> ·
   <a href="#open-source">Open source</a> ·
+  <a href="https://give-feedback-to-adam.canny.io/one-tool">Give feedback</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
@@ -112,7 +113,7 @@ make open    # then press ⌘R
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
+Bug reports, ideas and pull requests are welcome. To share an idea or ask for a new tool, use the [feedback board](https://give-feedback-to-adam.canny.io/one-tool). Start with [CONTRIBUTING.md](CONTRIBUTING.md). Please follow the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## License
 
