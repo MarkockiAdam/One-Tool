@@ -58,6 +58,16 @@
  "name": "One Tool",
  "url": "https://markockiadam.github.io/One-Tool/"
 }</script>
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@type": "VideoObject",
+ "name": "One Tool for Mac in 48 seconds",
+ "description": "One day on a Mac. One Tool makes a photo smaller, signs a PDF, blurs faces, removes a background, turns a recording into text and renames files. 45 tools, and nothing is uploaded.",
+ "thumbnailUrl": "https://markockiadam.github.io/One-Tool/film/poster.jpg",
+ "contentUrl": "https://markockiadam.github.io/One-Tool/film/one-tool-0.3.0.mp4",
+ "uploadDate": "2026-12-12T12:00:00+01:00",
+ "duration": "PT48S"
+}</script>
 <style>
   /* Colours: the app's paper-and-ink palette (docs/UI-PLAN.md §2). One accent. */
   :root {
@@ -159,6 +169,31 @@
   .notice { display: none; font-size: 15px; color: var(--ink2); margin: 16px 0 0; max-width: 40ch; }
   .notice.show { display: block; }
   .notice a { color: var(--ink); }
+
+  /* ---------- The film: the sun in the poster is the play button ---------- */
+  .film { padding-bottom: 96px; scroll-margin-top: 84px; }
+  .film figure { margin: 0; }
+  .film .frame {
+    position: relative; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: #F3C893;
+    box-shadow: 0 0 0 1px var(--hairline), 0 40px 70px -30px rgba(120,72,24,.45);
+  }
+  .film video { display: block; width: 100%; height: 100%; }
+  .film .play {
+    position: absolute; inset: 0; width: 100%; padding: 0; border: 0; cursor: pointer; overflow: hidden;
+    background: #F3C893 url(film/poster.webp) center / cover;
+  }
+  /* Same place and size as the sun in the picture (224 of 1920 wide, 690 of 1080 down). */
+  .film .sun {
+    position: absolute; left: 50%; top: 63.89%; width: 11.67%; aspect-ratio: 1; border-radius: 50%;
+    transform: translate(-50%, -50%); background: #EE9F4A; color: #FFF8EC; display: grid; place-items: center;
+    box-shadow: 0 0 0 0 rgba(238,159,74,.35); transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s ease;
+  }
+  .film .sun svg { width: 38%; height: 38%; margin-left: 8%; fill: currentColor; }
+  .film .play:hover .sun, .film .play:focus-visible .sun { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 18px rgba(238,159,74,.25); }
+  .film .play:active .sun { transform: translate(-50%, -50%) scale(1.02); }
+  .film .play:focus-visible { outline-offset: -6px; border-radius: 22px; }
+  .film figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 18px; font-size: 15px; color: var(--ink2); }
+  .film figcaption b { color: var(--ink); font-weight: 500; }
 
   /* ---------- The app, big ---------- */
   .band { background: var(--panel); border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); overflow: hidden; }
@@ -308,6 +343,9 @@
 
     .hero { padding-top: 56px; padding-bottom: 64px; }
     h1 { margin-bottom: 36px; }
+    .film { padding-bottom: 64px; }
+    .film .frame { border-radius: 14px; margin: 0 -8px; }
+    .film .sun { width: 15%; }
     .band .wrap { padding-top: 36px; padding-bottom: 44px; }
     .flow { grid-template-columns: 1fr; gap: 20px; margin-top: 32px; }
     .flow li b { font-size: 26px; }
@@ -388,7 +426,7 @@
         <li>Version <b id="m-version">—</b></li>
       </ul>
       <div class="pitch">
-        <p class="lede">Make files smaller, turn photos into a PDF, copy the words out of a screenshot. Thirty-nine small jobs in one free, open-source Mac app, and none of your files are uploaded.</p>
+        <p class="lede">Make files smaller, turn photos into a PDF, copy the words out of a screenshot. Forty-five small jobs in one free, open-source Mac app, and none of your files are uploaded.</p>
         <div class="cta">
           <a id="download" class="btn dl" href="https://github.com/MarkockiAdam/One-Tool/releases/latest/download/One-Tool.dmg"><svg class="ico"><use href="#i-down"/></svg><span class="label">Download for Mac</span></a>
           <a class="side-link" href="#tools">See all 45 tools</a>
@@ -396,6 +434,17 @@
         <p id="notice" class="notice" role="status"></p>
       </div>
     </div>
+  </section>
+
+  <!-- The film. Nothing is downloaded until someone presses play. -->
+  <section id="film" class="film wrap" aria-label="Film">
+    <figure>
+      <div class="frame">
+        <video id="film-video" controls playsinline preload="none" poster="film/poster.webp" width="1920" height="1080" aria-label="One Tool in 48 seconds. Music only, no speech."><source src="film/one-tool-0.3.0.mp4" type="video/mp4"></video>
+        <button id="film-play" class="play" type="button" aria-label="Play the film: One Tool in 48 seconds" hidden><span class="sun"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8v16.4c0 .9 1 1.5 1.8 1l13-8.2c.7-.5.7-1.5 0-2l-13-8.2C7 2.3 6 2.9 6 3.8Z"/></svg></span></button>
+      </div>
+      <figcaption><span><b>One day on a Mac, in 48 seconds.</b> Best with sound.</span><a href="changelog/">What’s new in 0.3.0</a></figcaption>
+    </figure>
   </section>
 
   <!-- The real app, light or dark to match the visitor's Mac -->
@@ -548,6 +597,24 @@
 </footer>
 
 <script>
+  // ---------- The film: press the sun to play ----------
+  (function () {
+    var video = document.getElementById('film-video'), play = document.getElementById('film-play');
+    video.controls = false;
+    play.hidden = false;
+    play.addEventListener('click', function () {
+      play.hidden = true;
+      video.controls = true;
+      video.play().catch(function () {});        // if the browser says no, the controls are there
+      video.focus({ preventScroll: true });
+    });
+    video.addEventListener('ended', function () {
+      if (document.fullscreenElement) return;
+      video.controls = false;
+      play.hidden = false;                       // the sun comes back, ready to play again
+    });
+  })();
+
   // ---------- Tool list: tap to open a group on phones ----------
   (function () {
     var phone = matchMedia('(max-width: 640px)');
