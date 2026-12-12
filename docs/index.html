@@ -144,6 +144,46 @@
   .btn.soon:active { transform: none; }
   .btn.soon .ico { display: none; }
 
+  /* ---------- Download: the file jumps out of the button and lands in a small Dock ---------- */
+  .dl { position: relative; overflow: hidden; isolation: isolate; }
+  .dl .fill { position: absolute; inset: 0; z-index: -1; background: var(--highlight); transform: scaleX(0); transform-origin: left; }
+  .dock {
+    --t: clamp(34px, 9vw, 54px);
+    position: fixed; left: 0; right: 0; bottom: 14px; z-index: 90; display: flex; justify-content: center; pointer-events: none;
+    transform: translateY(calc(100% + 40px)); visibility: hidden;
+    transition: transform .5s cubic-bezier(.22, 1, .36, 1), visibility 0s .5s;
+  }
+  .dock.on { transform: none; visibility: visible; transition-delay: 0s; }
+  .dock .bar {
+    display: flex; align-items: center; padding: 8px 4px; border-radius: 20px;
+    background: color-mix(in srgb, var(--panel) 86%, transparent);
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+    box-shadow: inset 0 0 0 1px var(--hairline), 0 18px 40px -16px rgba(20,28,25,.4);
+  }
+  .dock .tile { width: var(--t); height: var(--t); margin: 0 4px; flex: none; display: grid; place-items: center; border-radius: 24%; background: var(--surface); color: var(--ink2); box-shadow: inset 0 0 0 1px var(--hairline); }
+  .dock .tile .ico { width: 50%; height: 50%; stroke-width: 1.5; }
+  .dock .tile.downloads { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+  .dock .rule { width: 1px; height: calc(var(--t) * .8); margin: 0 6px; background: var(--hairline); }
+  .dock .slot { position: relative; width: 0; height: var(--t); flex: none; transition: width .3s cubic-bezier(.22, 1, .36, 1); }
+  .dock .slot.open { width: calc(var(--t) + 8px); }
+  .dock .slot img { position: absolute; left: 4px; top: 0; width: var(--t); height: var(--t); opacity: 0; }
+  .dock .slot.full img { opacity: 1; }
+  .dock .tip {
+    margin: 0; position: absolute; left: 50%; bottom: calc(100% + 18px); transform: translate(-50%, 6px); width: max-content; max-width: calc(100vw - 32px);
+    padding: 9px 14px; border-radius: 10px; background: var(--surface); color: var(--ink); font-size: 14.5px; line-height: 1.4; text-align: center;
+    box-shadow: 0 0 0 1px var(--hairline), 0 12px 28px -8px rgba(20,28,25,.45);
+    opacity: 0; transition: opacity .25s ease, transform .25s ease;
+  }
+  .dock.done .tip { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-color-scheme: dark) {
+    .dock .bar { background: rgba(58,69,65,.9); }
+    .dock .tile:not(.downloads) { background: var(--canvas); color: var(--ink); }
+    .dock .tip { background: #3A4541; }
+  }
+  .flyer { position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none; will-change: transform; }
+  .flyer > * { display: block; width: 100%; height: 100%; filter: drop-shadow(0 10px 14px rgba(20,28,25,.28)); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
   /* ---------- Hero ---------- */
   .eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 32px; font-size: 15px; color: var(--ink2); }
   .eyebrow a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; text-decoration: none; color: var(--ink); font-weight: 500; box-shadow: inset 0 0 0 1px var(--hairline); background: var(--surface); transition: box-shadow .2s ease; }
@@ -402,6 +442,12 @@
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4 4 4M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 16 8m0 0H9.5M16 8v6.5"/></symbol>
+  <symbol id="i-photo" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-4.5 3.5 3 3-2.5 5 4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7.5 8 6 8-6"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3.5h12a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM8 9h8M8 13h8M8 17h4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M5 10v4M9 7v10M13 4v16M17 8v8M21 11v2"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 18V6.5a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM12 10.5v5.5m0 0-2.3-2.3M12 16l2.3-2.3"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 6.5h16M9.5 6.5v-2h5v2M6 6.5 7 20h10l1-13.5"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 </svg>
 
@@ -596,6 +642,13 @@
   <nav aria-label="GitHub"><h2>GitHub</h2><a href="https://github.com/MarkockiAdam/One-Tool">Source code</a><a href="https://github.com/MarkockiAdam/One-Tool/issues/new?template=bug_report.yml">Report a problem</a><a href="https://github.com/MarkockiAdam/One-Tool/releases">All versions</a><a href="https://github.com/MarkockiAdam/One-Tool/blob/main/CONTRIBUTING.md">Help build it</a><a href="https://github.com/MarkockiAdam/One-Tool/blob/main/LICENSE">MIT licence</a></nav>
 </footer>
 
+<!-- The small Dock that slides up when you press Download. It is a drawing: a web page can’t see your real Dock. -->
+<div id="dock" class="dock" aria-hidden="true">
+  <div class="bar"><span class="tile"><svg class="ico"><use href="#i-photo"/></svg></span><span class="tile"><svg class="ico"><use href="#i-mail"/></svg></span><span class="tile"><svg class="ico"><use href="#i-note"/></svg></span><span class="tile"><svg class="ico"><use href="#i-sound"/></svg></span><span class="slot"><img src="icon.png" alt=""></span><span class="rule"></span><span class="tile downloads"><svg class="ico"><use href="#i-folder"/></svg></span><span class="tile"><svg class="ico"><use href="#i-bin"/></svg></span></div>
+  <p class="tip"><b>One-Tool.dmg</b> goes to your Downloads. Open it next.</p>
+</div>
+<p id="dock-say" class="sr" role="status"></p>
+
 <script>
   // ---------- The film: press the sun to play ----------
   (function () {
@@ -686,7 +739,128 @@
         if (why === 404 || why === 'no-dmg') comingSoon();
         // Any other error (offline, rate limit): keep the direct download link, it still works.
       });
+
+    if (!onPhone && Element.prototype.animate) dockShow(buttons);
   })();
+
+  // ---------- Download: the file jumps out of the button and lands in the Dock ----------
+  // The link itself starts the real download straight away. This only draws what happens next.
+  // The landing spot is measured each time, so it works from any button and any window size.
+  function dockShow(buttons) {
+    var dock = document.getElementById('dock'), slot = dock.querySelector('.slot');
+    var downloads = dock.querySelector('.downloads'), appIcon = slot.querySelector('img');
+    var calm = matchMedia('(prefers-reduced-motion: reduce)');
+    var busy = false, hideTimer;
+    var FILE = '<svg viewBox="0 0 64 78"><path d="M8 1h34l21 21v47a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V9a8 8 0 0 1 8-8Z" fill="#fff" stroke="#1E2321" stroke-opacity=".16"/><path d="M42 1v14a7 7 0 0 0 7 7h14Z" fill="#DDD8CE"/><image href="icon.png" x="15" y="28" width="34" height="34"/></svg>';
+
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    function middle(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+    function flyer(html, w, h) {
+      var el = document.createElement('div');
+      el.className = 'flyer'; el.setAttribute('aria-hidden', 'true');
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      el.innerHTML = html;
+      document.body.appendChild(el);
+      // x, y = where the middle goes
+      el.at = function (x, y, scale, turn) { return 'translate(' + (x - w / 2) + 'px,' + (y - h / 2) + 'px) rotate(' + turn + 'deg) scale(' + scale + ')'; };
+      return el;
+    }
+    // An arc: sideways at a steady pace, down with gravity, sampled into plain transform steps.
+    function arc(el, a, b, ms) {
+      var steps = [];
+      for (var i = 0; i <= 24; i++) {
+        var t = i / 24, side = t * (2 - t), fall = t * t;
+        steps.push({ transform: el.at(a.x + (b.x - a.x) * side, a.y + (b.y - a.y) * fall, a.s + (b.s - a.s) * fall, a.r + (b.r - a.r) * t) });
+      }
+      return el.animate(steps, { duration: ms, fill: 'forwards' }).finished;
+    }
+
+    async function play(button) {
+      var label = button.querySelector('.label'), words = label.textContent, big = !button.classList.contains('btn-small');
+      var fill = document.createElement('span'), flying = [];
+      fill.className = 'fill';
+      button.style.minWidth = button.offsetWidth + 'px';      // the button keeps its size while the words change
+      button.appendChild(fill);
+      clearTimeout(hideTimer);
+      dock.classList.remove('done');
+      slot.classList.remove('open', 'full');
+      try {
+        // 1. The button fills up, and the Dock slides in.
+        if (big) label.textContent = 'Downloading…';
+        dock.classList.add('on');
+        await fill.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: 750, easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'forwards' }).finished;
+
+        // 2. The file pops out, hangs for a moment and leans back.
+        var from = middle(button), up = from.y > 170 ? -86 : 86;   // the top bar has no room above it
+        var file = flyer(FILE, 64, 78); flying.push(file);
+        var hang = { x: from.x, y: from.y + up, s: 1, r: 8 };
+        await file.animate([
+          { transform: file.at(from.x, from.y, .3, 0), opacity: 0 },
+          { opacity: 1, offset: .25 },
+          { transform: file.at(hang.x, hang.y, 1, -4), opacity: 1 }
+        ], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }).finished;
+        fill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
+        await file.animate([{ transform: file.at(hang.x, hang.y, 1, -4) }, { transform: file.at(hang.x, hang.y - 8, 1, 8) }], { duration: 260, easing: 'ease-in-out', fill: 'forwards' }).finished;
+        hang.y -= 8;
+
+        // 3. It falls into Downloads. The folder rises to catch it, then squashes.
+        var to = middle(downloads);
+        downloads.animate([{ transform: 'none' }, { transform: 'translateY(-12px) scale(1.08)' }], { duration: 260, delay: 340, easing: 'ease-out', fill: 'forwards' });
+        await arc(file, hang, { x: to.x, y: to.y - 12, s: .45, r: to.x < hang.x ? -24 : 24 }, 620);
+        file.remove();
+        downloads.getAnimations().forEach(function (a) { a.cancel(); });
+        downloads.animate([{ transform: 'translateY(-12px) scale(1.08)' }, { transform: 'translateY(3px) scale(1.1,.88)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+
+        // 4. The Dock makes room, and One Tool hops out into the gap.
+        await wait(140);
+        slot.classList.add('open');
+        var size = downloads.offsetWidth, app = flyer('<img src="icon.png" alt="">', size, size); flying.push(app);
+        var out = middle(downloads), top = { x: out.x - size * .5, y: out.y - size * 1.9, s: 1, r: -8 };
+        await app.animate([
+          { transform: app.at(out.x, out.y, .4, 10), opacity: 0 },
+          { opacity: 1, offset: .3 },
+          { transform: app.at(top.x, top.y, 1, -8), opacity: 1 }
+        ], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }).finished;
+        var home = middle(appIcon);
+        await arc(app, top, { x: home.x, y: home.y, s: 1, r: 0 }, 300);
+        slot.classList.add('full');
+        app.remove();
+        appIcon.animate([
+          { transform: 'none' }, { transform: 'translateY(4px) scale(1.12,.84)' }, { transform: 'translateY(-14px)' },
+          { transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }
+        ], { duration: 620, easing: 'ease-out' });
+      } finally {
+        flying.forEach(function (el) { el.remove(); });
+        finish(button, label, words, fill);
+      }
+    }
+
+    // The last picture. With Reduce Motion on, this is the only one.
+    function finish(button, label, words, fill) {
+      dock.classList.add('on', 'done');
+      slot.classList.add('open', 'full');
+      document.getElementById('dock-say').textContent = 'One-Tool.dmg goes to your Downloads. Open it next.';
+      if (fill) fill.remove();
+      label.textContent = words;
+      button.style.minWidth = '';
+      busy = false;
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(function () {
+        dock.classList.remove('on', 'done');
+        document.getElementById('dock-say').textContent = '';
+      }, 7000);
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        if (busy || !b.hasAttribute('href') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        var label = b.querySelector('.label');
+        if (calm.matches) { finish(b, label, label.textContent); return; }
+        busy = true;
+        play(b).catch(function () {});
+      });
+    });
+  }
 </script>
 </body>
 </html>
