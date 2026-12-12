@@ -13,7 +13,8 @@ cd "$(dirname "$0")/.."
 PUBLISH=1
 [[ "${1:-}" == "--no-publish" ]] && PUBLISH=0
 NOTARY_PROFILE="${NOTARY_PROFILE:-onetool-notary}"
-VERSION=$(awk -F'"' '/MARKETING_VERSION/{print $2; exit}' project.yml)
+VERSION=$(awk -F'"' '/MARKETING_VERSION: *"/{print $2; exit}' project.yml)
+[ -n "$VERSION" ] || { echo "Can't find the version (MARKETING_VERSION) in project.yml."; exit 1; }
 BUILD=$(git rev-list --count HEAD)
 APP="build/Build/Products/Release/One Tool.app"
 DMG="dist/One-Tool.dmg"
