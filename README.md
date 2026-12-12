@@ -25,6 +25,11 @@
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/github/license/MarkockiAdam/One-Tool?color=3F7A64"></a>
 </p>
 
+<p align="center">
+  <a href="https://markockiadam.github.io/One-Tool/#film"><img src="docs/film/readme.webp" width="800" alt="Play the video: One Tool in 48 seconds"></a><br>
+  <sub><b>One day on a Mac, in 48 seconds.</b> Click the picture to watch it on the website.</sub>
+</p>
+
 | Home | Compress Images | Merge PDFs |
 |---|---|---|
 | ![Home](docs/screenshots/home-light.webp#gh-light-mode-only)![Home](docs/screenshots/home-dark.webp#gh-dark-mode-only) | ![Compress Images](docs/screenshots/compress-light.webp#gh-light-mode-only)![Compress Images](docs/screenshots/compress-dark.webp#gh-dark-mode-only) | ![Merge PDFs](docs/screenshots/merge-light.webp#gh-light-mode-only)![Merge PDFs](docs/screenshots/merge-dark.webp#gh-dark-mode-only) |
