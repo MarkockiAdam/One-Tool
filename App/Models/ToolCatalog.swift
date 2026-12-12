@@ -46,10 +46,11 @@ enum ToolCategory: String, CaseIterable, Identifiable {
 enum ToolID: String, CaseIterable, Identifiable {
     case screenshotLibrary, markup, screenshotFrame, copyText, cleanDesktop
     case imageCompress, imageConvert, imageResize, imageCrop, imageRotate, removeBackground, removePhotoInfo, blurFaces,
-         imageWatermark, imagesToGIF
-    case pdfMerge, imagesToPDF, pdfSplit, pdfCompress, pdfToImages, pdfToText, pdfStamp, pdfRotate, pdfProtect, pdfUnlock
+         imageWatermark, imagesToGIF, imageJoin
+    case pdfMerge, imagesToPDF, pdfOrganize, pdfSign, pdfRedact, pdfSplit, pdfCompress, pdfToImages, pdfToText, pdfStamp, pdfRotate,
+         pdfProtect, pdfUnlock
     case videoCompress, trimMedia, videoToGIF, extractAudio, transcribe, downloadVideo
-    case fitToSize, zip, unzip, splitFile, joinFiles
+    case fitToSize, batchRename, findDuplicates, zip, unzip, splitFile, joinFiles
     case qrMake, qrRead, checksum
 
     var id: String { rawValue }
@@ -58,11 +59,11 @@ enum ToolID: String, CaseIterable, Identifiable {
         switch self {
         case .screenshotLibrary, .markup, .screenshotFrame, .copyText, .cleanDesktop: return .screenshots
         case .imageCompress, .imageConvert, .imageResize, .imageCrop, .imageRotate, .removeBackground, .removePhotoInfo, .blurFaces,
-             .imageWatermark, .imagesToGIF: return .images
-        case .pdfMerge, .imagesToPDF, .pdfSplit, .pdfCompress, .pdfToImages,
+             .imageWatermark, .imagesToGIF, .imageJoin: return .images
+        case .pdfMerge, .imagesToPDF, .pdfOrganize, .pdfSign, .pdfRedact, .pdfSplit, .pdfCompress, .pdfToImages,
              .pdfToText, .pdfStamp, .pdfRotate, .pdfProtect, .pdfUnlock: return .pdf
         case .videoCompress, .trimMedia, .videoToGIF, .extractAudio, .transcribe, .downloadVideo: return .media
-        case .fitToSize, .zip, .unzip, .splitFile, .joinFiles: return .files
+        case .fitToSize, .batchRename, .findDuplicates, .zip, .unzip, .splitFile, .joinFiles: return .files
         case .qrMake, .qrRead, .checksum: return .utilities
         }
     }
@@ -82,6 +83,12 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .blurFaces: return "Blur Faces"
         case .imageWatermark: return "Watermark Images"
         case .imagesToGIF: return "Images to GIF"
+        case .imageJoin: return "Join Images"
+        case .pdfOrganize: return "Organize PDF"
+        case .pdfSign: return "Sign PDF"
+        case .pdfRedact: return "Redact PDF"
+        case .batchRename: return "Batch Rename"
+        case .findDuplicates: return "Find Duplicates"
         case .removeBackground: return "Remove Background"
         case .removePhotoInfo: return "Remove Location & Info"
         case .pdfMerge: return "Merge PDFs"
@@ -126,6 +133,12 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .blurFaces: return "Find every face and hide it before you share a photo."
         case .imageWatermark: return "Put your name or © on many images at once."
         case .imagesToGIF: return "Play images one after another as a looping GIF."
+        case .imageJoin: return "Put images side by side, or stack screenshots into one long picture."
+        case .pdfOrganize: return "See every page. Move, turn or delete pages."
+        case .pdfSign: return "Draw or type your signature and put it on the page."
+        case .pdfRedact: return "Black out names, numbers and other private words for good."
+        case .batchRename: return "Give many files new names at once. You can undo it."
+        case .findDuplicates: return "Find files that are exactly the same, and move the extra copies to the Bin."
         case .removeBackground: return "Cut out the person, pet or object. You get a see-through PNG."
         case .removePhotoInfo: return "Remove where and when a photo was taken before you share it. No quality loss."
         case .pdfMerge: return "Combine PDFs and images into one PDF, in your order."
@@ -170,6 +183,12 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .blurFaces: return "face.dashed"
         case .imageWatermark: return "signature"
         case .imagesToGIF: return "photo.stack"
+        case .imageJoin: return "rectangle.split.2x1"
+        case .pdfOrganize: return "square.grid.2x2"
+        case .pdfSign: return "pencil.and.scribble"
+        case .pdfRedact: return "eye.slash"
+        case .batchRename: return "character.cursor.ibeam"
+        case .findDuplicates: return "square.on.square"
         case .removeBackground: return "person.and.background.dotted"
         case .removePhotoInfo: return "location.slash"
         case .pdfMerge: return "doc.on.doc"
@@ -214,6 +233,12 @@ enum ToolID: String, CaseIterable, Identifiable {
         case .blurFaces: return ["face", "pixelate", "hide", "privacy", "anonymous", "censor", "blur"]
         case .imageWatermark: return ["copyright", "name", "logo", "stamp", "brand", "text", "©"]
         case .imagesToGIF: return ["animation", "slideshow", "animated", "frames", "loop"]
+        case .imageJoin: return ["combine", "merge", "stitch", "collage", "side by side", "long screenshot", "stack"]
+        case .pdfOrganize: return ["reorder", "pages", "delete", "remove", "move", "order", "arrange", "sort"]
+        case .pdfSign: return ["signature", "contract", "form", "initials", "write", "agree"]
+        case .pdfRedact: return ["black out", "hide", "censor", "privacy", "private", "cover", "remove words"]
+        case .batchRename: return ["names", "number", "replace", "many files", "date", "prefix"]
+        case .findDuplicates: return ["same", "copies", "clean", "space", "double", "twice", "storage"]
         case .removeBackground: return ["background", "cut out", "transparent", "subject", "sticker", "png"]
         case .removePhotoInfo: return ["metadata", "exif", "gps", "location", "privacy", "strip", "camera", "date"]
         case .pdfMerge: return ["combine", "join", "append"]
@@ -299,6 +324,14 @@ enum ToolID: String, CaseIterable, Identifiable {
             return InputPolicy(types: [.image], hint: "Drop screenshots")
         case .removeBackground, .removePhotoInfo, .blurFaces, .imageWatermark, .imageRotate:
             return InputPolicy(types: [.image], hint: "Drop photos or folders of photos")
+        case .imageJoin:
+            return InputPolicy(types: [.image], isOrdered: true, hint: "Drop two or more images, then put them in order")
+        case .pdfOrganize, .pdfSign, .pdfRedact:
+            return InputPolicy(types: [.pdf], allowsMultiple: false, expandsFolders: false, hint: "Drop one PDF file")
+        case .batchRename:
+            return InputPolicy(types: [.item], hint: "Drop files, or a folder to rename the files in it")
+        case .findDuplicates:
+            return InputPolicy(types: [.item], acceptsFolders: true, expandsFolders: false, hint: "Drop a folder, like Downloads")
         case .imagesToGIF:
             return InputPolicy(types: [.image], isOrdered: true, hint: "Drop two or more images, then put them in order")
         case .copyText:

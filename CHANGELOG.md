@@ -6,6 +6,12 @@ Every release, newest first. Versions follow [Semantic Versioning](https://semve
 
 ### Added
 
+- **Organize PDF:** see every page. Move, turn or delete pages, then save a new PDF.
+- **Sign PDF:** draw or type your signature and put it on any page.
+- **Redact PDF:** black out words, private details or any area. Each page becomes a picture, so nothing hidden is left to copy.
+- **Batch Rename:** give many files new names at once: a name and number, swapped words, added words or the date. With Undo.
+- **Find Duplicates:** find files that are exactly the same, and move the extra copies to the Bin.
+- **Join Images:** put images side by side, or stack screenshots into one long picture.
 - **Remove Background:** cut the person, pet or object out of a photo. You get a see-through PNG.
 - **Remove Location & Info:** remove where and when a photo was taken, and the camera, before you share it. No quality loss.
 - **Screenshot Background:** put a screenshot on a colour background with space, soft corners and a shadow.

@@ -62,6 +62,13 @@ run_case "23-make-qr"         qrMake          ""                                
 run_case "24-checksum"        checksum        "$FILES/doc.pdf"                     YES ""
 # Home: drop a file, pick "Under 1 MB" — the one-click path most people will use.
 run_case "25-home-quick-action" ""            "$FILES/photo2.png"                  YES "photo2-small.jpg" 12 underOneMB
+run_case "26-pdf-organize"    pdfOrganize     "$FILES/doc.pdf"                     YES "doc-organized.pdf"
+run_case "27-pdf-sign"        pdfSign         "$FILES/doc.pdf"                     YES "doc-signed.pdf"
+run_case "28-pdf-redact"      pdfRedact       "$FILES/doc.pdf"                     YES "doc-redacted.pdf"
+run_case "29-join-images"     imageJoin       "$FILES/photo1.jpg|$FILES/photo2.png" YES "Joined.png"
+run_case "30-find-duplicates" findDuplicates  "$FILES"                             YES ""
+# Last, because it changes a file's name.
+run_case "31-batch-rename"    batchRename     "$FILES/photo1-small.jpg"            YES "Renamed 01.jpg"
 
 echo "Output folder:"; ls -la "$FILES"
 if [ "$failures" -gt 0 ]; then echo "$failures smoke check(s) failed"; exit 1; fi

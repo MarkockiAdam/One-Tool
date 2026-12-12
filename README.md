@@ -33,10 +33,10 @@
 | Category | Tools |
 |---|---|
 | **Screenshots** | Library with text search · Auto-naming · Mark Up & Redact · Screenshot background · Copy Text · Clean Up Desktop · Menu bar capture |
-| **Images** | Compress · Convert (HEIC, AVIF…) · Resize · Crop · Rotate & flip · Remove background · Remove location & info · Blur faces · Watermark · Images→GIF |
-| **PDF** | Merge · Images→PDF · Split · Compress · PDF→Images · PDF→Text (reads scans) · Watermark & page numbers · Rotate · Lock with password · Unlock |
+| **Images** | Compress · Convert (HEIC, AVIF…) · Resize · Crop · Rotate & flip · Remove background · Remove location & info · Blur faces · Watermark · Images→GIF · Join |
+| **PDF** | Merge · Images→PDF · Organize pages · Sign · Redact · Split · Compress · PDF→Images · PDF→Text (reads scans) · Watermark & page numbers · Rotate · Lock with password · Unlock |
 | **Video & Audio** | Compress video · Trim video or audio · Video→GIF · Extract audio · Transcribe speech to text · Download video from a YouTube link |
-| **Files** | Fit to Size (e.g. under 100 KB or 25 MB) · Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
+| **Files** | Fit to Size (e.g. under 100 KB or 25 MB) · Batch rename · Find duplicates · Zip · Unzip (zip/7z/rar/tar) · Split large file · Join parts |
 | **Utilities** | Make QR code (link, text, Wi-Fi) · Read QR & barcodes · File checksum (SHA-256, SHA-1, MD5) |
 
 ## How it works
@@ -47,7 +47,7 @@
 
 Every tool screen reads the same way: **1** Add your files, **2** Choose how, **3** Click the button.
 
-Originals are never changed. Everything runs on your Mac.
+What is inside your originals never changes. Everything runs on your Mac.
 
 ## Made to be easy
 
@@ -71,7 +71,7 @@ Originals are never changed. Everything runs on your Mac.
 
 - Every tool runs on your Mac. Your files are never uploaded.
 - No accounts, no tracking, no ads.
-- Your original files are never changed.
+- What is inside your original files never changes. Batch Rename changes names (with Undo), and Find Duplicates moves the copies you tick to the Bin.
 - It is open source, so you can read the code and check all of this yourself.
 
 ## Open source

@@ -117,11 +117,11 @@ Also in Phase 1: the home screen with "drop anything → suggested tools", tool 
 - **Menu bar mini-window:** a drop target that's always one click away.
 - Drop onto the Dock icon, "Open With → One Tool", and a Settings window.
 - **UI redesign:** see [UI-PLAN.md](UI-PLAN.md). It includes the floating **Drop Shelf** (drop a file on "100 KB", "PDF" or "JPG" without opening the app), a command palette and before/after previews.
-- PDF page editor with thumbnails: reorder, rotate, delete. Sign a PDF. Make scanned PDFs searchable.
+- ✅ PDF page editor with thumbnails: reorder, rotate, delete. ✅ Sign a PDF. ✅ Redact a PDF. Still to do: make scanned PDFs searchable.
 - **Documents:** Word / Markdown / web page → PDF, CSV ↔ JSON / Excel.
 - **Text from any area of the screen** (OCR on a screen selection).
 - **Remove background** from photos (Vision, on-device).
-- Video → GIF, batch rename, file checksum (SHA-256).
+- ✅ Video → GIF, batch rename, find duplicates, file checksum (SHA-256).
 
 ### Phase 3: "Hidden Mac superpowers" (the Overload-style utilities)
 Keep Mac awake, show hidden files, clipboard history, colour picker, screen ruler, word and character counter, text case converter, focus timer (Pomodoro), eject all disks, clean up the desktop.

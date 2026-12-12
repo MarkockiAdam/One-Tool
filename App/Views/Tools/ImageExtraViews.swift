@@ -282,3 +282,54 @@ struct ImagesToGIFView: View {
         }
     }
 }
+
+// MARK: - Join Images
+
+struct JoinImagesView: View {
+    enum Gap: Double, CaseIterable, Identifiable {
+        case none = 0, small = 0.02, large = 0.06
+        var id: Double { rawValue }
+        var title: String {
+            switch self {
+            case .none: return "None"
+            case .small: return "Small"
+            case .large: return "Large"
+            }
+        }
+    }
+
+    @StateObject private var model = FileJobModel(policy: ToolID.imageJoin.inputPolicy)
+    @State private var direction: ImageJoinDirection = .sideBySide
+    @State private var gap: Gap = .none
+
+    var body: some View {
+        ToolScaffold(tool: .imageJoin, model: model, actionTitle: "Join Images", canRun: model.inputs.count >= 2) {
+            Picker("Layout", selection: $direction) {
+                ForEach(ImageJoinDirection.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            Picker("White space between", selection: $gap) {
+                ForEach(Gap.allCases) { Text($0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .fixedSize()
+            Text(direction == .sideBySide
+                 ? "The images get the same height. The first one in the list goes on the left."
+                 : "The images get the same width. The first one in the list goes on top. Good for long screenshots.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+            if model.inputs.count == 1 {
+                Text("Add one more image to join.")
+                    .font(.callout)
+                    .foregroundStyle(Theme.warning)
+            }
+        } run: {
+            let direction = direction, gap = gap.rawValue
+            model.runAll(title: "Joined") { inputs, folder, _ in
+                let output = try ImageJoiner.join(inputs, direction: direction, gap: gap, outputFolder: folder)
+                return JobOutput(files: [output], detail: "\(inputs.count) images · \(FileInfo.formatted(FileInfo.size(of: output)))")
+            }
+        }
+    }
+}

@@ -91,7 +91,7 @@ Status: ✅ = built, compiled and checked on a Mac · ⏭ = next.
 4. **Popular tools:** 6 quiet rows. All 30 are in the sidebar.
 5. **A meta row footer:** `Tools 30 | Space saved 1.2 GB | Files uploaded None`.
 
-### 3.3 Tool screen ✅ (shared by all 39 tools)
+### 3.3 Tool screen ✅ (shared by all 45 tools)
 - Eyebrow (category) → title → one-line explanation.
 - **Files:** a drop well when empty. With files, it shows a **thumbnail grid** (Quick Look thumbnails), or a reorderable list for Merge and Images to PDF, where order matters.
 - **Options:** a hairline-separated section, never a heavy box.

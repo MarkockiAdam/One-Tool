@@ -12,7 +12,7 @@ help:
 	@echo "make build    Build the app (Release, Apple silicon + Intel) and show only errors"
 	@echo "make run      Build a Debug copy and open it"
 	@echo "make test     Run the engine tests"
-	@echo "make smoke    Run the automatic UI test (25 cases, takes ~5 min)"
+	@echo "make smoke    Run the automatic UI test (31 cases, takes ~6 min)"
 	@echo "make release  Build, sign, make the .dmg and publish it to the website"
 	@echo "make reset    Wipe One Tool's settings so you can test like a brand-new user"
 	@echo "make clean    Delete build files"
