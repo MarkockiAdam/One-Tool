@@ -136,7 +136,7 @@ struct SidebarView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The privacy promise, then Appearance and Settings as quiet icon buttons.
+    /// The privacy promise, then Appearance, Feedback and Settings as quiet icon buttons.
     private var footer: some View {
         HStack(spacing: Theme.Space.m) {
             Label("Nothing is uploaded", systemImage: "lock.shield")
@@ -161,6 +161,13 @@ struct SidebarView: View {
             .tint(Theme.secondaryInk)
             .help("Appearance: Match System, Light or Dark")
             .accessibilityLabel("Appearance")
+            Link(destination: WebLink.feedback) {
+                Image(systemName: "bubble.left")
+            }
+            .buttonStyle(.borderless)
+            .tint(Theme.secondaryInk)
+            .help("Give feedback or ask for a tool. Opens in your browser.")
+            .accessibilityLabel("Give feedback")
             SettingsLink {
                 Image(systemName: "gearshape")
             }

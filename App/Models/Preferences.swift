@@ -3,6 +3,11 @@ import Foundation
 import OneToolKit
 import SwiftUI
 
+/// Web pages the app can open in the browser.
+enum WebLink {
+    static let feedback = URL(string: "https://give-feedback-to-adam.canny.io/one-tool")!
+}
+
 /// UserDefaults keys for Settings (⌘,).
 enum PrefKey {
     static let appearance = "appearance"

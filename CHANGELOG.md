@@ -2,6 +2,12 @@
 
 Every release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [Unreleased]
+
+### Added
+
+- **Feedback button:** a small button at the bottom of the sidebar opens the feedback board.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

@@ -44,7 +44,7 @@ struct OneToolApp: App {
                 Button("Welcome to One Tool") { appState.showWelcome = true }
                 Divider()
                 Button("Give Feedback or Ask for a Tool…") {
-                    NSWorkspace.shared.open(URL(string: "https://give-feedback-to-adam.canny.io/one-tool")!)
+                    NSWorkspace.shared.open(WebLink.feedback)
                 }
             }
         }
