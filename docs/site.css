@@ -151,6 +151,18 @@ footer.site nav h2 { font: 600 14.5px/1.4 var(--sans); color: var(--ink); margin
 footer.site a { text-decoration: none; }
 footer.site a:hover { color: var(--ink); text-decoration: underline; }
 
+/* ---------- Also by Adam: the same row is on all of Adam's websites ---------- */
+footer.site .also { grid-column: 1 / -1 !important; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 30px; margin: 14px 0 10px; }
+.also p { flex-basis: 100%; margin: 0; text-align: center; font-size: 14px; color: var(--ink2); }
+footer.site .also a { width: 68px; font-size: 13px; line-height: 18px; text-align: center; white-space: nowrap; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.also img { display: block; width: 56px; height: 56px; margin: 0 auto 8px; border-radius: 22.5%; box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 6px 14px -6px rgba(0,0,0,.4); transition: transform .28s cubic-bezier(.2,.9,.3,1.25), box-shadow .28s; }
+.also a.me img { border-radius: 50%; }
+@media (hover: hover) { .also a:hover img { transform: translateY(-4px) scale(1.06); box-shadow: 0 0 0 .5px rgba(0,0,0,.14), 0 14px 22px -8px rgba(0,0,0,.45); } }
+.also a:active img { transform: scale(.94); transition-duration: .08s; }
+@media (max-width: 480px) { footer.site .also { column-gap: 0; justify-content: space-between; } footer.site .also a { width: 20%; font-size: 12px; } .also img { width: 52px; height: 52px; } }
+@media (max-width: 350px) { footer.site .also a { font-size: 10px; } .also img { width: 42px; height: 42px; } }
+@media (prefers-reduced-motion: reduce) { .also img, .also a:is(:hover, :active) img { transition: none; transform: none; } }
+
 /* ---------- Smaller screens ---------- */
 @media (max-width: 900px) {
   .top .wrap { flex-wrap: wrap; gap: 0 12px; height: auto; padding-top: 10px; }
